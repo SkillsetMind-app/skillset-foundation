@@ -5,6 +5,6 @@
 //
 // With each new version, also rewrite the "What changed" summary on the acceptance
 // screen (legalAcceptance.body, en and es): it describes THIS change.
-export const currentTermsVersion = "2026-11-24";
-export const currentPrivacyVersion = "2026-11-24";
+export const currentTermsVersion = "2026-12-10";
+export const currentPrivacyVersion = "2026-12-10";
 export const currentTeacherTermsVersion = "2026-11-24";

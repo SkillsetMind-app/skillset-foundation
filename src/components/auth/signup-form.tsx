@@ -46,6 +46,7 @@ import {
   getUserProfile,
   updateUserIdentity,
 } from "@/lib/data/user-profiles";
+import { trackMetaRegistration } from "@/lib/analytics/meta-pixel";
 import { track } from "@/lib/posthog/events";
 
 // Username is no longer asked at signup (it lived in a heavy field that made
@@ -193,6 +194,7 @@ export function SignupForm() {
         role: intent === "teacher" ? "teacher" : "student",
         source: "email",
       });
+      trackMetaRegistration(user.uid);
 
       // Still no session: every profile write below would be filtered by RLS
       // (silent success with zero rows) and /welcome would send them straight to
