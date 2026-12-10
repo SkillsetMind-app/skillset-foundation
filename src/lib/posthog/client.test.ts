@@ -10,7 +10,7 @@ const posthog = vi.hoisted(() => ({
 }));
 vi.mock("posthog-js", () => ({ default: posthog }));
 
-const CONSENT_KEY = "skillset.cookie-consent.v1";
+const CONSENT_KEY = "skillset.cookie-consent.v2";
 
 // The client keeps an `initialized` flag at module scope; each test starts
 // from a fresh copy, like a fresh page load.
