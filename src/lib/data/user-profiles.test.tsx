@@ -13,6 +13,7 @@ import {
   acceptUserTerms,
   updateUserIdentity,
 } from "@/lib/data/user-profiles";
+import { currentTeacherTermsVersion, currentTermsVersion } from "@/lib/legal/versions";
 
 // update().eq().select(): RLS can filter the update to zero rows with no error.
 function buildAcceptClient(rows: Array<{ uid: string }>) {
@@ -36,8 +37,8 @@ function buildAcceptClient(rows: Array<{ uid: string }>) {
 }
 
 const legalWrites = [
-  ["acceptUserTerms", () => acceptUserTerms("u-1", false), "terms_version", "2026-11-24"],
-  ["acceptTeacherTerms", () => acceptTeacherTerms("u-1"), "teacher_terms_version", "2026-11-24"],
+  ["acceptUserTerms", () => acceptUserTerms("u-1", false), "terms_version", currentTermsVersion],
+  ["acceptTeacherTerms", () => acceptTeacherTerms("u-1"), "teacher_terms_version", currentTeacherTermsVersion],
 ] as const;
 
 describe("legal acceptance writes must land on a row", () => {
