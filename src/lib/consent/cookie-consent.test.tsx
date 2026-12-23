@@ -6,7 +6,7 @@ import {
   setStoredCookieConsent,
 } from "@/lib/consent/cookie-consent";
 
-const STORAGE_KEY = "skillset.cookie-consent.v1";
+const STORAGE_KEY = "skillset.cookie-consent.v2";
 
 describe("cookie consent store", () => {
   beforeEach(() => {

@@ -109,6 +109,9 @@ export default async function PrivacyPage() {
             <LegalText text={t("legalPages.privacy.text22")} />
           </li>
           <li>
+            <LegalText text={t("legalPages.privacy.text45")} />
+          </li>
+          <li>
             <LegalText text={t("legalPages.privacy.text23")} />
           </li>
           <li>
