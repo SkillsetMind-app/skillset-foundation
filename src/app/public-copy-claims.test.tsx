@@ -52,7 +52,7 @@ const activationFee =
 
 const dictionaries = [["en", en], ["es", es]] as const;
 
-// The only "free" the house accepts: the name of the 14-day trial, EN and ES.
+// The only "free" the house accepts: the name of the 7-day trial, EN and ES.
 // On /for-creators the number comes in one paragraph and the label in the next
 // ("14" + "Day free trial, card required"), so the label goes in whole.
 const freeTrialWording =
@@ -159,7 +159,7 @@ describe("plan copy states only rules the product applies", () => {
     const knowledge = buildAssistantKnowledge();
     expect(knowledge).not.toMatch(sameFeatures);
     expect(knowledge).not.toMatch(unenforcedLimits);
-    expect(knowledge).toMatch(/14-day free trial/);
+    expect(knowledge).toMatch(/7-day free trial/);
     expect(knowledge.replace(freeTrialWording, "")).not.toMatch(/free trial/i);
     expect(knowledge).not.toMatch(/Free plan|- Free:|Plus/);
   });
@@ -184,7 +184,7 @@ describe("creator payout-country disclosure", () => {
 
   // "Immediately" and "start free" oversell: publishing needs the launch checks
   // and, where required, verification. Since 2026-10-06 no public plan is
-  // free of a monthly fee: the page offers the 14-day free trial instead.
+  // free of a monthly fee: the page offers the 7-day free trial instead.
   it.each(["en", "es"])("%s /for-creators never promises immediate drafting or a free start", async (locale) => {
     state.locale = locale;
     const { container } = render(await CreatorsPage());
@@ -193,14 +193,14 @@ describe("creator payout-country disclosure", () => {
       expect(text).not.toMatch(/draft courses immediately|preparar cursos de inmediato|Start free|Empieza gratis/i);
     }
     expect(container.textContent).not.toMatch(/no monthly fee|sin mensualidad/);
-    expect(container.textContent).toMatch(/14-day free trial|prueba gratis de 14 días/);
+    expect(container.textContent).toMatch(/7-day free trial|prueba gratis de 7 días/);
   });
 });
 
 // One guard over every public entry page. Production truth it defends:
 // drafting is open; where verification is required it is approved before
 // publishing; publishing passes launch checks; Starter and Pro each start with
-// a 14-day free trial; there is no activation fee.
+// a 7-day free trial; there is no activation fee.
 describe("public copy guard: home, /pricing, /fees-and-payouts, /for-creators, /help", () => {
   const falseClaims: ReadonlyArray<readonly [string, RegExp]> = [
     ["an earnings claim", incomeClaims],
@@ -220,7 +220,7 @@ describe("public copy guard: home, /pricing, /fees-and-payouts, /for-creators, /
     ],
     // House rule since 2026-11-13: SkillsetMind never calls itself free. Since
     // 2026-11-21 there is a single exception, decided by the owner: the 14-day
-    // trial is always called "14-day free trial" (freeTrialWording, taken out of
+    // trial is always called "7-day free trial" (freeTrialWording, taken out of
     // the text before this check). Any other "free" is still barred.
     [
       "calling the platform free",
@@ -236,7 +236,7 @@ describe("public copy guard: home, /pricing, /fees-and-payouts, /for-creators, /
   }
 
   // The owner's rule (2026-11-21): every mention of the 14 days carries the word
-  // "free". The webinar promises a "14-day free trial"; the screen cannot say
+  // "free". The webinar promises a "7-day free trial"; the screen cannot say
   // just "trial".
   it.each(dictionaries)("the %s dictionary never names the trial without the word free", (_locale, dict) => {
     expect(JSON.stringify(dict)).not.toMatch(
