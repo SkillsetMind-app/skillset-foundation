@@ -2,7 +2,7 @@
  * SkillsetMind pricing model — single source of truth.
  *
  * The public offer is three paid tiers, Basic, Starter and Pro (`publicPlans`),
- * each opening with a 14-day free trial (card required, one per creator
+ * each opening with a 7-day free trial (card required, one per creator
  * account). Every sale on Basic and Starter pays the plan's percent PLUS a
  * fixed fee of about US$0.30 (`platformFixedFeeMinor` in lib/payments/rules.ts);
  * Pro and Enterprise pay neither since 2026-11-13 (0% commission, owner's
@@ -119,7 +119,7 @@ export const ENTERPRISE_GRANT_METADATA = { key: "enterprise_grant", value: "admi
 export const PLAN_SUBSCRIPTION_CHECKOUT_PURPOSE = "skillset_plan_subscription";
 
 /** Free-trial length on the first paid plan of a creator account. */
-export const PLAN_TRIAL_DAYS = 14;
+export const PLAN_TRIAL_DAYS = 7;
 
 /**
  * Subscription statuses that grant the plan. `trialing` is the plan working in

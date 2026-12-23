@@ -10,6 +10,7 @@ import { HomeFaq } from "@/components/site/home-faq";
 import { HomeWhoFor } from "@/components/site/home-who-for";
 import { HowItWorksStrip } from "@/components/site/how-it-works-strip";
 import { MarketingHero } from "@/components/site/marketing-hero";
+import { MasterclassFeatureBand } from "@/components/site/masterclass-feature-band";
 import { PromisePreviewBand } from "@/components/site/promise-preview-band";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
@@ -80,6 +81,7 @@ export default async function Home() {
             the trial), right below the top. No anchor: it is not a menu
             destination. */}
         <HomeFactsBand />
+        <MasterclassFeatureBand />
         <section id="how-it-works" className="home-how scroll-mt-28">
           <HowItWorksStrip />
         </section>

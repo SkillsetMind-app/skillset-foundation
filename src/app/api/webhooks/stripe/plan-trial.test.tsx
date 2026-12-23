@@ -364,7 +364,7 @@ describe("plan free trial through the Stripe webhook", () => {
           id: `cs_${eventId}`,
           mode: "subscription",
           subscription: subscription.id,
-          metadata: { uid: "creator_1", planId: "pro", cycle: "monthly", trialDays: "14", purpose: PLAN_SUBSCRIPTION_CHECKOUT_PURPOSE },
+          metadata: { uid: "creator_1", planId: "pro", cycle: "monthly", trialDays: "7", purpose: PLAN_SUBSCRIPTION_CHECKOUT_PURPOSE },
         } },
       }),
     }));
@@ -381,9 +381,9 @@ describe("plan free trial through the Stripe webhook", () => {
     expect((init.headers as Record<string, string>)["Idempotency-Key"]).toBe("trial_started:sub_plan_1");
     const body = JSON.parse(String(init.body));
     expect(body.to).toEqual(["creator@example.test"]);
-    expect(body.subject).toBe("Your 14-day free trial started");
+    expect(body.subject).toBe("Your 7-day free trial started");
     expect(body.text).toContain(
-      "Your 14-day free trial started. It ends on October 20, 2026. Your next payment is $89.00. Your subscription renews until you cancel.",
+      "Your 7-day free trial started. It ends on October 20, 2026. Your next payment is $89.00. Your subscription renews until you cancel.",
     );
     expect(body.text).toContain("Cancel anytime: https://app.skillset.test/account/billing?tab=subscriptions");
   });
@@ -393,8 +393,8 @@ describe("plan free trial through the Stripe webhook", () => {
       metadata: { uid: "creator_1", planId: "pro", cycle: "monthly", locale: "es" },
     }));
     const body = JSON.parse(String(mocks.fetch.mock.calls[0][1].body));
-    expect(body.subject).toBe("Tu prueba gratis de 14 días empezó");
-    expect(body.text).toContain("Tu prueba gratis de 14 días empezó. Termina el 20 de octubre de 2026.");
+    expect(body.subject).toBe("Tu prueba gratis de 7 días empezó");
+    expect(body.text).toContain("Tu prueba gratis de 7 días empezó. Termina el 20 de octubre de 2026.");
     expect(body.text).toMatch(/Tu próximo pago es de .*89,00/);
     expect(body.text).toContain("Cancela cuando quieras: https://app.skillset.test/account/billing?tab=subscriptions");
   });

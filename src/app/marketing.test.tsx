@@ -44,6 +44,10 @@ vi.mock("@/components/site/for-creators-band", () => ({ ForCreatorsBand: () => n
 // The facts band is also a server component; its content is checked in
 // home-facts-band.test.tsx. Here it only marks the spot, for the order.
 vi.mock("@/components/site/home-facts-band", () => ({ HomeFactsBand: () => <div data-testid="facts-band" /> }));
+// Same for the live Masterclass highlight band (masterclass-feature-band.test.tsx).
+vi.mock("@/components/site/masterclass-feature-band", () => ({
+  MasterclassFeatureBand: () => <div data-testid="masterclass-band" />,
+}));
 // Same for the FAQ (home-faq.test.tsx); its spot is #faq.
 vi.mock("@/components/site/home-faq", () => ({ HomeFaq: () => null }));
 // Same for the "who it is for" band (home-who-for.test.tsx): no anchor, it marks the spot.
@@ -148,16 +152,16 @@ describe("marketing home", () => {
   });
 
   // The order of the blocks inside <main> (the top is mocked and does not
-  // appear): the facts band comes right after the top and before "How it
-  // works"; the FAQ, between the Promise and the final band; the "who it is
-  // for" band, between the features and the Promise.
-  it("keeps the home blocks in order: facts band after the hero, who-for before the Promise, FAQ after it", async () => {
+  // appear): the facts band and live Masterclass band come right after the top
+  // and before "How it works"; the FAQ, between the Promise and the final band;
+  // the "who it is for" band, between the features and the Promise.
+  it("keeps the home blocks in order: facts and masterclass bands after the hero, who-for before the Promise, FAQ after it", async () => {
     const { container } = await renderHome();
 
     const blocks = [...container.querySelector("main")!.children].map(
       (block) => block.id || block.getAttribute("data-testid"),
     );
-    expect(blocks).toEqual(["facts-band", "how-it-works", "real-course", "capabilities", "who-for", "promise", "faq", "for-creators"]);
+    expect(blocks).toEqual(["facts-band", "masterclass-band", "how-it-works", "real-course", "capabilities", "who-for", "promise", "faq", "for-creators"]);
     // The anchor lands below the fixed bar, like the other sections.
     expect(container.querySelector("#faq")).toHaveClass("scroll-mt-28");
   });
