@@ -92,8 +92,11 @@ function formatDate(value: string, locale: Locale): string {
 function matchesProgress(student: CourseStudent, filter: ProgressFilter): boolean {
   if (filter === "all") return true;
   if (filter === "completed") return isCourseStudentComplete(student);
-  if (filter === "not_started") return student.progressPercent === 0;
-  return student.progressPercent > 0 && !isCourseStudentComplete(student);
+  // Opened counts as started: an e-book stays at 0% until the reader marks it
+  // complete, and many never do.
+  const started = student.progressPercent > 0 || Boolean(student.lastSeenAt);
+  if (filter === "not_started") return !started;
+  return started && !isCourseStudentComplete(student);
 }
 
 function selectClasses() {
@@ -436,6 +439,11 @@ export function CourseStudentRosterView({
                   </td>
                   <td className="py-3 pr-4 tabular-nums text-[var(--color-ink)]">
                     {student.progressPercent}%
+                    {student.progressPercent === 0 && student.lastSeenAt ? (
+                      <span className="block text-xs text-[var(--color-ink-soft)]">
+                        {t("courseRoster.openedOn").replace("{date}", () => formatDate(student.lastSeenAt ?? "", locale))}
+                      </span>
+                    ) : null}
                   </td>
                   {/* "Issued" cannot be known from here: the certificates table
                       is only readable by the certificate's owner. This is eligibility,

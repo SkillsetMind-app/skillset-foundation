@@ -255,11 +255,11 @@ describe("file-only lesson", () => {
     mocks.searchParams = new URLSearchParams("lesson=l2");
     render(<EnrolledCourseWorkspace course={course} enableFirestoreAssets />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Read plan.pdf" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Read now: plan.pdf" }));
     // Before the link arrives: a tab opened later is blocked on phones.
     expect(open).toHaveBeenCalledWith("", "_blank");
     await act(async () => {});
-    expect(tab.location.href).toContain("https://storage.test/plan");
+    expect(tab.location.href).toBe("https://storage.test/plan");
     expect(tab.opener).toBeNull();
     expect(markLessonOpened).toHaveBeenCalledWith(expect.objectContaining({ lessonId: "l2" }));
     open.mockRestore();
