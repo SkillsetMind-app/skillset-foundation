@@ -15,13 +15,18 @@ values ('86651227-0000-4000-8000-000000000001', 'authenticated', 'authenticated'
 insert into public.subscriptions(id, user_id, plan_id, status, current_period_start, current_period_end)
 values ('smoke-plan-grace', '86651227-0000-4000-8000-000000000001', 'pro', 'past_due', now(), now() + interval '1 month');
 select pg_temp.check_grace(true, 'first refused charge keeps selling');
-update public.subscriptions set current_period_start = now() - interval '6 days 23 hours' where id = 'smoke-plan-grace';
+update public.subscriptions set past_due_since = now() - interval '6 days 23 hours' where id = 'smoke-plan-grace';
 select pg_temp.check_grace(true, 'still inside the 7 days');
-update public.subscriptions set current_period_start = now() - interval '7 days 1 minute' where id = 'smoke-plan-grace';
+update public.subscriptions set past_due_since = now() - interval '7 days 1 minute' where id = 'smoke-plan-grace';
 select pg_temp.check_grace(false, 'closed after 7 days');
-update public.subscriptions set current_period_start = null where id = 'smoke-plan-grace';
-select pg_temp.check_grace(false, 'unknown period start fails closed');
-update public.subscriptions set current_period_start = now(), plan_id = 'free' where id = 'smoke-plan-grace';
+-- The webhook writes the same status again, with a newer period: same debt.
+update public.subscriptions set status = 'past_due', current_period_start = now(), past_due_since = null where id = 'smoke-plan-grace';
+select pg_temp.check_grace(false, 'a new unpaid period does not reopen the 7 days');
+update public.subscriptions set status = 'active' where id = 'smoke-plan-grace';
+select pg_temp.check_grace(true, 'paid');
+update public.subscriptions set status = 'past_due' where id = 'smoke-plan-grace';
+select pg_temp.check_grace(true, 'a new debt after paying has its own 7 days');
+update public.subscriptions set plan_id = 'free' where id = 'smoke-plan-grace';
 select pg_temp.check_grace(false, 'free has no grace');
 do $$ declare state text; begin
   foreach state in array array['unpaid','canceled','incomplete','incomplete_expired','paused'] loop

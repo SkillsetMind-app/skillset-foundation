@@ -2419,12 +2419,15 @@ function warnPlanPaymentFailed(
   subscription: Stripe.Subscription,
   uid: string,
 ): void {
-  if ((invoice.attempt_count ?? 1) > 1) return;
+  // Only a plan that was running gets the 7 days: a first payment refused at
+  // checkout stays `incomplete` and never opened sales.
+  if ((invoice.attempt_count ?? 1) > 1 || subscription.status !== "past_due") return;
   notifyOps({
     event: "stripe.plan.payment_failed",
     severity: "warn",
     summary: "A creator's plan charge was refused. Their sales stay open for 7 days, then close until it is paid.",
     context: { subscriptionId: subscription.id, uid },
+    throttleKey: `stripe.plan.payment_failed:${subscription.id}`,
   });
   afterResponse(async () => {
     try {
@@ -2437,7 +2440,8 @@ function warnPlanPaymentFailed(
           locale: normalizeLocale(subscription.metadata?.locale),
           amountMinor: invoice.amount_due,
           currency: invoice.currency,
-          billingUrl: `${getAppUrl()}/account/billing?tab=subscriptions`,
+          // The tab with the button to Stripe's page, where the card is changed.
+          billingUrl: `${getAppUrl()}/account/billing?tab=payment-methods`,
         }),
         idempotencyKey: `plan-payment-failed:${invoice.id}`,
       });

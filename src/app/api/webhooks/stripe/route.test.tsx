@@ -1711,15 +1711,16 @@ describe("Stripe webhook financial integrity", () => {
   });
 
   it.each([
-    ["the first refusal", 1, 1],
-    ["a later retry of the same invoice", 2, 0],
-  ])("warns the creator and operations about a refused plan charge on %s", async (_label, attempt, expected) => {
+    ["the first refusal", "past_due", 1, 1],
+    ["a later retry of the same invoice", "past_due", 2, 0],
+    ["a first payment refused at checkout", "incomplete", 1, 0],
+  ])("warns the creator and operations about a refused plan charge only on the first refusal: %s", async (_label, status, attempt, expected) => {
     vi.stubEnv("RESEND_API_KEY", "re_test");
     const send = vi.fn(async (_url: unknown, _init?: RequestInit) => new Response("{}"));
     vi.stubGlobal("fetch", send);
     const admin = createAdmin("checkout");
     mocks.getAdmin.mockReturnValue(admin);
-    mocks.subscriptionRetrieve.mockResolvedValueOnce({ id: "sub_plan_1", metadata: {} });
+    mocks.subscriptionRetrieve.mockResolvedValueOnce({ id: "sub_plan_1", status, metadata: {} });
     const event = failedPlanInvoiceEvent();
     Object.assign(event.data.object, { attempt_count: attempt, amount_due: 8900, currency: "usd" });
 
@@ -1734,6 +1735,7 @@ describe("Stripe webhook financial integrity", () => {
       const mail = JSON.parse(String(mails[0][1]?.body));
       expect(mail.text).toContain("We could not charge $89.00");
       expect(mail.text).toContain("keep selling for 7 days");
+      expect(mail.text).toContain("/account/billing?tab=payment-methods");
       expect(new Headers(mails[0][1]?.headers).get("Idempotency-Key")).toBe("plan-payment-failed:in_plan_1");
     }
     vi.unstubAllGlobals();

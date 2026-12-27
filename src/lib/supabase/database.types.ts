@@ -2469,6 +2469,7 @@ export type Database = {
           cycle: string | null
           id: string
           past_due: boolean
+          past_due_since: string | null
           plan_id: string | null
           status: string
           stripe_customer_id: string | null
@@ -2486,6 +2487,7 @@ export type Database = {
           cycle?: string | null
           id: string
           past_due?: boolean
+          past_due_since?: string | null
           plan_id?: string | null
           status: string
           stripe_customer_id?: string | null
@@ -2503,6 +2505,7 @@ export type Database = {
           cycle?: string | null
           id?: string
           past_due?: boolean
+          past_due_since?: string | null
           plan_id?: string | null
           status?: string
           stripe_customer_id?: string | null
