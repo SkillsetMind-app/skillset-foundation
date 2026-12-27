@@ -3551,7 +3551,7 @@
       "invalid_body": "El contenido de la solicitud no es válido.",
       "send_required": "Envía un mensaje al asistente.",
       "unsupported": "El mensaje contiene caracteres no admitidos.",
-      "unavailable": "El asistente no está disponible en este momento. Inténtalo de nuevo.",
+      "unavailable": "El asistente no está disponible en este momento. Escribe a support@skillsetmind.com y te responderá una persona.",
       "empty_reply": "El asistente devolvió una respuesta vacía. Inténtalo de nuevo.",
       "timeout": "El asistente está tardando demasiado en responder. Inténtalo de nuevo."
     },
@@ -5117,9 +5117,9 @@
     "cancel": "Cancelar plan",
     "cancelling": "Cancelando...",
     "keepPlan": "Mantener el plan",
-    "cancelConfirmTrial": "¿Cancelar tu plan? Tu prueba gratis sigue hasta el {date} y no se te cobrará. Después, tus productos dejan de venderse; tus productos y estudiantes se conservan.",
-    "cancelConfirm": "¿Cancelar tu plan? Sigue activo hasta el {date} y no se renovará. Después, tus productos dejan de venderse; tus productos y estudiantes se conservan.",
-    "cancelConfirmNow": "¿Cancelar tu plan ahora? La factura pendiente no se volverá a cobrar y el plan termina de inmediato. Tus productos dejan de venderse ahora; tus productos y estudiantes se conservan.",
+    "cancelConfirmTrial": "¿Cancelar tu plan? Tu prueba gratis sigue hasta el {date} y no se te cobrará. Después, tus productos dejan de venderse; tus productos y estudiantes se conservan, y las suscripciones de estudiantes ya activas se siguen renovando.",
+    "cancelConfirm": "¿Cancelar tu plan? Sigue activo hasta el {date} y no se renovará. Después, tus productos dejan de venderse; tus productos y estudiantes se conservan, y las suscripciones de estudiantes ya activas se siguen renovando.",
+    "cancelConfirmNow": "¿Cancelar tu plan ahora? La factura pendiente no se volverá a cobrar y el plan termina de inmediato. Tus productos dejan de venderse ahora; tus productos y estudiantes se conservan, y las suscripciones de estudiantes ya activas se siguen renovando.",
     "cancelError": "No pudimos cancelar el plan. Inténtalo de nuevo o usa Gestionar suscripción.",
     "publicNote": "Todos los planes empiezan con una prueba gratis de 7 días, una por cuenta. Se pide tarjeta; cancela cuando quieras en Facturación antes de que termine la prueba y no se te cobrará."
   },
@@ -5254,7 +5254,7 @@
     "change6Title": "La prueba gratis pasó de 14 a 7 días",
     "change6WhatChanged": "Qué cambió: la prueba gratis con la que empiezan todos los planes ahora es de 7 días, no de 14. El cambio del 6 de octubre hablaba de 14 días. Los precios, las comisiones y el bloqueo de tarifas de la Promesa 01 no cambian.",
     "change6Why": "Por qué: este registro tiene que coincidir con la prueba que ofrecemos.",
-    "change6Effective": "Vigente desde: {date} para suscripciones nuevas. Las pruebas que ya habían empezado conservan sus 14 días, así que ningún acuerdo en curso cambia."
+    "change6Effective": "Vigente desde: {date} para suscripciones nuevas. Las pruebas que ya habían empezado conservan sus 14 días. Entra en vigor de inmediato, sin el aviso de 90 días, porque solo se aplica a suscripciones nuevas y no cambia ningún acuerdo en curso."
   },
   "activationCheckout": {
     "pageTitle": "Activa tu tienda",
@@ -5356,7 +5356,7 @@
     }
   },
   "billingCheckout": {
-    "countryTitle": "Todavía no podemos pagarte en tu país",
+    "countryTitle": "Los cobros todavía no están disponibles en tu país",
     "countryBody": "Nos dijiste que tu cuenta bancaria está fuera de los países donde Stripe puede pagar hoy a nuestros creadores: EE. UU., Canadá, Reino Unido, Suiza y la mayor parte de Europa. Puedes crear tus productos, pero no podrías vender los de pago con este plan. Te sugerimos no empezarlo hasta que tu país esté disponible.",
     "backToPlans": "Volver a los planes",
     "unknownPlanTitle": "No encontramos ese plan.",
