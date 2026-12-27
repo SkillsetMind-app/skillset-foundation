@@ -5585,7 +5585,7 @@
       "cardDetails": "The card was refused: expired, or a wrong number, date or security code.",
       "notAllowed": "The buyer's card does not allow this kind of purchase. This is common with purchases from another country: another card, or turning on international purchases in the bank's app, usually solves it.",
       "authentication": "The buyer did not complete the bank's confirmation step.",
-      "other": "The buyer's bank refused the card without giving a reason. They can try another card or call the bank."
+      "other": "The card was refused and no reason was given. The buyer can try another card."
     },
     "pendingTime": "Timestamp pending",
     "unavailable": "Not available",

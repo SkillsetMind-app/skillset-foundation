@@ -1,5 +1,5 @@
 /** Refusals a buyer must not be told apart (Stripe): the order they read says only "refused". */
-const FRAUD_CODES = new Set(["fraudulent", "lost_card", "stolen_card", "pickup_card", "merchant_blacklist", "security_violation"]);
+const FRAUD_CODES = new Set(["fraudulent", "lost_card", "stolen_card", "pickup_card", "restricted_card", "merchant_blacklist", "security_violation"]);
 
 /** What the order keeps from Stripe's payment error: the bank's reason, else Stripe's own code. */
 export function declineCodeToStore(error: { code?: string | null; decline_code?: string | null } | null | undefined): string {

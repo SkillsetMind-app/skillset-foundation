@@ -292,7 +292,7 @@ export function SaleDetail({ orderId }: SaleDetailProps) {
             <p>
               {t("saleDetail.provider")} <strong className="text-[var(--color-ink)]">{order.provider}</strong>
             </p>
-            {order.lastDeclineCode && order.status !== "paid" ? (
+            {order.lastDeclineCode && ["pending", "failed", "cancelled"].includes(order.status) ? (
               <p>{t(declineReasonKey(order.lastDeclineCode))}</p>
             ) : null}
             <p className="flex flex-wrap items-center gap-2">
