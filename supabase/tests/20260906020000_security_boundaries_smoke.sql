@@ -128,12 +128,17 @@ SELECT pg_temp.check_security('teacher cannot supply Stripe metadata on INSERT',
   'audit-boundaries-insert',:'teacher_uid','Synthetic course','Course for isolated security tests.','smoke','draft','acct_synthetic')));
 SELECT pg_temp.check_security('community prevents deleting a referenced course',pg_temp.foreign_key_denied(
  $$DELETE FROM public.courses WHERE id='audit-retained-community'$$));
+-- As the server: since 20261227020000 a browser cannot reach the foreign key.
+RESET ROLE;
 SELECT pg_temp.check_security('community prevents changing a referenced course ID',pg_temp.foreign_key_denied(
  $$UPDATE public.courses SET id='audit-reused-community-id' WHERE id='audit-retained-community'$$));
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.check_security('event prevents deleting a referenced course',pg_temp.foreign_key_denied(
  $$DELETE FROM public.courses WHERE id='audit-retained-event'$$));
+RESET ROLE;
 SELECT pg_temp.check_security('event prevents changing a referenced course ID',pg_temp.foreign_key_denied(
  $$UPDATE public.courses SET id='audit-reused-event-id' WHERE id='audit-retained-event'$$));
+SET LOCAL ROLE authenticated;
 -- 20261008030000 removed the client's EXECUTE on delete_teacher_course_draft; the
 -- app deletes through delete_or_archive_own_course. This file also runs BEFORE
 -- 20260908120000 (RED proof in scripts/build-test-db.sh), when only the
@@ -268,7 +273,10 @@ SELECT pg_temp.check_security('aal2 teacher retains private course files',
  EXISTS(SELECT FROM storage.objects WHERE bucket_id='course-content' AND name='courses/audit-boundaries-own/assets/audit.txt'));
 
 -- A creator-controlled slug cannot impersonate another course's canonical ID.
+-- Written by the server: since 20261227020000 a browser cannot set a slug.
+RESET ROLE;
 UPDATE public.courses SET slug='audit-boundaries-other' WHERE id='audit-boundaries-own';
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.check_security('slug matching another course ID does not expose its community',
  NOT EXISTS(SELECT FROM public.community_posts WHERE id='audit-boundaries-post'));
 WITH changed AS (UPDATE public.community_posts SET pinned=true WHERE id='audit-boundaries-post' RETURNING id)
@@ -285,7 +293,9 @@ SELECT pg_temp.check_security('canonical enrollment still works after the creato
 RESET ROLE;
 SELECT pg_temp.assume_session(:'other_teacher_uid','authenticated');
 SET LOCAL ROLE authenticated;
+RESET ROLE;
 UPDATE public.courses SET slug='audit-boundaries-own-slug' WHERE id='audit-slug-reuser';
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.check_security('reusing an old slug cannot transfer historical community posts',
  NOT EXISTS(SELECT FROM public.community_posts WHERE id='audit-own-legacy-post'));
 SELECT pg_temp.check_security('reusing an old slug cannot transfer historical comments',
