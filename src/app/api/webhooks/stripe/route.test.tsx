@@ -1832,13 +1832,14 @@ describe("Stripe webhook financial integrity", () => {
     mocks.notifyOps.mockReset();
     const response = await postEvent({
       id: "evt_refund_failed", type: "refund.failed", account: "acct_teacher",
-      data: { object: { id: "re_1", metadata: { orderId: "order_1" }, failure_reason: "declined" } },
+      data: { object: { id: "re_1", payment_intent: "pi_1", metadata: { orderId: "order_1" }, failure_reason: "declined" } },
     });
     expect(response.status).toBe(200);
     expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
       event: "stripe.webhook.refund_failed",
       severity: "critical",
-      context: { refundId: "re_1", orderId: "order_1", connectedAccountId: "acct_teacher", reason: "declined" },
+      throttleKey: "re_1",
+      context: { refundId: "re_1", orderId: "order_1", paymentIntentId: "pi_1", connectedAccountId: "acct_teacher", reason: "declined" },
     }));
   });
 
