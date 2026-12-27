@@ -83,7 +83,8 @@ const fake = vi.hoisted(() => {
     }
   }
 
-  const base = { from: query, channel, removeChannel };
+  // Already signed in: what waits for the token has its own test (client.test.ts).
+  const base = { from: query, channel, removeChannel, realtime: { accessTokenValue: "signed-in" } };
   return { base, rawChannel: channel, rows, emit };
 });
 
