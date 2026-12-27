@@ -60,6 +60,7 @@ import {
   enrollInFreeCreatorCourse,
   startCourseCheckout,
 } from "@/lib/payments/checkout";
+import { CouponField } from "@/components/courses/coupon-field";
 import { GuestCheckoutForm, useOnPlatformHost } from "@/components/courses/guest-checkout-form";
 import { isGuestCheckoutEnabled } from "@/lib/payments/guest-checkout";
 import { track } from "@/lib/posthog/events";
@@ -196,9 +197,6 @@ export function CreatorCourseDetail({
   const [error, setError] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
   const [couponCode, setCouponCode] = useState("");
-  // The coupon field stays out of the way until someone has one. It used to be
-  // always open above the button, suggesting something was missing before you could buy.
-  const [isCouponOpen, setIsCouponOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [isEnrollingFree, setIsEnrollingFree] = useState(false);
   // Padlocked lesson in the curriculum: opens the buy popup (cover, title and a
@@ -1399,37 +1397,8 @@ export function CreatorCourseDetail({
                 </button>
               </>
             )}
-            {/* Coupon out of the way of anyone who does not have one. */}
-            {canCheckout && !subscriptionInterval ? (
-              isCouponOpen ? (
-                <label className="mt-4 block">
-                  {/* The house label (the one from Field): 14px and in normal case. It was the
-                      last 12px uppercase label on the buy card. */}
-                  <span className="text-sm font-semibold text-[var(--color-ink)]">{t("publicCourses.coupon")}</span>
-                  <input
-                    value={couponCode}
-                    autoFocus
-                    onChange={(event) =>
-                      setCouponCode(
-                        event.target.value
-                          .toUpperCase()
-                          .replace(/[^A-Z0-9-]/g, "")
-                          .slice(0, 32),
-                      )
-                    }
-                    autoComplete="off"
-                    placeholder={t("publicCourses.optional")}
-                    className="field-input mt-2"
-                  />
-                </label>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsCouponOpen(true)}
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-                >{t("publicCourses.haveCoupon")}</button>
-              )
-            ) : null}
+            {/* Subscriptions take coupons too: the server always accepted them. */}
+            {canCheckout ? <CouponField value={couponCode} onChange={setCouponCode} /> : null}
             {!checkoutEnabled ? (
               <p className="mt-3 rounded-md border border-[var(--color-line)] bg-[var(--color-surface-soft)] px-4 py-3 text-xs leading-6 text-[var(--color-ink-soft)]">{t("publicCourses.checkoutLater")}</p>
             ) : null}

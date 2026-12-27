@@ -43,10 +43,11 @@ export async function startGuestCourseCheckout(input: {
   offerId?: string;
   offerCode?: string;
   priceId?: string;
+  couponCode?: string;
   /** The immediate-access checkbox (EU, EEA and UK) was ticked. */
   withdrawalConsent?: boolean;
 }): Promise<"redirected" | "access_link_sent"> {
-  const { courseId, name, email, captchaToken, offerId, offerCode, priceId, withdrawalConsent } = input;
+  const { courseId, name, email, captchaToken, offerId, offerCode, priceId, couponCode, withdrawalConsent } = input;
   const { url, status } = await postPaymentRoute<{ url?: string; status?: string }>(
     "/api/payments/guest-checkout",
     {
@@ -58,6 +59,7 @@ export async function startGuestCourseCheckout(input: {
       ...(offerId ? { offerId } : {}),
       ...(offerCode ? { offerCode } : {}),
       ...(priceId ? { priceId } : {}),
+      ...(couponCode ? { couponCode } : {}),
       ...(withdrawalConsent ? { withdrawalConsent: true } : {}),
     },
   );

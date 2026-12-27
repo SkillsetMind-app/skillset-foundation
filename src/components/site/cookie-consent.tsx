@@ -14,6 +14,20 @@ import {
 import { applyAnalyticsConsent } from "@/lib/posthog/client";
 import { brand } from "@/data/brand";
 
+// Publishes the banner's height, so the phone's price-and-buy bar can sit on
+// top of it instead of behind it (.course-buy-float in globals.css).
+function publishHeight(banner: HTMLDivElement) {
+  const root = document.documentElement;
+  const update = () => root.style.setProperty("--cookie-consent-height", `${banner.offsetHeight}px`);
+  update();
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+  observer?.observe(banner);
+  return () => {
+    observer?.disconnect();
+    root.style.removeProperty("--cookie-consent-height");
+  };
+}
+
 export function CookieConsent() {
   const { t } = useTranslation();
   // Derive visibility from the consent store. The server snapshot is always
@@ -37,6 +51,7 @@ export function CookieConsent() {
 
   return (
     <div
+      ref={publishHeight}
       role="dialog"
       aria-modal="false"
       aria-label={t("publicPages.cookies.cookie_preferences")}

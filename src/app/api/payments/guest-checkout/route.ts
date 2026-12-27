@@ -91,11 +91,13 @@ export async function POST(request: NextRequest) {
     // Both limits fail closed. Per IP before the CAPTCHA call, per e-mail after.
     // The platform-wide ceiling covers only the e-mails (sendGuestAccessLink):
     // a purchase that goes to Stripe sends none.
-    await enforceRateLimit(rateLimitKeyFromIp(request, "guest_checkout_ip"), 5, HOUR_MS);
+    // Phone carriers put many buyers behind one address, and every retry counts:
+    // the CAPTCHA is what stops scripts, these only stop a flood.
+    await enforceRateLimit(rateLimitKeyFromIp(request, "guest_checkout_ip"), 30, HOUR_MS);
     if (!(await verifyTurnstileToken(captchaToken, request.headers.get("x-real-ip")))) {
       throw new PaymentError("The security check failed. Please try again.", 400, "captcha_failed");
     }
-    await enforceRateLimit(rateLimitKeyFromValue("guest_checkout_email", email), 3, HOUR_MS);
+    await enforceRateLimit(rateLimitKeyFromValue("guest_checkout_email", email), 10, HOUR_MS);
 
     // No account is made for a course that cannot be bought.
     const course = await getCourseRow(courseId);
@@ -220,6 +222,8 @@ async function accessLinkAnswer(
     reportLostSignInLink("guest_checkout", courseId, userId, "password_not_replaced");
     return NextResponse.json(SEND_FAILED, { status: 502 });
   }
+  // The same 3 an hour as the resend button: anyone can type this address.
+  await enforceRateLimit(rateLimitKeyFromValue("guest_access_link_email", email), 3, HOUR_MS);
   const result = await sendGuestAccessLink(admin, { userId, email, courseId });
   if (result === "sent") return NextResponse.json(ACCESS_LINK_SENT);
   if (result === "limited") return paymentErrorResponse(new PaymentError("Too many attempts. Please wait before trying again.", 429));

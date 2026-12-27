@@ -632,26 +632,26 @@ export async function createCourseCheckoutSession(
     const orderId = crypto.randomUUID();
     const lockKey = `${userId}__${courseId}`;
 
-    const { data: lockRows, error: lockError } = await admin.rpc(
-      "claim_checkout_lock",
-      {
-        p_user_id: userId,
-        p_course_id: courseId,
-        p_order_id: orderId,
-        p_now: nowIso,
-        p_session_ttl_ms: (checkoutSessionExpiresInSec + 4 * 60) * 1000, // 35 min
-        p_claim_grace_ms: 2 * 60 * 1000,
-      },
-    );
-    if (lockError) {
-      throw new Error(lockError.message);
-    }
-    const lock = lockRows?.[0];
+    const claimLock = async () => {
+      const { data: lockRows, error: lockError } = await admin.rpc(
+        "claim_checkout_lock",
+        {
+          p_user_id: userId,
+          p_course_id: courseId,
+          p_order_id: orderId,
+          p_now: nowIso,
+          p_session_ttl_ms: (checkoutSessionExpiresInSec + 4 * 60) * 1000, // 35 min
+          p_claim_grace_ms: 2 * 60 * 1000,
+        },
+      );
+      if (lockError) {
+        throw new Error(lockError.message);
+      }
+      return lockRows?.[0];
+    };
+    let lock = await claimLock();
 
     if (lock?.action === "reuse" && lock.checkout_url) {
-      if (options.reuseOpenCheckout === false) {
-        throw new PaymentError("A checkout for this course is already open.", 409);
-      }
       // A sibling request already has a live session — hand back the SAME url.
       const { data: existingLock, error: existingLockError } = await admin
         .from("checkout_locks")
@@ -663,32 +663,50 @@ export async function createCourseCheckoutSession(
       const { data: existingOrder, error: existingOrderError } = existingLock?.order_id
         ? await admin
             .from("orders")
-            .select("offer_id,price_id,teacher_stripe_connected_account_id")
+            .select("offer_id,price_id,coupon_code,amount_minor,checkout_session_id,teacher_stripe_connected_account_id")
             .eq("id", existingLock.order_id)
             .maybeSingle()
         : { data: null, error: null };
       if (existingOrderError) throw new Error(existingOrderError.message);
-      if (
-        !existingOrder
-        || (existingOrder.offer_id ?? null) !== (priced.offerId ?? null)
-        || (existingOrder.price_id ?? null) !== (priced.priceId ?? null)
-      ) {
-        throw new PaymentError(
-          "Another offer already has an active checkout. Close it or wait for it to expire before switching offers.",
-          409,
-        );
+      const sameSale = existingOrder
+        && (existingOrder.offer_id ?? null) === (priced.offerId ?? null)
+        && (existingOrder.price_id ?? null) === (priced.priceId ?? null)
+        // Without these two, a coupon typed after going back from Stripe was
+        // dropped in silence and the full-price page came back.
+        && (existingOrder.coupon_code ?? null) === (appliedCouponCode ?? null)
+        && existingOrder.amount_minor === amountMinor
+        // An older checkout retains the merchant it was created for, even after
+        // the owner reconnects or a previously corrupted course cache is fixed.
+        && existingOrder.teacher_stripe_connected_account_id === connectedAccountId;
+      if (sameSale && options.reuseOpenCheckout !== false) {
+        return NextResponse.json({ url: lock.checkout_url });
       }
 
-      // An older checkout retains the merchant it was created for, even after
-      // the owner reconnects or a previously corrupted course cache is fixed.
-      if (existingOrder.teacher_stripe_connected_account_id !== connectedAccountId) {
-        throw new PaymentError(
-          "Payment setup has changed. Wait for the previous checkout to expire before trying again.",
-          409,
-        );
+      // The buyer changed the offer or the coupon, or came back in another
+      // browser (the address of the open page is never handed over there).
+      // They used to wait up to 35 minutes; now the old page is closed first and
+      // a new one opens. Stripe refuses to expire a session that was paid or is
+      // being paid, so there are never two payable pages for the same purchase.
+      const stillOpen = new PaymentError("A checkout for this course is already open.", 409);
+      const openSessionId = existingOrder?.checkout_session_id;
+      const openAccount = existingOrder?.teacher_stripe_connected_account_id;
+      if (!existingLock?.order_id || !openSessionId || !openAccount) throw stillOpen;
+      try {
+        await stripe.checkout.sessions.expire(openSessionId, {}, { stripeAccount: openAccount });
+      } catch (expireError) {
+        console.error("[checkout/replace-open]", expireError instanceof Error ? expireError.name : "unknown");
+        throw stillOpen;
       }
-
-      return NextResponse.json({ url: lock.checkout_url });
+      // Only the lock of the order just closed: a sibling may hold a newer one.
+      // The order itself is closed by the webhook of the expired session.
+      const { error: releaseError } = await admin
+        .from("checkout_locks")
+        .delete()
+        .eq("lock_key", lockKey)
+        .eq("order_id", existingLock.order_id);
+      if (releaseError) throw new Error(releaseError.message);
+      lock = await claimLock();
+      if (lock?.action === "reuse") throw stillOpen;
     }
     if (lock?.action === "wait") {
       throw new PaymentError(

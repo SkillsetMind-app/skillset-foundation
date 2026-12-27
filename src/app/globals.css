@@ -4307,6 +4307,13 @@ html[data-view-as] .platform-shell-root {
     display: none;
   }
 }
+/* On a phone the bar is the only price and buy button on the first screen, so
+   it moves above the notice instead of staying hidden behind it. */
+@media (max-width: 63.99rem) {
+  body:has(.cookie-consent) .course-buy-float {
+    bottom: var(--cookie-consent-height, 0px);
+  }
+}
 
 body:has(.cookie-consent) .floating-action--advisor:not(:has(.advisor-panel)),
 body:has([aria-label="Course categories"])
