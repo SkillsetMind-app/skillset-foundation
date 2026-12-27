@@ -19,8 +19,8 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // ~24 h after signup, to accounts that still have not confirmed (about a third
 // never did).
 //
-// Called every hour by its own job in .github/workflows/stripe-attention.yml,
-// with the same "Bearer CRON_SECRET" header as the other crons.
+// Called every hour from vercel.json. The catch-up below is run by hand, from
+// .github/workflows/stripe-attention.yml.
 //
 // How it sends: the public resend endpoint needs a CAPTCHA token since #444,
 // which a server cannot produce. So the service role mints a fresh one-time

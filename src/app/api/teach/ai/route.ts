@@ -19,6 +19,7 @@ import {
 import { assertCreatorActivated, enforceRateLimit, paymentErrorResponse } from "@/lib/payments/server/auth";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { notifyOps } from "@/lib/ops/alert";
 
 // /api/teach/ai — AI tools of the lesson studio (course owner only).
 //   GET  ?courseId&lessonId[&assetId]  the lesson's captions and quiz + this month's usage
@@ -293,7 +294,14 @@ async function moduleMaterial(gate: Gate, moduleId: unknown): Promise<string | n
 function aiFailure(error: unknown) {
   if (error instanceof OpenAIConfigError || (error instanceof OpenAIError && error.code === "no_credit")) {
     // A missing key or no balance is our problem, not the teacher's.
-    console.error("teacher_ai_unavailable", error instanceof OpenAIError ? error.code : "not_configured");
+    const reason = error instanceof OpenAIError ? error.code : "not_configured";
+    console.error("teacher_ai_unavailable", reason);
+    notifyOps({
+      event: "teacher_ai.unavailable",
+      severity: "warn",
+      summary: "The creator AI tools are off: the provider has no balance or no key. Creators see 'temporarily unavailable'.",
+      context: { reason },
+    });
     return fail(503, "ai_unavailable", "AI tools are temporarily unavailable. Please try again later.");
   }
   if (error instanceof AudioExtractError) {

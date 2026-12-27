@@ -1720,6 +1720,11 @@ describe("Stripe webhook financial integrity", () => {
 
     expect(response.status).toBe(500);
     expect(admin.state.doneEvents).not.toContain("evt_plan_invoice_failed");
+    expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
+      event: "stripe.webhook.failed",
+      severity: "critical",
+      context: { eventType: "invoice.payment_failed", eventId: "evt_plan_invoice_failed" },
+    }));
   });
 
   // Control for the retry above: a deleted subscription is terminal, so the

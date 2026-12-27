@@ -11,9 +11,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // GET /api/cron/notification-digest — "You have N new notifications", at most
 // once an hour per person, for notifications they have not seen in the bell.
 //
-// Called every hour by its own job in .github/workflows/stripe-attention.yml,
-// with the same "Bearer CRON_SECRET" header as the other crons (Vercel Hobby
-// crons run at most once a day).
+// Called every hour from vercel.json.
 //
 // Who and what: public.claim_notification_digests (migration
 // 20261006041500). Unread, never emailed, 10 minutes to 3 days old; nobody

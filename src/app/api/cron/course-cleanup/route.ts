@@ -38,8 +38,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 //     alert that did not arrive = 500, and GitHub Actions turns red.
 // The log and the response carry counts and course ids, never a key or a file name.
 //
-// Called every hour by .github/workflows/stripe-attention.yml (the Vercel plan
-// only schedules once a day).
+// Called every hour from vercel.json.
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

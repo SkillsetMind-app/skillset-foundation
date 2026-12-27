@@ -2667,6 +2667,14 @@ export async function POST(request: Request) {
     // Leaves a queryable trace before returning 500. Stripe redelivers for
     // ~3 days; after that the event exists only here.
     await markStripeEventFailed(admin, event.id, error);
+    // Now, not at the next hourly check: a buyer may have paid and be waiting.
+    notifyOps({
+      event: "stripe.webhook.failed",
+      severity: "critical",
+      summary: "A Stripe event could not be processed. Stripe tries again by itself; if it keeps failing, someone may have paid without getting access.",
+      context: { eventType: event.type, eventId: event.id },
+      throttleKey: `stripe.webhook.failed:${event.type}`,
+    });
     return NextResponse.json({ error: "Webhook handling failed." }, { status: 500 });
   }
 }
