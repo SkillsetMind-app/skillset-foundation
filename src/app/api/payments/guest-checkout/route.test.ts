@@ -47,6 +47,7 @@ import {
   encodeGuestCheckoutCookie,
   GUEST_CHECKOUT_COOKIE,
 } from "@/lib/payments/server/guest-checkout";
+import { encodeGuestAccessPass, GUEST_ACCESS_COOKIE } from "@/lib/payments/server/guest-access-link";
 
 type AdminInput = {
   existingUserId?: string | null;
@@ -69,6 +70,8 @@ type AdminInput = {
   paidReset?: boolean;
   updateUserFails?: boolean;
   signInLinkFails?: boolean;
+  /** The link came back for another account. */
+  linkUserId?: string;
   /** The existing account is suspended (account_controls). */
   blocked?: boolean;
 };
@@ -117,6 +120,7 @@ function createAdmin(input: AdminInput = {}) {
         if (this.table === "checkout_locks") return { data: { lock_key: "lock" }, error: null };
         return { data: null, error: null };
       }
+      if (this.table === "courses" && single) return { data: { title: "Course" }, error: null };
       if (this.table === "enrollments") return { data: input.enrollment ?? null, error: null };
       if (this.table === "course_subscriptions") return { data: input.subscription ?? null, error: null };
       if (this.table === "checkout_locks" && input.siblingLock) return { data: { lock_key: "lock", order_id: null }, error: null };
@@ -159,6 +163,10 @@ function createAdmin(input: AdminInput = {}) {
         createUser: vi.fn(async () => input.createUserFails
           ? { data: { user: null }, error: { code: "email_exists", status: 422 } }
           : { data: { user: { id: "new-user" } }, error: null }),
+        // The one-use sign-in link: minted here, delivered by Resend.
+        generateLink: vi.fn(async (_input: { type: string; email: string }) => (input.signInLinkFails
+          ? { data: { properties: null, user: null }, error: { code: "unexpected_failure", status: 503 } }
+          : { data: { properties: { hashed_token: "hash-1" }, user: { id: input.linkUserId ?? input.existingUserId, user_metadata: {} } }, error: null })),
         deleteUser: vi.fn(async () => ({ data: {}, error: null })),
         updateUserById: vi.fn(async (_id: string, _attributes: Record<string, unknown>) => (input.updateUserFails
           ? { data: { user: null }, error: { code: "unexpected_failure", status: 500 } }
@@ -167,6 +175,7 @@ function createAdmin(input: AdminInput = {}) {
           data: {
             user: {
               id,
+              email: "ana@example.com",
               app_metadata: input.existingGuest
                 ? { created_via: "guest_checkout" }
                 : { provider: "email", ...(input.paidReset ? { guest_password_reset_at: "2026-10-16T00:00:00.000Z" } : {}) },
@@ -178,9 +187,6 @@ function createAdmin(input: AdminInput = {}) {
           error: null,
         })),
       },
-      signInWithOtp: vi.fn(async () => (input.signInLinkFails
-        ? { data: {}, error: { message: "provider unavailable", status: 503 } }
-        : { data: {}, error: null })),
     },
   };
 }
@@ -206,6 +212,13 @@ function turnstileAnswers(success: boolean, hostname: string | null = "skillset.
   mocks.fetch.mockImplementation(async () => new Response(JSON.stringify({ success, hostname })));
 }
 
+// Access e-mails handed to Resend.
+function accessEmails(): Array<{ to: string[]; subject: string; text: string }> {
+  return mocks.fetch.mock.calls
+    .filter(([url]) => String(url) === "https://api.resend.com/emails")
+    .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+}
+
 describe("guest checkout", () => {
   let admin: ReturnType<typeof createAdmin>;
 
@@ -215,6 +228,7 @@ describe("guest checkout", () => {
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
     vi.stubEnv("GUEST_CHECKOUT_COOKIE_SECRET", "cookie-secret");
+    vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubGlobal("fetch", mocks.fetch);
     turnstileAnswers(true);
     mocks.subscriptionInterval.mockReturnValue(null);
@@ -269,6 +283,7 @@ describe("guest checkout", () => {
     ["the Turnstile secret is missing", "TURNSTILE_SECRET_KEY", ""],
     ["the Turnstile site key is missing", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", ""],
     ["the cookie secret is missing", "GUEST_CHECKOUT_COOKIE_SECRET", ""],
+    ["there is no e-mail provider", "RESEND_API_KEY", ""],
   ])("is off (404) when %s", async (_label, name, value) => {
     vi.stubEnv(name, value);
 
@@ -432,7 +447,7 @@ describe("guest checkout", () => {
     expect(await refused.json()).toEqual(await unsellable.json());
     expect(admin.rpc).toHaveBeenCalledWith("guest_buyer_account_blocked", { p_uid: "existing-user" });
     expect(mocks.createSession).not.toHaveBeenCalled();
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it("makes no account for a course that does not exist", async () => {
@@ -470,7 +485,7 @@ describe("guest checkout", () => {
     expect(params.success_url).toBe("https://skillset.test/checkout/thanks?course=course");
     expect(admin.orderInserts[0]).toMatchObject({ user_id: "new-user", course_id: "course", status: "pending" });
     // Nothing is sent, and nobody is signed in, before payment.
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
 
     const cookie = response.cookies.get(GUEST_CHECKOUT_COOKIE);
     expect(cookie?.httpOnly).toBe(true);
@@ -487,7 +502,7 @@ describe("guest checkout", () => {
     expect(admin.rpc).toHaveBeenCalledWith("find_auth_user_id_by_email", { p_email: "ana@example.com" });
     expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
     expect(admin.usersUpdates).toEqual([]);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     expect(mocks.createSession.mock.calls[0][0].client_reference_id).toBe("existing-user");
   });
 
@@ -635,13 +650,10 @@ describe("guest checkout", () => {
     expect(admin.orderInserts).toEqual([]);
     // A confirmed account is not touched.
     expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
-    expect(admin.auth.signInWithOtp).toHaveBeenCalledWith({
-      email: "ana@example.com",
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: "https://skillset.test/auth/confirm?next=%2Flearn%2Fcourses%2Fcourse",
-      },
-    });
+    expect(admin.auth.admin.generateLink).toHaveBeenCalledWith({ type: "magiclink", email: "ana@example.com" });
+    expect(accessEmails()).toHaveLength(1);
+    expect(accessEmails()[0].to).toEqual(["ana@example.com"]);
+    expect(accessEmails()[0].text).toContain("https://skillset.test/auth/confirm?token_hash=hash-1&type=email&next=%2Flearn%2Fcourses%2Fcourse&pass=");
   });
 
   it("gives an unconfirmed account made some other way that holds the course a new random password before the link", async () => {
@@ -657,7 +669,7 @@ describe("guest checkout", () => {
     expect(String(attributes.password)).toMatch(/^[A-Za-z0-9_-]{43}aA1!$/);
     expect(attributes.app_metadata).toEqual({ guest_password_reset_at: expect.any(String) });
     expect(admin.auth.admin.updateUserById.mock.invocationCallOrder[0])
-      .toBeLessThan(admin.auth.signInWithOtp.mock.invocationCallOrder[0]);
+      .toBeLessThan(admin.auth.admin.generateLink.mock.invocationCallOrder[0]);
   });
 
   it("sends no link, answers retryable and alerts with ids when that password cannot be replaced", async () => {
@@ -667,7 +679,7 @@ describe("guest checkout", () => {
 
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "The link could not be sent. Please try again.", code: "send_failed" });
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
       event: "guest_checkout.guest_sign_in_link_failed",
       context: { courseId: "course", userId: "existing-user", result: "password_not_replaced" },
@@ -682,7 +694,7 @@ describe("guest checkout", () => {
 
     expect(response.status).toBe(200);
     expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
-    expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1);
+    expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -705,7 +717,7 @@ describe("guest checkout", () => {
     const response = await POST(guestRequest(validBody));
 
     expect(response.status).toBe(429);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
@@ -717,7 +729,7 @@ describe("guest checkout", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "access_link_sent" });
-    expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1);
+    expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1);
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
@@ -734,7 +746,7 @@ describe("guest checkout", () => {
       error: "You have a payment in progress for this course. Finish it or try again in a few minutes.",
       code: "checkout_pending",
     });
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
@@ -867,6 +879,9 @@ describe("guest checkout access link (thank-you page)", () => {
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
     vi.stubEnv("GUEST_CHECKOUT_COOKIE_SECRET", "cookie-secret");
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    vi.stubGlobal("fetch", mocks.fetch);
+    mocks.fetch.mockImplementation(async () => new Response("{}"));
     admin = createAdmin(paid);
     mocks.getAdmin.mockImplementation(() => admin);
   });
@@ -877,13 +892,10 @@ describe("guest checkout access link (thank-you page)", () => {
     const response = await accessLinkPOST(linkRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
 
     expect(response.status).toBe(200);
-    expect(admin.auth.signInWithOtp).toHaveBeenCalledWith({
-      email: "ana@example.com",
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: "https://skillset.test/auth/confirm?next=%2Flearn%2Fcourses%2Fcourse",
-      },
-    });
+    expect(admin.auth.admin.generateLink).toHaveBeenCalledWith({ type: "magiclink", email: "ana@example.com" });
+    expect(accessEmails()).toHaveLength(1);
+    expect(accessEmails()[0].to).toEqual(["ana@example.com"]);
+    expect(accessEmails()[0].text).toContain("https://skillset.test/auth/confirm?token_hash=hash-1&type=email&next=%2Flearn%2Fcourses%2Fcourse&pass=");
   });
 
   // Built inside the test, once the secret is in the environment.
@@ -899,7 +911,7 @@ describe("guest checkout access link (thank-you page)", () => {
     const response = await accessLinkPOST(linkRequest(cookie()));
 
     expect(response.status).toBe(404);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -915,7 +927,7 @@ describe("guest checkout access link (thank-you page)", () => {
       error: "Your payment is still being confirmed. Your link will be sent as soon as it is.",
       code: "payment_pending",
     });
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it("with the course unlocked, gives an unmarked unconfirmed account made some other way a new password, then the link", async () => {
@@ -926,7 +938,7 @@ describe("guest checkout access link (thank-you page)", () => {
     expect(response.status).toBe(200);
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledTimes(1);
     expect(admin.auth.admin.updateUserById.mock.invocationCallOrder[0])
-      .toBeLessThan(admin.auth.signInWithOtp.mock.invocationCallOrder[0]);
+      .toBeLessThan(admin.auth.admin.generateLink.mock.invocationCallOrder[0]);
   });
 
   it("does not replace the password again once the paid sale marked the account", async () => {
@@ -936,7 +948,7 @@ describe("guest checkout access link (thank-you page)", () => {
 
     expect(response.status).toBe(200);
     expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
-    expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1);
+    expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1);
   });
 
   it("sends no link, answers retryable and alerts when that password cannot be replaced", async () => {
@@ -946,7 +958,7 @@ describe("guest checkout access link (thank-you page)", () => {
 
     expect(response.status).toBe(502);
     expect((await response.json()).code).toBe("send_failed");
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
       event: "guest_checkout.guest_sign_in_link_failed",
       context: { courseId: "course", userId: "buyer-1", result: "password_not_replaced" },
@@ -976,7 +988,7 @@ describe("guest checkout access link (thank-you page)", () => {
       p_limit: 200,
       p_window_ms: 3_600_000,
     });
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it("sends nothing when the limiter is down", async () => {
@@ -985,7 +997,7 @@ describe("guest checkout access link (thank-you page)", () => {
     const response = await accessLinkPOST(linkRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
 
     expect(response.status).toBe(500);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it("is rate limited per e-mail", async () => {
@@ -994,7 +1006,91 @@ describe("guest checkout access link (thank-you page)", () => {
     const response = await accessLinkPOST(linkRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
 
     expect(response.status).toBe(429);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+  });
+
+  describe("with the pass from the purchase e-mail", () => {
+    const passRequest = (pass: string | null, cookie?: string) => new NextRequest("http://localhost/api/payments/guest-checkout/access-link", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        cookie: [pass ? `${GUEST_ACCESS_COOKIE}=${pass}` : "", cookie ? `${GUEST_CHECKOUT_COOKIE}=${cookie}` : ""].filter(Boolean).join("; "),
+      },
+      body: JSON.stringify({ from: "email" }),
+    });
+
+    it("still works with guest checkout switched off: the sale is already paid", async () => {
+      vi.stubEnv("NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED", "");
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(200);
+      expect(accessEmails()).toHaveLength(1);
+    });
+
+    it("sends nothing to a suspended account", async () => {
+      admin = createAdmin({ ...paid, blocked: true });
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(403);
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+    });
+
+    it("sends a new link to the account's own address, on a browser with no cookie", async () => {
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(200);
+      expect(accessEmails()).toHaveLength(1);
+      expect(accessEmails()[0].to).toEqual(["ana@example.com"]);
+      expect(accessEmails()[0].subject).toBe("Your access link: Course");
+    });
+
+    it("sends nothing for a forged pass, even with a valid checkout cookie", async () => {
+      const [, signature] = encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })!.split(".");
+      const forged = `${Buffer.from(JSON.stringify({ u: "someone-else", c: "course" })).toString("base64url")}.${signature}`;
+      const response = await accessLinkPOST(passRequest(forged, encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
+
+      expect(response.status).toBe(404);
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+    });
+
+    it("does not accept the thank-you cookie's signature as a pass", async () => {
+      const response = await accessLinkPOST(passRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
+
+      expect(response.status).toBe(404);
+    });
+
+    it("sends nothing once the purchase was refunded", async () => {
+      admin = createAdmin({ ...paid, enrollment: { status: "refunded" } });
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(403);
+      expect((await response.json()).code).toBe("no_access");
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
+    });
+
+    it("is rate limited per e-mail", async () => {
+      admin = createAdmin({ ...paid, rateLimited: "guest_access_link_email_" });
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(429);
+      expect(accessEmails()).toHaveLength(0);
+    });
+  });
+
+  it("sends nothing when the link came back for another account", async () => {
+    admin = createAdmin({ ...paid, linkUserId: "someone-else" });
+    const response = await accessLinkPOST(linkRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
+
+    expect(response.status).toBe(502);
+    expect(accessEmails()).toHaveLength(0);
+  });
+
+  it.each([["Resend refuses it", "re_test"], ["there is no Resend key", ""]])("never says 'sent' when %s", async (_label, key) => {
+    vi.stubEnv("RESEND_API_KEY", key);
+    mocks.fetch.mockImplementation(async () => new Response("{}", { status: 503 }));
+    const response = await accessLinkPOST(linkRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
+
+    expect(response.status).toBe(502);
   });
 
   it("is off with the flag off", async () => {
@@ -1003,7 +1099,7 @@ describe("guest checkout access link (thank-you page)", () => {
     const response = await accessLinkPOST(linkRequest(encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" })));
 
     expect(response.status).toBe(404);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 
   it("is off on a creator's own domain", async () => {
@@ -1014,6 +1110,6 @@ describe("guest checkout access link (thank-you page)", () => {
     }));
 
     expect(response.status).toBe(404);
-    expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
   });
 });

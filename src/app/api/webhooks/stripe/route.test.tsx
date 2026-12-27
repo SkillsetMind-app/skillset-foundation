@@ -676,14 +676,14 @@ function createAdmin(
             error: null,
           };
         }),
+        // The one-use sign-in link: minted here, delivered by Resend.
+        generateLink: vi.fn(async (_input: { type: string; email: string }) => (state.signInLinkFails
+          ? { data: { properties: null, user: null }, error: { code: "unexpected_failure", status: 503 } }
+          : { data: { properties: { hashed_token: "hash-1" }, user: { id: "user_1", user_metadata: {} } }, error: null })),
         updateUserById: vi.fn(async (_uid: string, _attributes: Record<string, unknown>) => (state.passwordReplaceFails
           ? { data: { user: null }, error: { message: "update failed", status: 500 } }
           : { data: { user: {} }, error: null })),
       },
-      // Typed loosely: the fake returns whatever a test asks for.
-      signInWithOtp: vi.fn(async () => (state.signInLinkFails
-        ? { data: {}, error: { message: "provider unavailable", status: 503 } }
-        : { data: {}, error: null })),
     },
     state,
   };
@@ -2492,6 +2492,7 @@ describe("Stripe webhook financial integrity", () => {
       // Empty falls back to SITE_URL, the canonical www origin.
       vi.stubEnv("SKILLSET_APP_URL", "");
       vi.stubEnv("RESEND_API_KEY", "re_fixture");
+      vi.stubEnv("GUEST_CHECKOUT_COOKIE_SECRET", "cookie-secret");
       resend.mockReset().mockImplementation(async () => new Response('{"id":"email_1"}', { status: 200 }));
       vi.stubGlobal("fetch", resend);
     });
@@ -2567,10 +2568,10 @@ describe("Stripe webhook financial integrity", () => {
     });
 
     it.each([
-      ["a Resend 4xx", async () => new Response("{}", { status: 422 })],
-      ["a Resend 5xx", async () => new Response("{}", { status: 503 })],
-      ["a network error", async (): Promise<Response> => { throw new TypeError("fetch failed"); }],
-    ])("keeps the enrollment, answers 2xx and alerts with the ids on %s", async (_label, answer) => {
+      ["a Resend 4xx", async () => new Response("{}", { status: 422 }), 1],
+      ["a Resend 5xx", async () => new Response("{}", { status: 503 }), 2],
+      ["a network error", async (): Promise<Response> => { throw new TypeError("fetch failed"); }, 2],
+    ])("keeps the enrollment, answers 2xx and alerts with the ids on %s", async (_label, answer, tries) => {
       const admin = createAdmin("checkout");
       mocks.getAdmin.mockReturnValue(admin);
       resend.mockImplementation(answer);
@@ -2581,26 +2582,63 @@ describe("Stripe webhook financial integrity", () => {
       expect(fulfillCalls(admin)).toHaveLength(1);
       expect(admin.state.doneEvents).toContain("evt_checkout");
       await vi.waitFor(() => expect(mocks.notifyOps).toHaveBeenCalledWith(lostEmailAlert));
-      expect(buyerEmails()).toHaveLength(1);
+      // A second try for anything but a refusal, with the same key.
+      expect(buyerEmails()).toHaveLength(tries);
     });
 
-    it("also sends the sign-in link to an unconfirmed guest checkout buyer, after fulfilment", async () => {
+    it("gets a guest buyer in when the first try fails and the second does not", async () => {
+      const admin = createAdmin("checkout");
+      admin.state.guestBuyer = true;
+      mocks.getAdmin.mockReturnValue(admin);
+      // Only the buyer's first try fails: the creator's e-mail goes out alongside it.
+      let failed = false;
+      resend.mockImplementation(async (_url: unknown, init?: RequestInit) => {
+        const toBuyer = String(init?.body).includes("buyer@example.test");
+        if (!toBuyer || failed) return new Response("{}");
+        failed = true;
+        return new Response("{}", { status: 503 });
+      });
+
+      expect((await postEvent(checkoutEvent())).status).toBe(200);
+
+      await vi.waitFor(() => expect(buyerEmails()).toHaveLength(2));
+      expect(buyerEmails()[1].body).toEqual(buyerEmails()[0].body);
+      expect(mocks.notifyOps).not.toHaveBeenCalledWith(lostEmailAlert);
+    });
+
+    it("alerts when a guest buyer pays and there is no Resend key", async () => {
+      vi.stubEnv("RESEND_API_KEY", "");
       const admin = createAdmin("checkout");
       admin.state.guestBuyer = true;
       mocks.getAdmin.mockReturnValue(admin);
 
       expect((await postEvent(checkoutEvent())).status).toBe(200);
 
-      await vi.waitFor(() => expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1));
-      expect(admin.auth.signInWithOtp).toHaveBeenCalledWith({
-        email: "buyer@example.test",
-        options: {
-          shouldCreateUser: false,
-          emailRedirectTo: `https://www.skillsetmind.com/auth/confirm?next=${encodeURIComponent("/learn/courses/course_1")}`,
-        },
-      });
+      await vi.waitFor(() => expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
+        event: "stripe.webhook.guest_sign_in_link_failed",
+        context: { courseId: "course_1", userId: "user_1", result: "email_provider_not_configured" },
+      })));
+    });
+
+    it("puts the sign-in link inside the one access e-mail of a guest checkout buyer, after fulfilment", async () => {
+      const admin = createAdmin("checkout");
+      admin.state.guestBuyer = true;
+      mocks.getAdmin.mockReturnValue(admin);
+
+      expect((await postEvent(checkoutEvent())).status).toBe(200);
+
+      await vi.waitFor(() => expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1));
+      expect(admin.auth.admin.generateLink).toHaveBeenCalledWith({ type: "magiclink", email: "buyer@example.test" });
       expect(fulfillCalls(admin)).toHaveLength(1);
-      expect(buyerEmails()).toHaveLength(1);
+      // One e-mail, and its button is the way in: no "sign in with" for a
+      // buyer who never made a password.
+      await vi.waitFor(() => expect(buyerEmails()).toHaveLength(1));
+      const { subject, text, html } = buyerEmails()[0].body;
+      expect(subject).toBe("Your course is ready: Course");
+      expect(text).toContain("Open your course: https://www.skillsetmind.com/auth/confirm?token_hash=hash-1&type=email&next=%2Flearn%2Fcourses%2Fcourse_1&pass=");
+      expect(text).toContain("https://www.skillsetmind.com/checkout/access/open?pass=");
+      expect(text).not.toContain("Sign in with");
+      expect(html).toContain("token_hash=hash-1&amp;type=email");
     });
 
     it("sends the sign-in link once to a guest checkout buyer whose e-mail is already confirmed", async () => {
@@ -2611,12 +2649,12 @@ describe("Stripe webhook financial integrity", () => {
       const event = checkoutEvent();
 
       expect((await postEvent(event)).status).toBe(200);
-      await vi.waitFor(() => expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1));
       // A redelivery of the same sale sends nothing more.
       expect((await postEvent(event)).status).toBe(200);
       await flush();
 
-      expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1);
+      expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1);
       expect(fulfillCalls(admin)).toHaveLength(1);
     });
 
@@ -2631,8 +2669,11 @@ describe("Stripe webhook financial integrity", () => {
       expect(response.status).toBe(200);
       expect(fulfillCalls(admin)).toHaveLength(1);
       expect(admin.state.doneEvents).toContain("evt_checkout");
-      await vi.waitFor(() => expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1));
-      expect(buyerEmails()).toHaveLength(1);
+      await vi.waitFor(() => expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1));
+      // The e-mail still goes out, and leads to the page that sends a new link.
+      await vi.waitFor(() => expect(buyerEmails()).toHaveLength(1));
+      expect(buyerEmails()[0].body.text).toContain("Get your access link: https://www.skillsetmind.com/checkout/access/open?pass=");
+      expect(buyerEmails()[0].body.text).not.toContain("token_hash");
       await vi.waitFor(() => expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
         event: "stripe.webhook.guest_sign_in_link_failed",
         context: { courseId: "course_1", userId: "user_1", result: "failed" },
@@ -2652,7 +2693,7 @@ describe("Stripe webhook financial integrity", () => {
       expect(fulfillCalls(admin)).toHaveLength(1);
       await vi.waitFor(() => expect(buyerEmails()).toHaveLength(1));
       await vi.waitFor(() => expect(admin.state.rpcCalls.some((call) => call.args.p_key === "guest_auth_email_global")).toBe(true));
-      expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     });
 
     function guestCheckoutEvent() {
@@ -2669,7 +2710,7 @@ describe("Stripe webhook financial integrity", () => {
 
       expect((await postEvent(guestCheckoutEvent())).status).toBe(200);
 
-      await vi.waitFor(() => expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1));
       expect(admin.auth.admin.updateUserById).toHaveBeenCalledTimes(1);
       const [uid, attributes] = admin.auth.admin.updateUserById.mock.calls[0];
       expect(uid).toBe("user_1");
@@ -2677,7 +2718,7 @@ describe("Stripe webhook financial integrity", () => {
       expect(attributes.app_metadata).toEqual({ guest_password_reset_at: expect.any(String) });
       // The password goes first, the link after it.
       expect(admin.auth.admin.updateUserById.mock.invocationCallOrder[0])
-        .toBeLessThan(admin.auth.signInWithOtp.mock.invocationCallOrder[0]);
+        .toBeLessThan(admin.auth.admin.generateLink.mock.invocationCallOrder[0]);
       expect(fulfillCalls(admin)).toHaveLength(1);
     });
 
@@ -2695,7 +2736,7 @@ describe("Stripe webhook financial integrity", () => {
         event: "stripe.webhook.guest_sign_in_link_failed",
         context: { courseId: "course_1", userId: "user_1", result: "password_not_replaced" },
       })));
-      expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
       expect(JSON.stringify(mocks.notifyOps.mock.calls)).not.toContain("buyer@example.test");
     });
 
@@ -2721,10 +2762,10 @@ describe("Stripe webhook financial integrity", () => {
       mocks.subscriptionRetrieve.mockResolvedValue(subscription({ checkout_origin: "guest" }));
 
       expect((await postEvent(firstInvoiceEvent())).status).toBe(200);
-      await vi.waitFor(() => expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1));
       expect(admin.auth.admin.updateUserById).toHaveBeenCalledTimes(1);
       expect(admin.auth.admin.updateUserById.mock.invocationCallOrder[0])
-        .toBeLessThan(admin.auth.signInWithOtp.mock.invocationCallOrder[0]);
+        .toBeLessThan(admin.auth.admin.generateLink.mock.invocationCallOrder[0]);
 
       const renewal = paidInvoiceEvent();
       renewal.id = "evt_invoice_renewal_guest";
@@ -2733,7 +2774,7 @@ describe("Stripe webhook financial integrity", () => {
       await flush();
 
       expect(admin.auth.admin.updateUserById).toHaveBeenCalledTimes(1);
-      expect(admin.auth.signInWithOtp).toHaveBeenCalledTimes(1);
+      expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1);
     });
 
     it("leaves an unconfirmed account alone when the sale did not come through guest checkout", async () => {
@@ -2746,7 +2787,7 @@ describe("Stripe webhook financial integrity", () => {
       await vi.waitFor(() => expect(buyerEmails()).toHaveLength(1));
       await flush();
       expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
-      expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     });
 
     it("sends no sign-in link to a regular account", async () => {
@@ -2757,7 +2798,7 @@ describe("Stripe webhook financial integrity", () => {
 
       await vi.waitFor(() => expect(buyerEmails()).toHaveLength(1));
       await flush();
-      expect(admin.auth.signInWithOtp).not.toHaveBeenCalled();
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     });
 
     it("skips without a Resend key: no request, no throw, one warning per email", async () => {

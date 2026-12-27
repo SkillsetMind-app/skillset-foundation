@@ -4,7 +4,7 @@ export type PurchaseAccessEmail = {
   /** The buyer's account email: the recipient, and the address they sign in with. */
   email: string;
   courseTitle: string;
-  /** Plain classroom link. No token, no magic link: it never expires. */
+  /** Plain classroom link: it never expires, and needs the buyer to sign in. */
   courseUrl: string;
   locale: Locale;
   /** The sale's payout_ledger id (order id or invoice id). */
@@ -20,6 +20,17 @@ export type PurchaseAccessEmail = {
    * the email confirms the order and the acknowledgment on a durable medium.
    */
   withdrawalConsent?: boolean;
+  /** A buyer with no password (guest checkout): the button signs them in. */
+  signIn?: PurchaseSignIn | null;
+  /** The buyer asked for a new link: not a purchase confirmation. */
+  resend?: boolean;
+};
+
+export type PurchaseSignIn = {
+  /** One-use sign-in link, dead after an hour. Null when it could not be made. */
+  url: string | null;
+  /** Page that sends a new link. It does not expire. */
+  renewUrl: string | null;
 };
 
 export type PurchaseRenewalTerms = {
@@ -49,6 +60,11 @@ const COPY: Record<Locale, {
   intro: string;
   open: string;
   signIn: (email: string) => string;
+  resendSubject: (title: string) => string;
+  resendIntro: string;
+  oneClick: string;
+  renew: string;
+  getLink: string;
   help: string;
   renewal: (price: string, interval: "month" | "year") => string;
   renewalCancel: string;
@@ -59,6 +75,11 @@ const COPY: Record<Locale, {
     intro: "Thanks for your purchase. Your course is ready:",
     open: "Open your course",
     signIn: (email) => `Sign in with ${email}, the email on your SkillsetMind account.`,
+    resendSubject: (title) => `Your access link: ${title}`,
+    resendIntro: "Here is your new access link:",
+    oneClick: "No password needed: the button signs you in. It works once and expires after an hour.",
+    renew: "Opening this later? Get a new link",
+    getLink: "Get your access link",
     help: "Questions? Write to",
     renewal: (price, interval) =>
       `This is a subscription. It renews automatically at ${price} every ${interval === "year" ? "year" : "month"} until you cancel.`,
@@ -72,6 +93,11 @@ const COPY: Record<Locale, {
     intro: "Gracias por tu compra. Tu curso ya está disponible:",
     open: "Abrir tu curso",
     signIn: (email) => `Inicia sesión con ${email}, el correo de tu cuenta de SkillsetMind.`,
+    resendSubject: (title) => `Tu enlace de acceso: ${title}`,
+    resendIntro: "Aquí tienes tu nuevo enlace de acceso:",
+    oneClick: "No necesitas contraseña: el botón inicia tu sesión. Funciona una sola vez y vence en una hora.",
+    renew: "¿Lo abres más tarde? Pide un enlace nuevo",
+    getLink: "Recibir tu enlace de acceso",
     help: "¿Preguntas? Escríbenos a",
     renewal: (price, interval) =>
       `Esta compra es una suscripción. Se renueva automáticamente por ${price} cada ${interval === "year" ? "año" : "mes"} hasta que canceles.`,
@@ -97,11 +123,17 @@ const PARAGRAPH = "font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:1
 const BUTTON = "display:inline-block;padding:12px 28px;background-color:#102a43;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;";
 
 /** Subject, HTML and plain-text parts. The course title is creator input: escaped in HTML. */
-export function buildPurchaseAccessEmail({ email, courseTitle, courseUrl, locale, renewal, withdrawalConsent }: PurchaseAccessEmail) {
+export function buildPurchaseAccessEmail({ email, courseTitle, courseUrl, locale, renewal, withdrawalConsent, signIn, resend }: PurchaseAccessEmail) {
   const copy = COPY[locale] ?? COPY[DEFAULT_LOCALE];
   const title = oneLine(courseTitle);
   const safeTitle = escapeHtml(title);
-  const safeUrl = escapeHtml(courseUrl);
+  // Guest buyer: the button signs them in, or leads to the page that sends the link.
+  const buttonUrl = signIn?.url ?? signIn?.renewUrl ?? courseUrl;
+  const button = signIn && !signIn.url && signIn.renewUrl ? copy.getLink : copy.open;
+  const renewUrl = signIn?.url ? signIn.renewUrl : null;
+  const howToEnter = signIn?.url ? copy.oneClick : signIn?.renewUrl ? null : copy.signIn(email);
+  const intro = resend ? copy.resendIntro : copy.intro;
+  const safeUrl = escapeHtml(buttonUrl);
   // Subscription: price and interval of each renewal, and how to cancel.
   const renewalLines = [
     ...(renewal
@@ -119,27 +151,28 @@ export function buildPurchaseAccessEmail({ email, courseTitle, courseUrl, locale
   ];
 
   const text = [
-    copy.intro,
+    intro,
     title,
     "",
-    `${copy.open}: ${courseUrl}`,
+    `${button}: ${buttonUrl}`,
     "",
-    copy.signIn(email),
-    "",
+    ...(howToEnter ? [howToEnter, ""] : []),
+    ...(renewUrl ? [`${copy.renew}: ${renewUrl}`, ""] : []),
     ...renewalLines.flatMap((line) => [line, ""]),
     `${copy.help} ${SUPPORT}.`,
   ].join("\n");
 
   const html = `<div style="${PARAGRAPH}">
-  <p>${copy.intro}</p>
+  <p>${intro}</p>
   <p style="font-size:18px;font-weight:bold;">${safeTitle}</p>
-  <p><a href="${safeUrl}" style="${BUTTON}">${copy.open}</a></p>
-  <p style="font-size:13px;word-break:break-all;"><a href="${safeUrl}" style="color:#102a43;">${safeUrl}</a></p>
-  <p>${escapeHtml(copy.signIn(email))}</p>${renewalLines.map((line) => `\n  <p>${escapeHtml(line)}</p>`).join("")}
+  <p><a href="${safeUrl}" style="${BUTTON}">${button}</a></p>${signIn ? "" : `
+  <p style="font-size:13px;word-break:break-all;"><a href="${safeUrl}" style="color:#102a43;">${safeUrl}</a></p>`}${howToEnter ? `
+  <p>${escapeHtml(howToEnter)}</p>` : ""}${renewUrl ? `
+  <p><a href="${escapeHtml(renewUrl)}" style="color:#102a43;font-weight:bold;">${copy.renew}</a></p>` : ""}${renewalLines.map((line) => `\n  <p>${escapeHtml(line)}</p>`).join("")}
   <p>${copy.help} <a href="mailto:${SUPPORT}" style="color:#102a43;font-weight:bold;">${SUPPORT}</a>.</p>
 </div>`;
 
-  return { subject: copy.subject(title), html, text };
+  return { subject: resend ? copy.resendSubject(title) : copy.subject(title), html, text };
 }
 
 /**
@@ -310,7 +343,16 @@ function planTrialEmail(locale: Locale, subject: string, body: string, cancel: s
 }
 
 export async function sendPurchaseAccessEmail(input: PurchaseAccessEmail): Promise<void> {
-  await sendResendEmail({ to: input.email, ...buildPurchaseAccessEmail(input), idempotencyKey: input.idempotencyKey });
+  const message = { to: input.email, ...buildPurchaseAccessEmail(input), idempotencyKey: input.idempotencyKey };
+  try {
+    await sendResendEmail(message);
+  } catch (error) {
+    // For a buyer with no password this e-mail is the only way in, and nothing
+    // sends it later. One more try, unless the provider refused the message:
+    // same body and same key, so it never arrives twice.
+    if (error instanceof Error && /answered 4(?!29)/.test(error.message)) throw error;
+    await sendResendEmail(message);
+  }
 }
 
 export async function sendCreatorSaleEmail(input: CreatorSaleEmail): Promise<void> {

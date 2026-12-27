@@ -4994,7 +4994,16 @@
       "checkSpam": "Not in your inbox? Check spam or promotions. The link expires after a while; you can ask for a new one here.",
       "resend": "Send the link again",
       "noEmail": "Sign in with the email you used at checkout to open your course.",
-      "haveAccount": "Have a password?"
+      "haveAccount": "Have a password?",
+      "noAccess": "This link no longer opens the course. If you think this is a mistake, write to support@skillsetmind.com."
+    },
+    "access": {
+      "title": "Get a new access link",
+      "body": "Access links work once and expire after an hour. Your purchase is safe.",
+      "ready": "We will send it to your account's email.",
+      "send": "Send me a new link",
+      "buyerEmail": "your account's email",
+      "invalid": "This address is incomplete. Open the link in your purchase email again, or sign in."
     }
   },
   "legalAcceptance": {

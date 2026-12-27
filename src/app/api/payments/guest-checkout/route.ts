@@ -59,7 +59,7 @@ function invalidRequest() {
 // a checkout for the course is already open or starting for it. An open
 // checkout's url goes back only to the browser that opened it (signed cookie).
 export async function POST(request: NextRequest) {
-  if (!isGuestCheckoutConfigured() || !isPlatformRequest(request)) {
+  if (!isGuestCheckoutConfigured() || !process.env.RESEND_API_KEY || !isPlatformRequest(request)) {
     return NextResponse.json({ error: "Not found.", code: "guest_checkout_disabled" }, { status: 404 });
   }
 
@@ -220,7 +220,7 @@ async function accessLinkAnswer(
     reportLostSignInLink("guest_checkout", courseId, userId, "password_not_replaced");
     return NextResponse.json(SEND_FAILED, { status: 502 });
   }
-  const result = await sendGuestAccessLink(admin, email, courseId);
+  const result = await sendGuestAccessLink(admin, { userId, email, courseId });
   if (result === "sent") return NextResponse.json(ACCESS_LINK_SENT);
   if (result === "limited") return paymentErrorResponse(new PaymentError("Too many attempts. Please wait before trying again.", 429));
   return NextResponse.json(SEND_FAILED, { status: 502 });
