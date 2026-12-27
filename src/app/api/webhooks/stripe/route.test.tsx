@@ -369,7 +369,7 @@ function createAdmin(
         // here -- the default null below is exactly the zero-row case it guards.
         if (this.table === "subscriptions" && this.operation === "update") {
           return {
-            data: state.planRowMissing ? null : { id: this.filterValue("id") },
+            data: state.planRowMissing ? null : { id: this.filterValue("id"), user_id: "teacher_1" },
             error: null,
           };
         }
@@ -1708,6 +1708,36 @@ describe("Stripe webhook financial integrity", () => {
       undefined,
     );
     expect(admin.state.doneEvents).toContain("evt_plan_invoice_failed");
+  });
+
+  it.each([
+    ["the first refusal", 1, 1],
+    ["a later retry of the same invoice", 2, 0],
+  ])("warns the creator and operations about a refused plan charge on %s", async (_label, attempt, expected) => {
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    const send = vi.fn(async (_url: unknown, _init?: RequestInit) => new Response("{}"));
+    vi.stubGlobal("fetch", send);
+    const admin = createAdmin("checkout");
+    mocks.getAdmin.mockReturnValue(admin);
+    mocks.subscriptionRetrieve.mockResolvedValueOnce({ id: "sub_plan_1", metadata: {} });
+    const event = failedPlanInvoiceEvent();
+    Object.assign(event.data.object, { attempt_count: attempt, amount_due: 8900, currency: "usd" });
+
+    expect((await postEvent(event)).status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const mails = send.mock.calls.filter(([url]) => String(url).includes("resend.com"));
+    expect(mails).toHaveLength(expected);
+    const alerts = mocks.notifyOps.mock.calls.filter(([alert]) => alert.event === "stripe.plan.payment_failed");
+    expect(alerts).toHaveLength(expected);
+    if (expected) {
+      const mail = JSON.parse(String(mails[0][1]?.body));
+      expect(mail.text).toContain("We could not charge $89.00");
+      expect(mail.text).toContain("keep selling for 7 days");
+      expect(new Headers(mails[0][1]?.headers).get("Idempotency-Key")).toBe("plan-payment-failed:in_plan_1");
+    }
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   // Control for the test above: same setup, one input flipped.
