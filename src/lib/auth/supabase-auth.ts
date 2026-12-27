@@ -117,7 +117,14 @@ export function listenToAuthState(
       // "authenticated" here was what made TOTP decorative (A-17): every
       // guard in the app only looked at `user`. The dedicated state, with a null user, makes the
       // whole app behave as signed out; only the code screen knows how to leave it.
-      if (await isSecondFactorPending(supabase, true)) {
+      const secondFactorPending = await isSecondFactorPending(supabase, true).catch(async (error) => {
+        // A page the server sent signed in may already hold typed text: one more
+        // try before a lost request closes it. Still closed if that fails too.
+        if (event !== "INITIAL_SESSION" || currentSession.user?.uid !== currentUser.id) throw error;
+        await new Promise((resolve) => window.setTimeout(resolve, 1_000));
+        return isSecondFactorPending(supabase, true);
+      });
+      if (secondFactorPending) {
         if (seq === eventSeq) {
           emit({ status: "mfa_required", user: null });
         }

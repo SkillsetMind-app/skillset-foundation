@@ -127,6 +127,18 @@ describe("listenToAuthState seeded by the server", () => {
     unsubscribe();
   });
 
+  it("keeps the page open when only the first security check is lost", async () => {
+    const { seen, fire, client, unsubscribe } = listen(seedFor("Teacher"));
+    client.auth.mfa.getAuthenticatorAssuranceLevel.mockRejectedValueOnce(new Error("offline"));
+
+    fire("INITIAL_SESSION", { user: supabaseUser });
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    await flush();
+
+    expect(seen).toEqual([]);
+    unsubscribe();
+  });
+
   it("stays closed when that read fails for another account", async () => {
     const { seen, fire, unsubscribe } = listen(seedFor("Teacher"));
     profileMocks.getUserProfile.mockRejectedValue(new Error("offline"));
@@ -167,6 +179,7 @@ describe("listenToAuthState seeded by the server", () => {
     client.auth.mfa.getAuthenticatorAssuranceLevel.mockRejectedValue(new Error("offline"));
 
     fire("INITIAL_SESSION", { user: supabaseUser });
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
     await flush();
 
     expect(seen).toEqual([{ status: "unauthenticated", user: null }]);
