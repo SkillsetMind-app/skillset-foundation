@@ -5000,9 +5000,9 @@
     "access": {
       "title": "Get a new access link",
       "body": "Access links work once and expire after an hour. Your purchase is safe.",
-      "ready": "We will send it to the email you used to buy.",
+      "ready": "We will send it to your account's email.",
       "send": "Send me a new link",
-      "buyerEmail": "the email you used to buy",
+      "buyerEmail": "your account's email",
       "invalid": "This address is incomplete. Open the link in your purchase email again, or sign in."
     }
   },

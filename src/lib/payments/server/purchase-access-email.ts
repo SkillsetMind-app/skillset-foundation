@@ -343,7 +343,16 @@ function planTrialEmail(locale: Locale, subject: string, body: string, cancel: s
 }
 
 export async function sendPurchaseAccessEmail(input: PurchaseAccessEmail): Promise<void> {
-  await sendResendEmail({ to: input.email, ...buildPurchaseAccessEmail(input), idempotencyKey: input.idempotencyKey });
+  const message = { to: input.email, ...buildPurchaseAccessEmail(input), idempotencyKey: input.idempotencyKey };
+  try {
+    await sendResendEmail(message);
+  } catch (error) {
+    // For a buyer with no password this e-mail is the only way in, and nothing
+    // sends it later. One more try, unless the provider refused the message:
+    // same body and same key, so it never arrives twice.
+    if (error instanceof Error && /answered 4(?!29)/.test(error.message)) throw error;
+    await sendResendEmail(message);
+  }
 }
 
 export async function sendCreatorSaleEmail(input: CreatorSaleEmail): Promise<void> {

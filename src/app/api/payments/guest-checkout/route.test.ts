@@ -47,7 +47,7 @@ import {
   encodeGuestCheckoutCookie,
   GUEST_CHECKOUT_COOKIE,
 } from "@/lib/payments/server/guest-checkout";
-import { encodeGuestAccessPass } from "@/lib/payments/server/guest-access-link";
+import { encodeGuestAccessPass, GUEST_ACCESS_COOKIE } from "@/lib/payments/server/guest-access-link";
 
 type AdminInput = {
   existingUserId?: string | null;
@@ -283,6 +283,7 @@ describe("guest checkout", () => {
     ["the Turnstile secret is missing", "TURNSTILE_SECRET_KEY", ""],
     ["the Turnstile site key is missing", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", ""],
     ["the cookie secret is missing", "GUEST_CHECKOUT_COOKIE_SECRET", ""],
+    ["there is no e-mail provider", "RESEND_API_KEY", ""],
   ])("is off (404) when %s", async (_label, name, value) => {
     vi.stubEnv(name, value);
 
@@ -1009,10 +1010,29 @@ describe("guest checkout access link (thank-you page)", () => {
   });
 
   describe("with the pass from the purchase e-mail", () => {
-    const passRequest = (pass: unknown, cookie?: string) => new NextRequest("http://localhost/api/payments/guest-checkout/access-link", {
+    const passRequest = (pass: string | null, cookie?: string) => new NextRequest("http://localhost/api/payments/guest-checkout/access-link", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(cookie ? { cookie: `${GUEST_CHECKOUT_COOKIE}=${cookie}` } : {}) },
-      body: JSON.stringify({ pass }),
+      headers: {
+        "Content-Type": "application/json",
+        cookie: [pass ? `${GUEST_ACCESS_COOKIE}=${pass}` : "", cookie ? `${GUEST_CHECKOUT_COOKIE}=${cookie}` : ""].filter(Boolean).join("; "),
+      },
+      body: JSON.stringify({ from: "email" }),
+    });
+
+    it("still works with guest checkout switched off: the sale is already paid", async () => {
+      vi.stubEnv("NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED", "");
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(200);
+      expect(accessEmails()).toHaveLength(1);
+    });
+
+    it("sends nothing to a suspended account", async () => {
+      admin = createAdmin({ ...paid, blocked: true });
+      const response = await accessLinkPOST(passRequest(encodeGuestAccessPass({ userId: "buyer-1", courseId: "course" })));
+
+      expect(response.status).toBe(403);
+      expect(admin.auth.admin.generateLink).not.toHaveBeenCalled();
     });
 
     it("sends a new link to the account's own address, on a browser with no cookie", async () => {

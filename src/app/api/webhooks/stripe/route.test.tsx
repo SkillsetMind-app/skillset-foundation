@@ -2568,10 +2568,10 @@ describe("Stripe webhook financial integrity", () => {
     });
 
     it.each([
-      ["a Resend 4xx", async () => new Response("{}", { status: 422 })],
-      ["a Resend 5xx", async () => new Response("{}", { status: 503 })],
-      ["a network error", async (): Promise<Response> => { throw new TypeError("fetch failed"); }],
-    ])("keeps the enrollment, answers 2xx and alerts with the ids on %s", async (_label, answer) => {
+      ["a Resend 4xx", async () => new Response("{}", { status: 422 }), 1],
+      ["a Resend 5xx", async () => new Response("{}", { status: 503 }), 2],
+      ["a network error", async (): Promise<Response> => { throw new TypeError("fetch failed"); }, 2],
+    ])("keeps the enrollment, answers 2xx and alerts with the ids on %s", async (_label, answer, tries) => {
       const admin = createAdmin("checkout");
       mocks.getAdmin.mockReturnValue(admin);
       resend.mockImplementation(answer);
@@ -2582,7 +2582,35 @@ describe("Stripe webhook financial integrity", () => {
       expect(fulfillCalls(admin)).toHaveLength(1);
       expect(admin.state.doneEvents).toContain("evt_checkout");
       await vi.waitFor(() => expect(mocks.notifyOps).toHaveBeenCalledWith(lostEmailAlert));
-      expect(buyerEmails()).toHaveLength(1);
+      // A second try for anything but a refusal, with the same key.
+      expect(buyerEmails()).toHaveLength(tries);
+    });
+
+    it("gets a guest buyer in when the first try fails and the second does not", async () => {
+      const admin = createAdmin("checkout");
+      admin.state.guestBuyer = true;
+      mocks.getAdmin.mockReturnValue(admin);
+      resend.mockImplementationOnce(async () => new Response("{}", { status: 503 }));
+
+      expect((await postEvent(checkoutEvent())).status).toBe(200);
+
+      await vi.waitFor(() => expect(buyerEmails()).toHaveLength(2));
+      expect(buyerEmails()[1].body).toEqual(buyerEmails()[0].body);
+      expect(mocks.notifyOps).not.toHaveBeenCalledWith(lostEmailAlert);
+    });
+
+    it("alerts when a guest buyer pays and there is no Resend key", async () => {
+      vi.stubEnv("RESEND_API_KEY", "");
+      const admin = createAdmin("checkout");
+      admin.state.guestBuyer = true;
+      mocks.getAdmin.mockReturnValue(admin);
+
+      expect((await postEvent(checkoutEvent())).status).toBe(200);
+
+      await vi.waitFor(() => expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
+        event: "stripe.webhook.guest_sign_in_link_failed",
+        context: { courseId: "course_1", userId: "user_1", result: "email_provider_not_configured" },
+      })));
     });
 
     it("puts the sign-in link inside the one access e-mail of a guest checkout buyer, after fulfilment", async () => {
@@ -2601,7 +2629,7 @@ describe("Stripe webhook financial integrity", () => {
       const { subject, text, html } = buyerEmails()[0].body;
       expect(subject).toBe("Your course is ready: Course");
       expect(text).toContain("Open your course: https://www.skillsetmind.com/auth/confirm?token_hash=hash-1&type=email&next=%2Flearn%2Fcourses%2Fcourse_1&pass=");
-      expect(text).toContain("https://www.skillsetmind.com/checkout/access?pass=");
+      expect(text).toContain("https://www.skillsetmind.com/checkout/access/open?pass=");
       expect(text).not.toContain("Sign in with");
       expect(html).toContain("token_hash=hash-1&amp;type=email");
     });
@@ -2637,7 +2665,7 @@ describe("Stripe webhook financial integrity", () => {
       await vi.waitFor(() => expect(admin.auth.admin.generateLink).toHaveBeenCalledTimes(1));
       // The e-mail still goes out, and leads to the page that sends a new link.
       await vi.waitFor(() => expect(buyerEmails()).toHaveLength(1));
-      expect(buyerEmails()[0].body.text).toContain("Get your access link: https://www.skillsetmind.com/checkout/access?pass=");
+      expect(buyerEmails()[0].body.text).toContain("Get your access link: https://www.skillsetmind.com/checkout/access/open?pass=");
       expect(buyerEmails()[0].body.text).not.toContain("token_hash");
       await vi.waitFor(() => expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
         event: "stripe.webhook.guest_sign_in_link_failed",

@@ -1,37 +1,29 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Mail } from "lucide-react";
 
 import { PaymentReturnCard } from "@/components/account/payment-return-card";
 import { GuestAccessLink } from "@/components/courses/guest-access-link";
 import { CheckoutHeader } from "@/components/site/checkout-header";
 import { getServerTranslation } from "@/lib/i18n/server";
-import { decodeGuestAccessPass } from "@/lib/payments/server/guest-access-link";
-import { isGuestCheckoutConfigured } from "@/lib/payments/server/guest-checkout";
+import { decodeGuestAccessPass, GUEST_ACCESS_COOKIE } from "@/lib/payments/server/guest-access-link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerTranslation();
   return {
     title: `${t("guestCheckout.access.title")} | SkillsetMind`,
     robots: { index: false, follow: false },
-    // The address carries the pass: it must not travel to another site.
-    referrer: "no-referrer",
   };
 }
 
-type PageProps = {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-};
-
 // Where the purchase e-mail leads once its one-hour sign-in link is dead. The
-// pass signs nobody in: the button e-mails a fresh link to the account's own
-// address. Nothing is sent on load, so a mail scanner opening it sends nothing.
-export default async function GuestAccessPage({ searchParams }: PageProps) {
-  if (!isGuestCheckoutConfigured()) notFound();
+// pass (cookie, set by ./open or /auth/confirm) signs nobody in: the button
+// e-mails a fresh link to the account's own address. Stays up with guest
+// checkout switched off, because past buyers still need their course.
+export default async function GuestAccessPage() {
   const { t } = await getServerTranslation();
-  const raw = (await searchParams)?.pass;
-  const pass = decodeGuestAccessPass(raw);
+  const pass = decodeGuestAccessPass((await cookies()).get(GUEST_ACCESS_COOKIE)?.value);
   const coursePath = pass ? `/learn/courses/${encodeURIComponent(pass.courseId)}` : "/learn";
 
   return (
@@ -45,8 +37,8 @@ export default async function GuestAccessPage({ searchParams }: PageProps) {
           body={t("guestCheckout.access.body")}
           actions={
             <div className="grid w-full gap-4">
-              {pass && typeof raw === "string" ? (
-                <GuestAccessLink maskedEmail={t("guestCheckout.access.buyerEmail")} pass={raw} />
+              {pass ? (
+                <GuestAccessLink maskedEmail={t("guestCheckout.access.buyerEmail")} fromEmail />
               ) : (
                 <p className="info-notice">{t("guestCheckout.access.invalid")}</p>
               )}

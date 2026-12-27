@@ -70,9 +70,24 @@ export function decodeGuestAccessPass(raw: unknown): { userId: string; courseId:
   }
 }
 
-/** Page where the holder of a pass asks for a fresh sign-in link. */
-export function guestAccessPagePath(pass: string): string {
-  return `/checkout/access?pass=${encodeURIComponent(pass)}`;
+// The pass never stays in a page address: analytics records addresses. The
+// e-mail's link goes through a redirect that moves it into this cookie.
+export const GUEST_ACCESS_COOKIE = "sm_guest_access";
+export const GUEST_ACCESS_PAGE = "/checkout/access";
+
+/** Address in the e-mail: keeps the pass in the cookie, then opens the page that sends a new link. */
+function guestAccessOpenUrl(pass: string): string {
+  return `${getAppUrl()}${GUEST_ACCESS_PAGE}/open?pass=${encodeURIComponent(pass)}`;
+}
+
+export function guestAccessCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: 2 * 60 * 60,
+  };
 }
 
 type GuestBuyer = { userId: string; email: string; courseId: string };
@@ -113,7 +128,7 @@ async function mintGuestAccess(
     return {
       access: {
         url: `${getAppUrl()}/auth/confirm?${query}`,
-        renewUrl: pass ? `${getAppUrl()}${guestAccessPagePath(pass)}` : null,
+        renewUrl: pass ? guestAccessOpenUrl(pass) : null,
       },
       locale: isLocale(locale) ? locale : DEFAULT_LOCALE,
     };
@@ -216,6 +231,11 @@ export async function guestSignInForPurchase(
   if (!buyer.email) return null;
   const guestAccount = buyer.app_metadata?.created_via === GUEST_CHECKOUT_ORIGIN;
   if (!guestAccount && (!fromGuestCheckout || buyer.email_confirmed_at)) return null;
+  if (!process.env.RESEND_API_KEY) {
+    // The e-mail is about to be skipped, and it is this buyer's only way in.
+    reportLostSignInLink("stripe.webhook", courseId, buyer.id, "email_provider_not_configured");
+    return null;
+  }
   const secured = await secureForeignUnconfirmedAccount(admin, buyer);
   const minted = secured === "failed"
     ? "password_not_replaced"
@@ -224,5 +244,5 @@ export async function guestSignInForPurchase(
   reportLostSignInLink("stripe.webhook", courseId, buyer.id, minted);
   // The access page runs the same account check again before any link goes out.
   const pass = encodeGuestAccessPass({ userId: buyer.id, courseId });
-  return pass ? { url: null, renewUrl: `${getAppUrl()}${guestAccessPagePath(pass)}` } : null;
+  return pass ? { url: null, renewUrl: guestAccessOpenUrl(pass) } : null;
 }

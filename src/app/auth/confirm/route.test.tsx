@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { GET } from "@/app/auth/confirm/route";
-import { encodeGuestAccessPass } from "@/lib/payments/server/guest-access-link";
+import { encodeGuestAccessPass, GUEST_ACCESS_COOKIE } from "@/lib/payments/server/guest-access-link";
 import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/recovery-cookie";
 
 const ORIGIN = "https://skillsetmind.com";
@@ -69,16 +69,19 @@ describe("/auth/confirm", () => {
     it("leads to the page that sends a new one when expired or already used", async () => {
       mocks.verifyOtp.mockResolvedValue({ error: { message: "expired" } });
       const { pass, query } = link();
-      expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/checkout/access?pass=${pass}`);
+      const response = await get(query);
+      // The pass goes in the cookie, never in the page's address.
+      expect(response.headers.get("location")).toBe(`${ORIGIN}/checkout/access`);
+      expect(response.cookies.get(GUEST_ACCESS_COOKIE)?.value).toBe(pass);
     });
 
     it("goes straight to the course when this browser is already signed in as the buyer, and only as the buyer", async () => {
       mocks.verifyOtp.mockResolvedValue({ error: { message: "used" } });
-      const { pass, query } = link();
+      const { query } = link();
       mocks.getUser.mockResolvedValue({ data: { user: { id: "buyer-1" } }, error: null });
       expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/learn/courses/course_1`);
       mocks.getUser.mockResolvedValue({ data: { user: { id: "other" } }, error: null });
-      expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/checkout/access?pass=${pass}`);
+      expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/checkout/access`);
     });
 
     it("ignores a forged pass", async () => {

@@ -7,16 +7,20 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 
 type LinkState = "waiting" | "sending" | "sent" | "pending" | "failed" | "limited" | "noAccess";
 
-async function requestAccessLink(pass?: string): Promise<LinkState> {
+async function requestAccessLink(fromEmail: boolean): Promise<LinkState> {
   try {
     const response = await fetch("/api/payments/guest-checkout/access-link", {
       method: "POST",
-      ...(pass ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pass }) } : {}),
+      ...(fromEmail ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: "email" }) } : {}),
     });
     if (response.ok) return "sent";
     // The paid sale has not unlocked the course yet.
     if (response.status === 409) return "pending";
-    if (response.status === 403) return "noAccess";
+    if (response.status === 403) {
+      // Other 403s (a blocked request) say nothing about the purchase.
+      const answer = (await response.json().catch(() => null)) as { code?: unknown } | null;
+      return answer?.code === "no_access" ? "noAccess" : "failed";
+    }
     return response.status === 429 ? "limited" : "failed";
   } catch {
     return "failed";
@@ -25,14 +29,14 @@ async function requestAccessLink(pass?: string): Promise<LinkState> {
 
 // Thank-you page. The sign-in link goes out from the paid sale itself (Stripe
 // webhook), so this page only says where it goes and offers a resend. The
-// address and course come from the server-side cookie, not from here. With a
-// `pass` (the access page the purchase e-mail points to) nothing was sent yet:
-// the button asks for the link, and the pass says which account and course.
-export function GuestAccessLink({ maskedEmail, pass }: { maskedEmail: string; pass?: string }) {
+// address and course come from a server-side cookie, not from here. On the
+// access page the purchase e-mail leads to (`fromEmail`) nothing was sent yet:
+// the button asks for the link.
+export function GuestAccessLink({ maskedEmail, fromEmail = false }: { maskedEmail: string; fromEmail?: boolean }) {
   const { t } = useTranslation();
   const [state, setState] = useState<LinkState>("waiting");
 
-  const message = t(pass && state === "waiting" ? "guestCheckout.access.ready" : `guestCheckout.thanks.${state}`).replace("{email}", () => maskedEmail);
+  const message = t(fromEmail && state === "waiting" ? "guestCheckout.access.ready" : `guestCheckout.thanks.${state}`).replace("{email}", () => maskedEmail);
   return (
     <div className="grid gap-4">
       {/* Failure: the house error notice (icon, background that follows the theme). */}
@@ -43,7 +47,7 @@ export function GuestAccessLink({ maskedEmail, pass }: { maskedEmail: string; pa
           {message}
         </p>
       )}
-      {(state === "waiting" && !pass) || state === "sent" ? (
+      {(state === "waiting" && !fromEmail) || state === "sent" ? (
         <p className="text-sm leading-6 text-[var(--color-ink-soft)]">{t("guestCheckout.thanks.checkSpam")}</p>
       ) : null}
       <button
@@ -51,11 +55,11 @@ export function GuestAccessLink({ maskedEmail, pass }: { maskedEmail: string; pa
         disabled={state === "sending"}
         onClick={() => {
           setState("sending");
-          void requestAccessLink(pass).then(setState);
+          void requestAccessLink(fromEmail).then(setState);
         }}
-        className={`${pass && state !== "sent" ? "button-solid" : "button-outline"} w-full justify-center px-5 py-2.5 text-sm`}
+        className={`${fromEmail && state !== "sent" ? "button-solid" : "button-outline"} w-full justify-center px-5 py-2.5 text-sm`}
       >
-        {t(pass && state !== "sent" ? "guestCheckout.access.send" : "guestCheckout.thanks.resend")}
+        {t(fromEmail && state !== "sent" ? "guestCheckout.access.send" : "guestCheckout.thanks.resend")}
       </button>
     </div>
   );

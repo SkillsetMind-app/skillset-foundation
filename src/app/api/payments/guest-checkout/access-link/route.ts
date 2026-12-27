@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { enforceRateLimit, PaymentError, paymentErrorResponse } from "@/lib/payments/server/auth";
-import { decodeGuestAccessPass, reportLostSignInLink, secureForeignUnconfirmedAccount } from "@/lib/payments/server/guest-access-link";
+import { decodeGuestAccessPass, GUEST_ACCESS_COOKIE, reportLostSignInLink, secureForeignUnconfirmedAccount } from "@/lib/payments/server/guest-access-link";
 import {
   decodeGuestCheckoutCookie,
   findAuthUserIdByEmail,
   GUEST_CHECKOUT_COOKIE,
+  isBuyerAccountBlocked,
   isGuestCheckoutConfigured,
   isPlatformRequest,
   sendGuestAccessLink,
@@ -24,17 +25,18 @@ const NO_ACCESS = { error: "This link no longer opens the course.", code: "no_ac
 // from the thank-you page, once the paid sale has unlocked the course (the
 // webhook already sent the first one), and from the access page the purchase
 // e-mail points to. The account and course come only from something this server
-// signed: the pass in that e-mail, or the cookie this browser got at checkout.
+// signed: the pass from that e-mail (kept in a cookie), or the cookie this browser got at checkout.
 // The link always goes to the account's own address.
 export async function POST(request: NextRequest) {
-  if (!isGuestCheckoutConfigured() || !isPlatformRequest(request)) {
+  // `from: "email"`: the access page the purchase e-mail leads to. It keeps
+  // working with guest checkout switched off: those sales are already paid.
+  const body = (await request.json().catch(() => null)) as { from?: unknown } | null;
+  const fromEmail = body?.from === "email";
+  if ((!fromEmail && !isGuestCheckoutConfigured()) || !isPlatformRequest(request)) {
     return NextResponse.json({ error: "Not found.", code: "guest_checkout_disabled" }, { status: 404 });
   }
-  const body = (await request.json().catch(() => null)) as { pass?: unknown } | null;
-  const pass = decodeGuestAccessPass(body?.pass);
-  // A pass that does not check out never falls back to the cookie: it could be
-  // about another purchase.
-  const pending = body?.pass ? null : decodeGuestCheckoutCookie(request.cookies.get(GUEST_CHECKOUT_COOKIE)?.value);
+  const pass = fromEmail ? decodeGuestAccessPass(request.cookies.get(GUEST_ACCESS_COOKIE)?.value) : null;
+  const pending = fromEmail ? null : decodeGuestCheckoutCookie(request.cookies.get(GUEST_CHECKOUT_COOKIE)?.value);
   const courseId = pass?.courseId ?? pending?.courseId;
   if (!courseId) {
     return NextResponse.json({ error: "No recent checkout.", code: "no_pending_checkout" }, { status: 404 });
@@ -59,6 +61,8 @@ export async function POST(request: NextRequest) {
         ? NextResponse.json(NO_ACCESS, { status: 403 })
         : NextResponse.json(PAYMENT_PENDING, { status: 409 });
     }
+    // Suspended: the link could not open anything.
+    if (await isBuyerAccountBlocked(admin, userId)) return NextResponse.json(NO_ACCESS, { status: 403 });
     // An unconfirmed account made some other way gets a new random password
     // (unless the paid sale already did it) before the link goes out.
     const { data: account, error: accountError } = await admin.auth.admin.getUserById(userId);

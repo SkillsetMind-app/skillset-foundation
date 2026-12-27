@@ -12,7 +12,7 @@ import {
   RESET_PASSWORD_PATH,
   attachRecoveryCookie,
 } from "@/lib/auth/recovery-cookie";
-import { decodeGuestAccessPass, guestAccessPagePath } from "@/lib/payments/server/guest-access-link";
+import { decodeGuestAccessPass, GUEST_ACCESS_COOKIE, GUEST_ACCESS_PAGE, guestAccessCookieOptions } from "@/lib/payments/server/guest-access-link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // Email confirmation landing (signup verification, email-change, and password
@@ -104,9 +104,10 @@ export async function GET(request: NextRequest) {
   const pass = decodeGuestAccessPass(rawPass);
   if (rawPass && pass) {
     const { data } = await supabase.auth.getUser();
-    return NextResponse.redirect(
-      `${origin}${data.user?.id === pass.userId ? safeNext : guestAccessPagePath(rawPass)}`,
-    );
+    if (data.user?.id === pass.userId) return NextResponse.redirect(`${origin}${safeNext}`);
+    const response = NextResponse.redirect(`${origin}${GUEST_ACCESS_PAGE}`);
+    response.cookies.set(GUEST_ACCESS_COOKIE, rawPass, guestAccessCookieOptions());
+    return response;
   }
 
   // confirm_expired opens the "this link expired" screen on the login with resend.

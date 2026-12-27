@@ -5000,9 +5000,9 @@
     "access": {
       "title": "Pide un nuevo enlace de acceso",
       "body": "Los enlaces de acceso funcionan una sola vez y vencen en una hora. Tu compra está segura.",
-      "ready": "Lo enviaremos al correo que usaste para comprar.",
+      "ready": "Lo enviaremos al correo de tu cuenta.",
       "send": "Enviarme un enlace nuevo",
-      "buyerEmail": "el correo que usaste para comprar",
+      "buyerEmail": "el correo de tu cuenta",
       "invalid": "Esta dirección está incompleta. Abre de nuevo el enlace del correo de tu compra o inicia sesión."
     }
   },

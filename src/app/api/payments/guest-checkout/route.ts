@@ -59,7 +59,7 @@ function invalidRequest() {
 // a checkout for the course is already open or starting for it. An open
 // checkout's url goes back only to the browser that opened it (signed cookie).
 export async function POST(request: NextRequest) {
-  if (!isGuestCheckoutConfigured() || !isPlatformRequest(request)) {
+  if (!isGuestCheckoutConfigured() || !process.env.RESEND_API_KEY || !isPlatformRequest(request)) {
     return NextResponse.json({ error: "Not found.", code: "guest_checkout_disabled" }, { status: 404 });
   }
 
