@@ -78,6 +78,7 @@ const HANDLED_STRIPE_EVENT_TYPES = new Set<string>([
   "checkout.session.expired",
   "payment_intent.payment_failed",
   "charge.refunded",
+  "refund.failed",
   "charge.dispute.created",
   "charge.dispute.closed",
   "customer.subscription.created",
@@ -2661,8 +2662,40 @@ export async function POST(request: Request) {
       case "charge.refunded":
         await handleChargeRefunded(admin, event.data.object, eventAccountId);
         break;
+      case "refund.failed": {
+        // The bank returned the money after charge.refunded had already recorded
+        // the refund: the buyer may have neither the money nor the access.
+        // ponytail: a person settles it (pay another way or reopen the access);
+        // automate if it ever happens more than rarely.
+        const refund = event.data.object;
+        notifyOps({
+          event: "stripe.webhook.refund_failed",
+          throttleKey: refund.id,
+          severity: "critical",
+          summary: eventAccountId
+            ? "A refund failed: the buyer did not get the money, which is back in the creator's Stripe balance. The sale is already recorded as refunded and the access may be closed. If it is a SkillsetMind sale, return the money another way or reopen the access."
+            : "A refund SkillsetMind made to a creator failed: they did not get the money. Return it another way.",
+          context: {
+            refundId: refund.id,
+            orderId: refund.metadata?.orderId ?? null,
+            paymentIntentId: typeof refund.payment_intent === "string" ? refund.payment_intent : refund.payment_intent?.id ?? null,
+            connectedAccountId: eventAccountId,
+            reason: refund.failure_reason ?? null,
+          },
+        });
+        break;
+      }
       case "charge.dispute.created":
         await handleDisputeCreated(admin, event.data.object);
+        notifyOps({
+          event: "stripe.webhook.dispute_created",
+          throttleKey: event.data.object.id,
+          severity: "warn",
+          summary: eventAccountId
+            ? "A buyer disputed a charge on a creator's Stripe account. The creator has to answer in their own Stripe dashboard before the deadline or the money is lost."
+            : "A creator disputed a charge from SkillsetMind. Answer it in the SkillsetMind Stripe dashboard before the deadline or the money is lost.",
+          context: { disputeId: event.data.object.id, connectedAccountId: eventAccountId, reason: event.data.object.reason },
+        });
         break;
       case "charge.dispute.closed":
         await handleDisputeClosed(admin, event.data.object, eventAccountId);

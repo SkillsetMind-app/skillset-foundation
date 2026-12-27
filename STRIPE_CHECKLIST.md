@@ -62,6 +62,7 @@ event is acknowledged and ignored.
 - [ ] `checkout.session.expired` — order `cancelled`.
 - [ ] `payment_intent.payment_failed` — order `failed`.
 - [ ] `charge.refunded` — records the refund.
+- [ ] `refund.failed` — alerts operations: the buyer did not get the money back.
 - [ ] `charge.dispute.created` — records the dispute.
 - [ ] `charge.dispute.closed` — records the outcome of the dispute.
 

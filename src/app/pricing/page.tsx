@@ -208,6 +208,11 @@ export default async function PricingPage() {
         <p className="mt-4 text-xs leading-5 text-[var(--color-ink-muted)]">
           {t("planTrial.publicNote")}
         </p>
+        {/* Before the sign-up button is pressed: a creator whose bank is
+            elsewhere would pay for a plan they cannot sell on. */}
+        <p className="mt-2 text-xs leading-5 text-[var(--color-ink-muted)]">
+          {t("publicPages.fees.payout_countries_detail")}
+        </p>
         {/* Enterprise is not a card: it is set up by hand, so it is a contact. */}
         <p className="mt-4 text-sm">
           <Link

@@ -1827,6 +1827,22 @@ describe("Stripe webhook financial integrity", () => {
     }));
   });
 
+  it("tells operations when a refund fails after the sale was closed", async () => {
+    mocks.getAdmin.mockReturnValue(createAdmin("checkout"));
+    mocks.notifyOps.mockReset();
+    const response = await postEvent({
+      id: "evt_refund_failed", type: "refund.failed", account: "acct_teacher",
+      data: { object: { id: "re_1", payment_intent: "pi_1", metadata: { orderId: "order_1" }, failure_reason: "declined" } },
+    });
+    expect(response.status).toBe(200);
+    expect(mocks.notifyOps).toHaveBeenCalledWith(expect.objectContaining({
+      event: "stripe.webhook.refund_failed",
+      severity: "critical",
+      throttleKey: "re_1",
+      context: { refundId: "re_1", orderId: "order_1", paymentIntentId: "pi_1", connectedAccountId: "acct_teacher", reason: "declined" },
+    }));
+  });
+
   it("never records a course subscription forged on another creator's account", async () => {
     const admin = createAdmin("checkout");
     mocks.getAdmin.mockReturnValue(admin);

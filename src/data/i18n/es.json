@@ -3256,7 +3256,7 @@
       "same_gross_different_net": "Mismo bruto, distinto neto.",
       "a_learner_pays": "Un alumno paga ",
       "for_a_course_stripe_takes_its": " por un curso. Stripe cobra su tarifa estándar de procesamiento en USD de ",
-      "2_9_0_30_skillsetmind_takes": "(2.9% + $0.30). SkillsetMind cobra la comisión del plan: 0% en Pro. El resto es para ti.",
+      "2_9_0_30_skillsetmind_takes": "(2.9% + $0.30). SkillsetMind cobra la comisión del plan: 0% en Pro. El resto es para ti, antes del precio mensual de tu plan.",
       "plan": "Plan",
       "gross": "Bruto",
       "platform_fee": "Comisión de la plataforma",

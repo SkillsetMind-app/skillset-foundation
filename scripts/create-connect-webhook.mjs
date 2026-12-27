@@ -36,6 +36,7 @@ const EVENTS = [
   "checkout.session.expired",
   "payment_intent.payment_failed",
   "charge.refunded",
+  "refund.failed",
   "charge.dispute.created",
   "charge.dispute.closed",
   "customer.subscription.created",
