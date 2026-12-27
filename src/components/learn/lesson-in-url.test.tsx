@@ -176,12 +176,12 @@ describe("lesson clock only with a duration", () => {
   });
 
   it("a lesson without a duration does not show the clock", () => {
-    const [aula] = course.modules[0].lessons;
-    const semDuracao = {
+    const [lesson] = course.modules[0].lessons;
+    const withoutDuration = {
       ...course,
-      modules: [{ ...course.modules[0], lessons: [{ ...aula, duration: "Self-paced" }] }],
+      modules: [{ ...course.modules[0], lessons: [{ ...lesson, duration: "Self-paced" }] }],
     } as Course;
-    render(<EnrolledCourseWorkspace course={semDuracao} previewMode />);
+    render(<EnrolledCourseWorkspace course={withoutDuration} previewMode />);
 
     expect(playerHeading()).toBe("Lesson one");
     expect(lessonClock()).toBeNull();
@@ -202,18 +202,18 @@ describe("lesson clock only with a duration", () => {
 describe("lesson text with links", () => {
   it("becomes a clickable link and keeps the line break", () => {
     mocks.searchParams = new URLSearchParams("lesson=l1");
-    const comLink = {
+    const withLink = {
       ...course,
       modules: [
         {
           ...course.modules[0],
           lessons: [
-            { id: "l1", title: "Leitura", type: "video", duration: "Self-paced", isPreview: true, contentText: "linha 1\nveja https://a.com/x.", description: "" },
+            { id: "l1", title: "Reading", type: "video", duration: "Self-paced", isPreview: true, contentText: "line 1\nsee https://a.com/x.", description: "" },
           ],
         },
       ],
     } as unknown as Course;
-    render(<EnrolledCourseWorkspace course={comLink} previewMode />);
+    render(<EnrolledCourseWorkspace course={withLink} previewMode />);
 
     const body = document.getElementById("member-lesson-content") as HTMLElement;
     const link = body.querySelector('a[href="https://a.com/x"]');
@@ -221,7 +221,7 @@ describe("lesson text with links", () => {
     expect(link).toHaveTextContent("https://a.com/x");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
-    expect(body.textContent).toContain("linha 1\nveja https://a.com/x.");
+    expect(body.textContent).toContain("line 1\nsee https://a.com/x.");
   });
 });
 
@@ -232,15 +232,15 @@ describe("player notice without a video follows the content, not the type", () =
       ?.querySelector(".member-video-empty h3")?.textContent;
   }
 
-  const semVideo = {
+  const withoutVideo = {
     ...course,
     modules: [
       {
         ...course.modules[0],
         lessons: [
-          { id: "l1", title: "Leitura", type: "video", duration: "Self-paced", isPreview: true, contentText: "leia isto", description: "" },
-          { id: "l2", title: "Vazia", type: "video", duration: "Self-paced", isPreview: false, contentText: null, description: "" },
-          { id: "l3", title: "Video pendente", type: "video", duration: "Self-paced", isPreview: false, contentText: null, description: "Resumo curto" },
+          { id: "l1", title: "Reading", type: "video", duration: "Self-paced", isPreview: true, contentText: "read this", description: "" },
+          { id: "l2", title: "Empty", type: "video", duration: "Self-paced", isPreview: false, contentText: null, description: "" },
+          { id: "l3", title: "Pending video", type: "video", duration: "Self-paced", isPreview: false, contentText: null, description: "Short summary" },
         ],
       },
     ],
@@ -250,19 +250,19 @@ describe("player notice without a video follows the content, not the type", () =
   // below". A reading lesson has no video box; the text comes right away.
   it("a text-only lesson has no empty video box", () => {
     mocks.searchParams = new URLSearchParams("lesson=l1");
-    render(<EnrolledCourseWorkspace course={semVideo} previewMode />);
+    render(<EnrolledCourseWorkspace course={withoutVideo} previewMode />);
 
-    expect(playerHeading()).toBe("Leitura");
+    expect(playerHeading()).toBe("Reading");
     expect(playerNotice()).toBeUndefined();
     expect(document.querySelector("#member-lesson-player .member-video-stage")).toBeNull();
-    expect(screen.getByText("leia isto")).toBeInTheDocument();
+    expect(screen.getByText("read this")).toBeInTheDocument();
   });
 
   it("a lesson with no video and no text keeps the media notice", () => {
     mocks.searchParams = new URLSearchParams("lesson=l2");
-    render(<EnrolledCourseWorkspace course={semVideo} previewMode />);
+    render(<EnrolledCourseWorkspace course={withoutVideo} previewMode />);
 
-    expect(playerHeading()).toBe("Vazia");
+    expect(playerHeading()).toBe("Empty");
     expect(playerNotice()).toBe("Media not attached yet");
   });
 
@@ -270,9 +270,9 @@ describe("player notice without a video follows the content, not the type", () =
   // turn "video not uploaded yet" into a "reading lesson".
   it("a video lesson with a summary and no media keeps the media notice", () => {
     mocks.searchParams = new URLSearchParams("lesson=l3");
-    render(<EnrolledCourseWorkspace course={semVideo} previewMode />);
+    render(<EnrolledCourseWorkspace course={withoutVideo} previewMode />);
 
-    expect(playerHeading()).toBe("Video pendente");
+    expect(playerHeading()).toBe("Pending video");
     expect(playerNotice()).toBe("Media not attached yet");
   });
 
@@ -281,7 +281,7 @@ describe("player notice without a video follows the content, not the type", () =
   it("with attachments still loading, shows loading, not missing media", () => {
     mocks.searchParams = new URLSearchParams("lesson=l3");
     // The default mock never responds: the attachments subscription stays pending.
-    render(<EnrolledCourseWorkspace course={semVideo} previewMode enableFirestoreAssets />);
+    render(<EnrolledCourseWorkspace course={withoutVideo} previewMode enableFirestoreAssets />);
 
     expect(playerNotice()).toBe("Loading lesson content...");
   });
@@ -293,7 +293,7 @@ describe("player notice without a video follows the content, not the type", () =
       return Object.assign(vi.fn(), { reload: vi.fn(async () => undefined) });
     });
     try {
-      render(<EnrolledCourseWorkspace course={semVideo} previewMode enableFirestoreAssets />);
+      render(<EnrolledCourseWorkspace course={withoutVideo} previewMode enableFirestoreAssets />);
 
       expect(playerNotice()).toBe("Media not attached yet");
     } finally {

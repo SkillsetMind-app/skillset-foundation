@@ -8,6 +8,7 @@ import { LessonUploadProvider } from "@/components/teacher/lesson-upload-provide
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { ConsoleSignature } from "@/components/shared/console-signature";
 import { CookieConsent } from "@/components/site/cookie-consent";
+import { MetaPixel } from "@/components/site/meta-pixel";
 import { RealCoursesProvider } from "@/components/site/real-courses";
 import { PostHogProvider } from "@/app/posthog-provider";
 import { brand } from "@/data/brand";
@@ -109,6 +110,7 @@ export default async function RootLayout({
               </AuthProvider>
             </RealCoursesProvider>
             <CookieConsent />
+            <MetaPixel />
           </I18nProvider>
         </PostHogProvider>
         {/* Vercel Web Analytics + Speed Insights — enable both in Vercel project settings (Analytics / Speed Insights). */}
