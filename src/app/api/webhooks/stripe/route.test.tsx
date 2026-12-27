@@ -973,6 +973,7 @@ describe("Stripe webhook financial integrity", () => {
       expect(admin.state.couponReservation).toBe("released");
       expect(admin.state.checkoutLock).toBeNull();
       expect(admin.state.orderWrites).toEqual([
+        expect.objectContaining({ last_decline_code: "insufficient_funds" }),
         expect.objectContaining({ status }),
       ]);
       expect(fulfillCalls(admin)).toHaveLength(0);
