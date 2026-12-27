@@ -27,7 +27,7 @@ EXCEPTION
 END $$;
 CREATE FUNCTION pg_temp.foreign_key_denied(p_sql text) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN EXECUTE p_sql; RAISE EXCEPTION USING ERRCODE='Z0001';
-EXCEPTION WHEN foreign_key_violation OR insufficient_privilege THEN RETURN true;
+EXCEPTION WHEN foreign_key_violation THEN RETURN true;
   WHEN SQLSTATE 'Z0001' THEN RETURN false;
 END $$;
 
@@ -128,12 +128,17 @@ SELECT pg_temp.check_security('teacher cannot supply Stripe metadata on INSERT',
   'audit-boundaries-insert',:'teacher_uid','Synthetic course','Course for isolated security tests.','smoke','draft','acct_synthetic')));
 SELECT pg_temp.check_security('community prevents deleting a referenced course',pg_temp.foreign_key_denied(
  $$DELETE FROM public.courses WHERE id='audit-retained-community'$$));
+-- As the server: since 20261227020000 a browser cannot reach the foreign key.
+RESET ROLE;
 SELECT pg_temp.check_security('community prevents changing a referenced course ID',pg_temp.foreign_key_denied(
  $$UPDATE public.courses SET id='audit-reused-community-id' WHERE id='audit-retained-community'$$));
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.check_security('event prevents deleting a referenced course',pg_temp.foreign_key_denied(
  $$DELETE FROM public.courses WHERE id='audit-retained-event'$$));
+RESET ROLE;
 SELECT pg_temp.check_security('event prevents changing a referenced course ID',pg_temp.foreign_key_denied(
  $$UPDATE public.courses SET id='audit-reused-event-id' WHERE id='audit-retained-event'$$));
+SET LOCAL ROLE authenticated;
 -- 20261008030000 removed the client's EXECUTE on delete_teacher_course_draft; the
 -- app deletes through delete_or_archive_own_course. This file also runs BEFORE
 -- 20260908120000 (RED proof in scripts/build-test-db.sh), when only the

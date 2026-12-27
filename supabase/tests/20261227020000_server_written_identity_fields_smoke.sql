@@ -67,4 +67,11 @@ do $$ begin
   end if;
 end $$;
 reset role;
+-- A confirmed change of the sign-in address reaches the profile.
+update auth.users set email = 'identity-1-new@example.test' where id = pg_temp.uid(1)::uuid;
+do $$ begin
+  if (select email from public.users where uid = pg_temp.uid(1)) <> 'identity-1-new@example.test' then
+    raise exception 'IDENTITY_REGRESSION: profile did not follow the sign-in address';
+  end if;
+end $$;
 rollback;

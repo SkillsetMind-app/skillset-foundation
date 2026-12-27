@@ -44,3 +44,18 @@ end $$;
 revoke all on function public.users_email_follows_sign_in() from public, anon, authenticated;
 create trigger users_email_follows_sign_in_biu before insert or update on public.users
   for each row execute function public.users_email_follows_sign_in();
+
+-- And it follows a confirmed change of that address: auth.users.email only
+-- changes once the new one is confirmed, and nothing copied it to the profile.
+-- No backfill: production had no profile with a different address on 2026-12-27.
+create or replace function public.sync_profile_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.users set email = new.email, updated_at = now()
+    where uid = new.id::text and email is distinct from new.email;
+  return null;
+end $$;
+revoke all on function public.sync_profile_email() from public, anon, authenticated;
+create trigger on_auth_user_email_changed after update of email on auth.users
+  for each row when (new.email is distinct from old.email)
+  execute function public.sync_profile_email();
