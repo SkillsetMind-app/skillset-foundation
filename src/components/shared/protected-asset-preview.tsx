@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Loader2 } from "lucide-react";
+import { BookOpen, Download, Loader2 } from "lucide-react";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 import { WatermarkedVideoPlayer } from "@/components/learn/watermarked-video-player";
 import { InlineAlert } from "@/components/ui/inline-alert";
@@ -226,6 +226,50 @@ export function ProtectedAssetDownload({
           <Download aria-hidden="true" size={16} />
         )}
         {t("courseMedia.preview.download")}
+      </button>
+      {state === "failed" ? (
+        <p role="alert" className="basis-full text-sm font-semibold text-[var(--color-danger-fg)]">
+          {t("courseMedia.preview.assetError")}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Opens the file to read, in another tab. The tab opens inside the click, before
+ * the link exists: opened after the wait, phone browsers block it as a pop-up.
+ */
+export function ProtectedAssetRead({ asset, className, label }: { asset: CourseAsset; className: string; label?: string }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
+  const loading = state === "loading";
+
+  async function read() {
+    if (loading) return;
+    setState("loading");
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const url = await getProtectedCourseAssetObjectUrl(asset);
+      if (tab) tab.location.href = url;
+      else window.location.assign(url);
+      setState("idle");
+    } catch {
+      tab?.close();
+      setState("failed");
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => void read()} aria-label={label} aria-busy={loading} aria-disabled={loading} className={loading ? `${className} opacity-60` : className}>
+        {loading ? (
+          <Loader2 aria-hidden="true" size={16} className="motion-safe:animate-spin" />
+        ) : (
+          <BookOpen aria-hidden="true" size={16} />
+        )}
+        {t("courseMedia.preview.read")}
       </button>
       {state === "failed" ? (
         <p role="alert" className="basis-full text-sm font-semibold text-[var(--color-danger-fg)]">

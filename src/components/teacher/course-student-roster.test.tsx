@@ -163,6 +163,14 @@ describe("CourseStudentRosterView", () => {
     expect(screen.queryByText("Ana Souza")).toBeNull();
   });
 
+  it("does not call someone who opened the e-book 'not started'", () => {
+    renderRoster([{ ...student, progressPercent: 0, lastSeenAt: "2026-12-21T15:31:00Z" }]);
+    expect(screen.getByText(/^Opened /)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Filter by progress/), { target: { value: "not_started" } });
+    expect(screen.queryByText("Maria Silva")).toBeNull();
+  });
+
   it("separates who finished from who never started, and who lost access", () => {
     renderRoster([student, refunded, finished]);
 

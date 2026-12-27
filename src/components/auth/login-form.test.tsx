@@ -92,6 +92,11 @@ describe("LoginForm with a plan chosen on /pricing", () => {
     expect(await entrar({ onboardingCompleted: true, roles: ["teacher"] })).toBe("/loading?next=route&path=student");
   });
 
+  it("a buyer coming back to a course skips the welcome interview", async () => {
+    mocks.searchParams = new URLSearchParams({ returnTo: "/learn/courses/course-1" });
+    expect(await entrar({ onboardingCompleted: false, roles: ["student"] })).toBe("/learn/courses/course-1");
+  });
+
   it("a plan outside the list is ignored: signs in as usual", async () => {
     mocks.searchParams = new URLSearchParams("path=teacher&plan=plus&cycle=yearly");
     expect(await entrar({ onboardingCompleted: true, roles: ["teacher"] })).toBe("/loading?next=route&path=teacher");

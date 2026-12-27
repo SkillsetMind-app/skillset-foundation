@@ -95,6 +95,7 @@ import { getTrustedLessonEmbed } from "@/domain/lesson-embed";
 import { resolveLessonVideoSource } from "@/domain/teacher-course";
 import {
   lessonPositionRef,
+  markLessonOpened,
 } from "@/lib/learn/lesson-position";
 import { countOpenCommunityQuestions } from "@/lib/data/community-posts";
 import { subscribeToCourseEvents } from "@/lib/data/course-events";
@@ -2312,6 +2313,13 @@ function LessonContentPanel({
       previewMode ? null : lessonPositionRef(viewerId, enrollmentId, lesson.id),
     [enrollmentId, lesson.id, previewMode, viewerId],
   );
+  const embedded = hasPlayableVideo && resolvedVideoSource === "youtube";
+  // The players record the visit themselves. A lesson without one (an e-book, a
+  // PDF, a text, an embedded video) recorded nothing, and the creator saw "not
+  // started" for someone who had read everything.
+  useEffect(() => {
+    if (contentReady || embedded) markLessonOpened(resume);
+  }, [contentReady, embedded, resume]);
 
   const lessonBody = (
       <div id="member-lesson-content" className="member-lesson-body">

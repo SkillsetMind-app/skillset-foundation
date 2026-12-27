@@ -143,6 +143,8 @@ export type CourseStudent = {
   source: EnrollmentSource;
   progressPercent: number;
   enrolledAt: string;
+  /** Last lesson opened or completed. */
+  lastSeenAt?: string | null;
 };
 
 /**
@@ -173,6 +175,7 @@ export async function getMyCourseStudents(): Promise<CourseStudent[]> {
     source: (row.source ?? "payment") as EnrollmentSource,
     progressPercent: row.progress_percent ?? 0,
     enrolledAt: row.enrolled_at ?? "",
+    lastSeenAt: row.last_seen_at ?? null,
   }));
 }
 

@@ -134,6 +134,12 @@ export function LoginForm() {
 
   async function finishLogin(uid: string) {
     const profile = await getUserProfile(uid);
+    // Someone coming back to a course they bought goes to the course: the
+    // four-step welcome interview is for who is arriving at the platform.
+    if (!profile?.onboardingCompleted && returnTo?.startsWith("/learn/courses/")) {
+      router.push(returnTo);
+      return;
+    }
     router.push(
       profile?.onboardingCompleted
         ? getOnboardedReturnTo(profile, returnTo, pathIntent) ?? getLoadingRoute("route", pathIntent)
