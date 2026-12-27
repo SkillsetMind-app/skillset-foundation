@@ -47,7 +47,7 @@ function copy(locale: Locale, key: string) {
 }
 function response(status = 200, code?: string) {
   return new Response(JSON.stringify(status === 200
-    ? { clientSecret: "synthetic-checkout", sessionId: "synthetic-session", trialDays: 14 }
+    ? { clientSecret: "synthetic-checkout", sessionId: "synthetic-session", trialDays: 7 }
     : { error: "RAW TRANSPORT DETAIL", code }), { status });
 }
 let previousLang: string | null;
@@ -127,7 +127,7 @@ describe("payment checkout localization with real dictionaries", () => {
     // The server opened a trial: the renewal terms beside the card form say so.
     const price = `$${total} ${cycle === "yearly" ? "al año" : "al mes"}`;
     expect(screen.getByText((text) =>
-      text.startsWith(`Prueba gratis de 14 días, luego ${price}. Se renueva automáticamente`))).toBeInTheDocument();
+      text.startsWith(`Prueba gratis de 7 días, luego ${price}. Se renueva automáticamente`))).toBeInTheDocument();
     fireEvent.click(screen.getByText("EN"));
     expect(screen.getByText(plan.tagline)).toBeInTheDocument();
     expect(mocks.fetch).toHaveBeenCalledTimes(1);

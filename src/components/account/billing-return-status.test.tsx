@@ -47,7 +47,7 @@ describe("billing return status", () => {
     mocks.billing.mockResolvedValue(trialing);
     show();
 
-    expect(await screen.findByRole("heading", { name: "Your 14-day free trial has started." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your 7-day free trial has started." })).toBeInTheDocument();
     expect(screen.getByText(/It runs until October 20, 2026\. Cancel anytime in Billing/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Teacher Studio" })).toHaveAttribute("href", "/teach");
     expect(screen.getByRole("link", { name: "Back to billing" })).toHaveAttribute("href", "/account/billing?tab=overview");
@@ -56,7 +56,7 @@ describe("billing return status", () => {
   it("in Spanish it says prueba gratis", async () => {
     mocks.billing.mockResolvedValue(trialing);
     show("es");
-    expect(await screen.findByRole("heading", { name: "Tu prueba gratis de 14 días ha empezado." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tu prueba gratis de 7 días ha empezado." })).toBeInTheDocument();
   });
 
   it("paid plan without a trial: confirms the plan, without mentioning a trial", async () => {
@@ -98,6 +98,6 @@ describe("billing return status", () => {
     await tick(0);
     expect(screen.getByRole("heading", { name: "Confirming your plan..." })).toBeInTheDocument();
     await tick(3000);
-    expect(screen.getByRole("heading", { name: "Your 14-day free trial has started." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your 7-day free trial has started." })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,8 @@
 // Client-side cookie/consent preference store.
 //
+// v2 (2026-12-10) added advertising measurement (Meta Pixel), so a v1 answer no
+// longer covers it and the banner asks again.
+//
 // PostHog initialization uses prior-consent (opt-in): it captures NOTHING until
 // the visitor explicitly accepts (see lib/posthog/client.ts — the opt_out
 // default is keyed off `=== "accepted"`). An explicit "reject" also persists,
@@ -19,7 +22,7 @@
 
 export type CookieConsentDecision = "accepted" | "rejected";
 
-const STORAGE_KEY = "skillset.cookie-consent.v1";
+const STORAGE_KEY = "skillset.cookie-consent.v2";
 
 // In-memory fallback used only when localStorage access throws (private mode,
 // hardened browsers). Lets a decision made this session keep the banner
