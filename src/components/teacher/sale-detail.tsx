@@ -16,6 +16,7 @@ import { formatOrderRef, orderRevenueMinor, type Order } from "@/domain/order";
 import { subscribeToOrder } from "@/lib/data/orders";
 import { toDate } from "@/lib/format-date";
 import { formatMoney } from "@/lib/format-money";
+import { declineReasonKey } from "@/domain/payment-decline";
 import { platformFeeForSale } from "@/lib/payments/rules";
 
 const textLink =
@@ -291,6 +292,9 @@ export function SaleDetail({ orderId }: SaleDetailProps) {
             <p>
               {t("saleDetail.provider")} <strong className="text-[var(--color-ink)]">{order.provider}</strong>
             </p>
+            {order.lastDeclineCode && ["pending", "failed", "cancelled"].includes(order.status) ? (
+              <p>{t(declineReasonKey(order.lastDeclineCode))}</p>
+            ) : null}
             <p className="flex flex-wrap items-center gap-2">
               {t("saleDetail.intent")}
               <CopyIdButton value={order.paymentIntentId} label={t("saleDetail.intentId")} />

@@ -908,6 +908,7 @@ describe("Stripe webhook financial integrity", () => {
           id: "pi_1",
           status: "requires_payment_method",
           metadata: { orderId: "order_1" },
+          last_payment_error: { code: "card_declined", decline_code: "insufficient_funds" },
         } },
       };
     }
@@ -925,7 +926,8 @@ describe("Stripe webhook financial integrity", () => {
 
       expect((await postEvent(declinedPaymentEvent())).status).toBe(200);
 
-      expect(admin.state.orderWrites).toEqual([]);
+      // Only the reason is written: the status does not move.
+      expect(admin.state.orderWrites).toEqual([{ last_decline_code: "insufficient_funds", last_decline_at: expect.any(String) }]);
       expect(admin.state.couponReservation).toBe("reserved");
       expect(admin.state.checkoutLock?.order_id).toBe("order_1");
       expect(admin.state.rpcCalls).not.toContainEqual(expect.objectContaining({
@@ -948,7 +950,7 @@ describe("Stripe webhook financial integrity", () => {
       expect((await postEvent({ ...declinedPaymentEvent(), id: "evt_late_decline" })).status).toBe(200);
       expect((await postEvent({ ...checkoutEvent(), id: "evt_completed_again" })).status).toBe(200);
       expect(admin.state.couponReservation).toBe("redeemed");
-      expect(admin.state.orderWrites.every((write) => write.status === "paid")).toBe(true);
+      expect(admin.state.orderWrites.every((write) => write.status === "paid" || !("status" in write))).toBe(true);
       expect(fulfillCalls(admin)).toHaveLength(1);
     });
 
@@ -971,6 +973,7 @@ describe("Stripe webhook financial integrity", () => {
       expect(admin.state.couponReservation).toBe("released");
       expect(admin.state.checkoutLock).toBeNull();
       expect(admin.state.orderWrites).toEqual([
+        expect.objectContaining({ last_decline_code: "insufficient_funds" }),
         expect.objectContaining({ status }),
       ]);
       expect(fulfillCalls(admin)).toHaveLength(0);

@@ -1921,6 +1921,8 @@ export type Database = {
           currency: string
           discount_minor: number
           id: string
+          last_decline_at: string | null
+          last_decline_code: string | null
           latest_transfer_reversal_at: string | null
           latest_transfer_reversal_id: string | null
           offer_id: string | null
@@ -1953,6 +1955,8 @@ export type Database = {
           currency: string
           discount_minor?: number
           id: string
+          last_decline_at?: string | null
+          last_decline_code?: string | null
           latest_transfer_reversal_at?: string | null
           latest_transfer_reversal_id?: string | null
           offer_id?: string | null
@@ -1985,6 +1989,8 @@ export type Database = {
           currency?: string
           discount_minor?: number
           id?: string
+          last_decline_at?: string | null
+          last_decline_code?: string | null
           latest_transfer_reversal_at?: string | null
           latest_transfer_reversal_id?: string | null
           offer_id?: string | null

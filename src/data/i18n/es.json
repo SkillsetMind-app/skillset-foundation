@@ -5588,6 +5588,13 @@
     "regionother": "Otra"
   },
   "saleDetail": {
+    "decline": {
+      "funds": "El banco del comprador rechazó la tarjeta: fondos insuficientes o límite alcanzado. Puede probar con otra tarjeta.",
+      "cardDetails": "La tarjeta fue rechazada: está vencida, o el número, la fecha o el código de seguridad no son correctos.",
+      "notAllowed": "La tarjeta del comprador no permite este tipo de compra. Es común en compras de otro país: suele resolverse con otra tarjeta o activando las compras internacionales en la app del banco.",
+      "authentication": "El comprador no completó la confirmación del banco.",
+      "other": "La tarjeta fue rechazada y no se informó el motivo. El comprador puede probar con otra tarjeta."
+    },
     "pendingTime": "Fecha pendiente",
     "unavailable": "No disponible",
     "copy": "Copiar {label}",

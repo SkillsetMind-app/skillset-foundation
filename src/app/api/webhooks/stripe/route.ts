@@ -12,6 +12,7 @@ import {
   plans,
 } from "@/data/plans";
 import { normalizeLocale, type Locale } from "@/lib/i18n/config";
+import { declineCodeToStore } from "@/domain/payment-decline";
 import { notifyOps } from "@/lib/ops/alert";
 import { buildCourseSubscriptionSaleRecords } from "@/lib/payments/course-subscription-sale";
 import {
@@ -657,6 +658,7 @@ async function handleCheckoutCompleted(
         const rawFee = stripeFeeMinorFromBalanceTransaction(
           typeof balanceTransaction === "string" ? null : balanceTransaction,
           latestCharge.currency,
+          latestCharge.amount,
         );
         if (rawFee !== null) {
           actualStripeFeeMinor = fromStripeAmount(rawFee, latestCharge.currency);
@@ -1920,6 +1922,23 @@ async function handleDisputeClosed(
   }
 }
 
+// Notes why the card was refused on an order still waiting for payment. The
+// account is part of the match: the metadata alone comes from an account whose
+// owner can edit it. A paid order is never touched.
+async function recordDecline(admin: Admin, intent: Stripe.PaymentIntent, connectedAccountId: string | null): Promise<void> {
+  const orderId = intent.metadata?.orderId;
+  if (!orderId || !connectedAccountId) return;
+  await requireSupabaseWrite(
+    admin
+      .from("orders")
+      .update({ last_decline_code: declineCodeToStore(intent.last_payment_error), last_decline_at: nowIso() })
+      .eq("id", orderId)
+      .eq("teacher_stripe_connected_account_id", connectedAccountId)
+      .eq("status", "pending"),
+    "Record card decline",
+  );
+}
+
 // --- terminal order status (expired / failed) with lock release + B2 guard --
 async function markOrderStatus(
   admin: Admin,
@@ -2637,6 +2656,7 @@ export async function POST(request: Request) {
         break;
       case "payment_intent.payment_failed":
         // A declined card can be retried in the same session; only terminal session events release it.
+        await recordDecline(admin, event.data.object, eventAccountId);
         break;
       case "charge.refunded":
         await handleChargeRefunded(admin, event.data.object, eventAccountId);

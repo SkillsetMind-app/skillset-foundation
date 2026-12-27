@@ -139,6 +139,7 @@ export function stripeProcessingFeeMinor(
 export function stripeFeeMinorFromBalanceTransaction(
   balanceTransaction:
     | {
+        amount?: number | null;
         currency?: string | null;
         fee?: number | null;
         fee_details?:
@@ -148,13 +149,24 @@ export function stripeFeeMinorFromBalanceTransaction(
     | null
     | undefined,
   chargeCurrency: string,
+  /** The charge itself, in Stripe's smallest unit: needed when it settled in another currency. */
+  chargeAmount?: number | null,
 ): number | null {
   if (!balanceTransaction) return null;
   // A balance transaction is denominated in the account's SETTLEMENT currency,
-  // which can differ from the charge currency. Subtracting a BRL fee from a USD
-  // gross would be worse than the estimate, so only trust it when they agree.
+  // which can differ from the charge currency (rupees paid to a UK account).
+  // It states the same money in both, so their ratio brings the fee back to the
+  // currency of the sale, at the rate Stripe really used. Without the two
+  // amounts, the estimate is safer than mixing currencies.
   const btCurrency = String(balanceTransaction.currency || "").toUpperCase();
-  if (!btCurrency || btCurrency !== chargeCurrency.toUpperCase()) return null;
+  if (!btCurrency) return null;
+  let toChargeCurrency = 1;
+  if (btCurrency !== chargeCurrency.toUpperCase()) {
+    const settled = Number(balanceTransaction.amount ?? 0);
+    const charged = Number(chargeAmount ?? 0);
+    if (!(settled > 0) || !(charged > 0)) return null;
+    toChargeCurrency = charged / settled;
+  }
 
   const fee = Number(balanceTransaction.fee ?? NaN);
   if (!Number.isFinite(fee)) return null;
@@ -166,7 +178,7 @@ export function stripeFeeMinorFromBalanceTransaction(
     .filter((detail) => detail?.type === "application_fee")
     .reduce((sum, detail) => sum + Number(detail?.amount || 0), 0);
 
-  return Math.max(0, fee - applicationFee);
+  return Math.round(Math.max(0, fee - applicationFee) * toChargeCurrency);
 }
 
 export type StripeSecretResult =
