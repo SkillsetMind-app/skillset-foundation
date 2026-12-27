@@ -69,7 +69,7 @@ describe("captureFirstTouch / getFirstTouch", () => {
   });
 
   it("after 'reject' nothing is captured, and nothing captured before is handed out", async () => {
-    window.localStorage.setItem("skillset.cookie-consent.v1", "rejected");
+    window.localStorage.setItem("skillset.cookie-consent.v2", "rejected");
     const rejected = await import("@/lib/attribution/first-touch");
     rejected.captureFirstTouch();
     expect(rejected.getFirstTouch()).toBeNull();
@@ -78,7 +78,7 @@ describe("captureFirstTouch / getFirstTouch", () => {
     window.localStorage.clear();
     const undecided = await import("@/lib/attribution/first-touch");
     undecided.captureFirstTouch();
-    window.localStorage.setItem("skillset.cookie-consent.v1", "rejected");
+    window.localStorage.setItem("skillset.cookie-consent.v2", "rejected");
     expect(undecided.getFirstTouch()).toBeNull();
   });
 
@@ -106,7 +106,7 @@ describe("captureFirstTouch / getFirstTouch", () => {
   });
 
   it("after 'accept all' it survives a full reload of the tab", async () => {
-    window.localStorage.setItem("skillset.cookie-consent.v1", "accepted");
+    window.localStorage.setItem("skillset.cookie-consent.v2", "accepted");
     const first = await import("@/lib/attribution/first-touch");
     first.captureFirstTouch();
 

@@ -43,7 +43,7 @@ describe("home facts band", () => {
       ["30", dict.home.facts.currencies],
       [dict.home.facts.feeLockMonths, dict.home.facts.feeLock],
       [dict.home.facts.commitmentsCount, dict.home.facts.commitments],
-      ["14", dict.home.facts.trial],
+      ["7", dict.home.facts.trial],
     ]);
     // A real definition list: each fact is a <div> with a <dt> and a <dd>.
     expect(container.querySelectorAll("dl > div > dt")).toHaveLength(4);
@@ -115,8 +115,8 @@ describe("home facts band", () => {
     const clauses = Object.keys(dict.home.promise).filter((key) => /^clause\d+$/.test(key));
     expect(clauses).toHaveLength(Number(commitments));
     expect(dict.home.promise.cardSub).toMatch(word.six);
-    // 14 days: always "14-day free trial", as in the rest of the site. Number and
-    // caption together give the sentence of the home's final band ("14-day free trial,
+    // 14 days: always "7-day free trial", as in the rest of the site. Number and
+    // caption together give the sentence of the home's final band ("7-day free trial,
     // card required."); the caption starts in lowercase because it continues the number.
     const trial = dict.home.facts.trial;
     expect(trial[0]).toBe(trial[0].toLowerCase());

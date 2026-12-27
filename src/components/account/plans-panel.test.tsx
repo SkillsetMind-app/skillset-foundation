@@ -169,14 +169,14 @@ describe("PlansPanel with the 2 plans and the free trial", () => {
     expect(screen.queryByText("Enterprise")).not.toBeInTheDocument();
   });
 
-  it("offers the 14-day trial with the renewal terms next to the button", async () => {
+  it("offers the 7-day trial with the renewal terms next to the button", async () => {
     state.planId = "free";
     render(<PlansPanel />);
 
     const pro = screen.getAllByRole("article")[2];
-    const cta = await within(pro).findByRole("button", { name: "Start your 14-day free trial" });
+    const cta = await within(pro).findByRole("button", { name: "Start your 7-day free trial" });
     expect(cta.parentElement).toHaveTextContent(
-      /14-day free trial, then \$89\/month\. Renews automatically until you cancel\. Cancel anytime in Billing before .+ and you won't be charged\./,
+      /7-day free trial, then \$89\/month\. Renews automatically until you cancel\. Cancel anytime in Billing before .+ and you won't be charged\./,
     );
 
     // The annual discount is on the button itself, not in an invisible title.
@@ -184,7 +184,7 @@ describe("PlansPanel with the 2 plans and the free trial", () => {
     expect(yearly).toHaveTextContent("~17% off");
     expect(yearly).not.toHaveAttribute("title");
     fireEvent.click(yearly);
-    expect(pro).toHaveTextContent("14-day free trial, then $890/year.");
+    expect(pro).toHaveTextContent("7-day free trial, then $890/year.");
   });
 
   it("after the trial is used, the button goes back to Upgrade and the terms do not promise a trial", async () => {
