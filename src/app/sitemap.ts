@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { hasRealPublishedCourse, listPublishedCourses } from "@/lib/data/server/public-course";
+import { isMarketplaceOpen, listPublishedCourses } from "@/lib/data/server/public-course";
 import { SITE_URL } from "@/lib/seo/page-metadata";
 
 // It was `force-static`, and so the sitemap could not list any course:
@@ -62,16 +62,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   //
   // A read failure returns an empty list (see public-course.ts): the sitemap loses
   // the courses in that revalidation instead of taking down the whole route.
-  const [courses, hasRealCourses] = await Promise.all([
+  const [courses, storeOpen] = await Promise.all([
     listPublishedCourses(),
-    hasRealPublishedCourse(),
+    isMarketplaceOpen(),
   ]);
 
-  // A store without a real course is not a page worth indexing. Same check as the
-  // home (anonymous, cached), not the size of the list above.
+  // While the store is too small to be in the menu and on the home, it is not a
+  // page to send people to from a search either. Same check as the menu
+  // (anonymous, cached), not the size of the list above. Each course stays listed.
   // The instructor directory follows the store (#471): without a real course, it would only
   // list profiles with nothing for sale.
-  const storeEntry = hasRealCourses
+  const storeEntry = storeOpen
     ? [
         { url: `${SITE_URL}/courses`, lastModified, changeFrequency: "daily" as const, priority: 0.9 },
         { url: `${SITE_URL}/instructors`, lastModified, changeFrequency: "weekly" as const, priority: 0.7 },

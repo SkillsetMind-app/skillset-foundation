@@ -6,7 +6,7 @@ import type { PublicCourseSummary } from "@/lib/data/server/public-course";
 const state = vi.hoisted(() => ({ courses: [] as PublicCourseSummary[], hasCourses: false }));
 vi.mock("@/lib/data/server/public-course", () => ({
   listPublishedCourses: async () => state.courses,
-  hasRealPublishedCourse: async () => state.hasCourses,
+  isMarketplaceOpen: async () => state.hasCourses,
 }));
 
 import sitemap from "./sitemap";
