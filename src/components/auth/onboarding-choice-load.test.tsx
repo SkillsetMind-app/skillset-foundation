@@ -48,10 +48,10 @@ vi.mock("@/lib/data/user-profiles", () => ({
   updateOnboardingAnswers: mocks.updateOnboardingAnswers,
 }));
 
-const authedUser = { uid: "learner-1", displayName: "Patrick", emailVerified: true };
+const authedUser = { uid: "learner-1", displayName: "Preston", emailVerified: true };
 const plan = "/account/billing/upgrade?plan=starter&cycle=yearly";
 const learnerProfile = {
-  displayName: "Patrick Simon", username: "patrick", bio: "Coach", timezone: "America/Sao_Paulo",
+  displayName: "Preston Sloan", username: "preston", bio: "Coach", timezone: "America/Sao_Paulo",
   goals: ["career_growth"], roles: ["student"], onboardingCompleted: true,
   onboardingAnswers: { profileConfirmed: true },
 };
@@ -126,7 +126,7 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
     // Later session events (token renewal, tab focus) do not re-read.
     await act(async () => {
       emit({ status: "authenticated", user: authedUser });
-      emit({ status: "authenticated", user: { ...authedUser, displayName: "Outro" } });
+      emit({ status: "authenticated", user: { ...authedUser, displayName: "Other" } });
     });
     expectOnlyTheRead(1);
     expect(mocks.router.push).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
     expect(screen.queryByLabelText("connectOnboarding.countryLabel")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
-    expect(screen.getByLabelText("onboarding.publicName")).toHaveValue("Patrick");
+    expect(screen.getByLabelText("onboarding.publicName")).toHaveValue("Preston");
     expect(screen.getByPlaceholderText("onboarding.usernamePlaceholder")).toHaveValue("");
     expect(screen.getByLabelText("onboarding.timezone")).toHaveValue(
       Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -224,13 +224,13 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
   // row just created by the signup trigger) concludes as always: same
   // calls, same content, same destination.
   const freshRow = {
-    uid: "learner-1", email: "patrick@example.com", displayName: null, username: null, bio: null,
+    uid: "learner-1", email: "preston@example.com", displayName: null, username: null, bio: null,
     timezone: null, roles: ["student"], onboardingCompleted: false,
   };
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function fillWizardAndFinish(goalKey: string) {
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
-    fireEvent.change(screen.getByPlaceholderText("onboarding.usernamePlaceholder"), { target: { value: "patrick" } });
+    fireEvent.change(screen.getByPlaceholderText("onboarding.usernamePlaceholder"), { target: { value: "preston" } });
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
     fireEvent.click(screen.getByText(goalKey));
     await act(async () => {
@@ -239,8 +239,8 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
   }
 
   it.each([
-    ["sem linha", null],
-    ["linha recem-criada", freshRow],
+    ["no row", null],
+    ["freshly created row", freshRow],
   ])("new learner (%s) finishes the signup and goes to /learn", async (_caso, profile) => {
     mocks.getUserProfile.mockResolvedValue(profile);
     mountOnPage();
@@ -250,7 +250,7 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
     expect(mocks.updateOnboardingAnswers).not.toHaveBeenCalled();
     expect(mocks.completeUserOnboarding).toHaveBeenCalledExactlyOnceWith({
       uid: "learner-1", roles: ["student"], acceptTeacherTerms: false,
-      identity: { displayName: "Patrick", username: "patrick", bio: "", timezone, goals: ["career_growth"] },
+      identity: { displayName: "Preston", username: "preston", bio: "", timezone, goals: ["career_growth"] },
     });
     expect(mocks.refreshUser).toHaveBeenCalledTimes(1);
     expect(mocks.router.push).toHaveBeenCalledExactlyOnceWith("/learn");
@@ -258,8 +258,8 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
   });
 
   it.each([
-    ["sem linha", null],
-    ["linha recem-criada", freshRow],
+    ["no row", null],
+    ["freshly created row", freshRow],
   ])("new teacher (%s) finishes the signup and goes to /teach", async (_caso, profile) => {
     mocks.searchParams = new URLSearchParams("path=teacher");
     mocks.getUserProfile.mockResolvedValue(profile);
@@ -274,7 +274,7 @@ describe("OnboardingChoice: the normal load (characterization)", () => {
     });
     expect(mocks.completeUserOnboarding).toHaveBeenCalledExactlyOnceWith({
       uid: "learner-1", roles: ["teacher"], acceptTeacherTerms: true,
-      identity: { displayName: "Patrick", username: "patrick", bio: "", timezone, goals: ["teach_online"] },
+      identity: { displayName: "Preston", username: "preston", bio: "", timezone, goals: ["teach_online"] },
     });
     expect(mocks.updateOnboardingAnswers.mock.invocationCallOrder[0])
       .toBeLessThan(mocks.completeUserOnboarding.mock.invocationCallOrder[0]);
@@ -382,7 +382,7 @@ describe("OnboardingChoice: \"Try again\" for the profile read", () => {
     fireEvent.change(screen.getByLabelText("connectOnboarding.countryLabel"), { target: { value: "US" } });
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
-    fireEvent.change(screen.getByPlaceholderText("onboarding.usernamePlaceholder"), { target: { value: "patrick" } });
+    fireEvent.change(screen.getByPlaceholderText("onboarding.usernamePlaceholder"), { target: { value: "preston" } });
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
     fireEvent.click(screen.getByText("onboarding.goalTeachLabel"));
     await act(async () => {
@@ -562,7 +562,7 @@ describe("OnboardingChoice: account switched in another tab", () => {
     await act(async () => emit({ status: "authenticated", user: authedUser }));
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
     fireEvent.change(screen.getByPlaceholderText("onboarding.bioPlaceholder"), {
-      target: { value: "Bio digitada na conta anterior" },
+      target: { value: "Bio typed on the previous account" },
     });
 
     await switchAccount();
@@ -675,17 +675,17 @@ describe("OnboardingChoice: account switched in another tab", () => {
     await act(async () => emit({ status: "authenticated", user: authedUser }));
     fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
     const bio = screen.getByPlaceholderText("onboarding.bioPlaceholder");
-    fireEvent.change(bio, { target: { value: "Bio digitada agora" } });
+    fireEvent.change(bio, { target: { value: "Bio typed just now" } });
 
     await act(async () => emit({ status: "loading", user: null }));
     await act(async () => {
       emit({ status: "authenticated", user: authedUser });
-      emit({ status: "authenticated", user: { ...authedUser, displayName: "Outro" } });
+      emit({ status: "authenticated", user: { ...authedUser, displayName: "Other" } });
     });
     expectOnlyTheRead(1);
     expect(screen.getByPlaceholderText("onboarding.bioPlaceholder")).toBe(bio);
-    expect(bio).toHaveValue("Bio digitada agora");
-    expect(screen.getByLabelText("onboarding.publicName")).toHaveValue("Patrick Simon");
+    expect(bio).toHaveValue("Bio typed just now");
+    expect(screen.getByLabelText("onboarding.publicName")).toHaveValue("Preston Sloan");
     expect(mocks.router.push).not.toHaveBeenCalled();
   });
 
@@ -703,9 +703,9 @@ describe("OnboardingChoice: account switched in another tab", () => {
   });
 
   it.each([
-    ["antes", true],
-    ["depois", false],
-  ])("a switch with the previous account read still in flight: its response, arriving %s the new one, is ignored", async (_quando, previousFirst) => {
+    ["before", true],
+    ["after", false],
+  ])("a switch with the previous account read still in flight: its response, arriving %s the new one, is ignored", async (_when, previousFirst) => {
     let resolvePrevious!: (profile: unknown) => void;
     let resolveNext!: (profile: unknown) => void;
     mocks.getUserProfile
