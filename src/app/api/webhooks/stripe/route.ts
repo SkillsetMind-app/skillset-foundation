@@ -32,7 +32,7 @@ import {
 import { fromStripeAmount, toStripeAmount } from "@/lib/payments/currencies";
 import { getAppUrl } from "@/lib/payments/server/app-url";
 import { WITHDRAWAL_CONSENT_ACCEPTED } from "@/lib/payments/withdrawal-consent";
-import { sendGuestSignInLinkAfterPurchase } from "@/lib/payments/server/guest-access-link";
+import { guestSignInForPurchase } from "@/lib/payments/server/guest-access-link";
 import {
   sendCreatorSaleEmail,
   buildPlanTrialEmailPayload,
@@ -283,12 +283,11 @@ function subscriptionRenewalTerms(
 
 function queuePurchaseAccessEmail(admin: Admin, sale: AccessEmailSale): void {
   afterResponse(async () => {
-    let buyer: Parameters<typeof sendGuestSignInLinkAfterPurchase>[1] = null;
     try {
       const { data, error } = await admin.auth.admin.getUserById(sale.userId);
-      buyer = data?.user ?? null;
-      const email = data?.user?.email;
-      if (error || !email) throw new Error("Buyer account has no email to send access to.");
+      const buyer = data?.user;
+      const email = buyer?.email;
+      if (error || !buyer || !email) throw new Error("Buyer account has no email to send access to.");
       await sendPurchaseAccessEmail({
         email,
         courseTitle: sale.courseTitle,
@@ -298,13 +297,12 @@ function queuePurchaseAccessEmail(admin: Admin, sale: AccessEmailSale): void {
         idempotencyKey: sale.ledgerId,
         renewal: sale.renewal,
         withdrawalConsent: sale.withdrawalConsent,
+        // Guest checkout buyers (no password yet) enter from this same e-mail.
+        signIn: await guestSignInForPurchase(admin, buyer, sale.courseId, sale.fromGuestCheckout),
       });
     } catch (error) {
       reportLostAccessEmail(sale, error);
     }
-    // Guest checkout buyers (no password yet) also get the sign-in link. Same
-    // place, same once-per-sale gate, same never-throws contract.
-    await sendGuestSignInLinkAfterPurchase(admin, buyer, sale.courseId, sale.fromGuestCheckout);
   });
 }
 

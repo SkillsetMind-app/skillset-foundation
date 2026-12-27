@@ -45,7 +45,8 @@ export async function GET(request: Request) {
   const guestEnabled = process.env.NEXT_PUBLIC_GUEST_CHECKOUT_ENABLED === "true";
   const paymentsEnabled = guestEnabled || isPublicFeatureEnabled("payments.checkout")
     || Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
-  const configurationUnavailable = (guestEnabled && !isGuestCheckoutConfigured())
+  // Guest checkout does not sell without the e-mail that carries the access link.
+  const configurationUnavailable = (guestEnabled && (!isGuestCheckoutConfigured() || !process.env.RESEND_API_KEY))
     || (paymentsEnabled && !isStripeConfigured());
   const configurationAlerted = configurationUnavailable && await sendOpsAlert({
     event: "payments.configuration.unavailable",

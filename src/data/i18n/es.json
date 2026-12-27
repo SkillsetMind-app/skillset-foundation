@@ -4994,7 +4994,16 @@
       "checkSpam": "¿No está en tu bandeja de entrada? Revisa spam o promociones. El enlace vence después de un tiempo; aquí puedes pedir uno nuevo.",
       "resend": "Enviar el enlace otra vez",
       "noEmail": "Inicia sesión con el correo que usaste en el pago para abrir tu curso.",
-      "haveAccount": "¿Tienes contraseña?"
+      "haveAccount": "¿Tienes contraseña?",
+      "noAccess": "Este enlace ya no abre el curso. Si crees que es un error, escribe a support@skillsetmind.com."
+    },
+    "access": {
+      "title": "Pide un nuevo enlace de acceso",
+      "body": "Los enlaces de acceso funcionan una sola vez y vencen en una hora. Tu compra está segura.",
+      "ready": "Lo enviaremos al correo de tu cuenta.",
+      "send": "Enviarme un enlace nuevo",
+      "buyerEmail": "el correo de tu cuenta",
+      "invalid": "Esta dirección está incompleta. Abre de nuevo el enlace del correo de tu compra o inicia sesión."
     }
   },
   "legalAcceptance": {
