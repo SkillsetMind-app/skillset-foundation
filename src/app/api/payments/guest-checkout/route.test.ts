@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   getStripe: vi.fn(),
   createSession: vi.fn(),
   expireSession: vi.fn(),
+  retrieveSession: vi.fn(),
   subscriptionInterval: vi.fn(),
   fetch: vi.fn(),
   notifyOps: vi.fn(),
@@ -62,6 +63,11 @@ type AdminInput = {
   siblingLock?: boolean;
   /** A live one-time checkout for the same offer holds the lock (reuse). */
   openOrder?: boolean;
+  openOrderAmount?: number;
+  /** What the database answers when the replaced order is closed. */
+  closeAnswer?: string;
+  /** One answer per claim, the last one repeating. */
+  lockReplies?: Array<{ action: string; checkout_url: string | null }>;
   /** The existing account was made by guest checkout. */
   existingGuest?: { confirmed?: boolean; terms?: boolean };
   /** The existing account was made some other way and never confirmed its e-mail. */
@@ -126,7 +132,7 @@ function createAdmin(input: AdminInput = {}) {
       if (this.table === "checkout_locks" && input.siblingLock) return { data: { lock_key: "lock", order_id: null }, error: null };
       if (this.table === "checkout_locks" && input.openOrder) return { data: { lock_key: "lock", order_id: "open-order" }, error: null };
       if (this.table === "orders" && input.openOrder) {
-        return { data: { offer_id: null, price_id: null, teacher_stripe_connected_account_id: "acct_teacher" }, error: null };
+        return { data: { offer_id: null, price_id: null, coupon_code: null, amount_minor: input.openOrderAmount ?? 12_000, checkout_session_id: "cs_open", teacher_stripe_connected_account_id: "acct_teacher" }, error: null };
       }
       if (this.table === "users" && input.existingGuest?.terms) return { data: { terms_accepted_at: "2026-10-01T00:00:00.000Z" }, error: null };
       return { data: single ? null : [], error: null };
@@ -153,9 +159,14 @@ function createAdmin(input: AdminInput = {}) {
       }
       if (name === "course_owner_can_sell") return { data: true, error: null };
       if (name === "guest_buyer_account_blocked") return { data: input.blocked === true, error: null };
+      if (name === "claim_checkout_lock" && input.lockReplies) {
+        const reply = input.lockReplies.length > 1 ? input.lockReplies.shift() : input.lockReplies[0];
+        return { data: [reply], error: null };
+      }
       if (name === "claim_checkout_lock") {
         return { data: [input.lockReply ?? { action: "claim", checkout_url: null }], error: null };
       }
+      if (name === "close_unpaid_course_order") return { data: input.closeAnswer ?? "closed", error: null };
       throw new Error(`Unexpected rpc: ${name}`);
     }),
     auth: {
@@ -219,6 +230,8 @@ function accessEmails(): Array<{ to: string[]; subject: string; text: string }> 
     .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
 }
 
+const openLock = { action: "reuse", checkout_url: "https://checkout.example/open" };
+
 describe("guest checkout", () => {
   let admin: ReturnType<typeof createAdmin>;
 
@@ -269,7 +282,7 @@ describe("guest checkout", () => {
     );
     mocks.createSession.mockResolvedValue({ id: "cs_1", url: "https://checkout.example/cs_1" });
     mocks.getStripe.mockReturnValue({
-      checkout: { sessions: { create: mocks.createSession, expire: mocks.expireSession } },
+      checkout: { sessions: { create: mocks.createSession, expire: mocks.expireSession, retrieve: mocks.retrieveSession } },
     });
   });
 
@@ -750,18 +763,65 @@ describe("guest checkout", () => {
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
-  it("never hands another browser the open checkout of the e-mail typed", async () => {
+  it("never hands another browser the open checkout: it closes that one and opens a new page", async () => {
     // Someone types a buyer's address while that buyer's Stripe page is open.
-    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, lockReply: { action: "reuse", checkout_url: "https://checkout.example/open" } });
+    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, lockReplies: [openLock, { action: "claim", checkout_url: null }] });
+
+    const response = await POST(guestRequest(validBody));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: "https://checkout.example/cs_1" });
+    expect(mocks.expireSession).toHaveBeenCalledExactlyOnceWith("cs_open", {}, { stripeAccount: "acct_teacher" });
+    // Coupon, lock and order of the old page close together, not at the webhook.
+    expect(admin.rpc).toHaveBeenCalledWith("close_unpaid_course_order", {
+      p_order_id: "open-order", p_session_id: "cs_open", p_status: "cancelled", p_connected_account_id: "acct_teacher",
+    });
+    // Closed before the new one exists: never two payable pages.
+    expect(mocks.expireSession.mock.invocationCallOrder[0]).toBeLessThan(mocks.createSession.mock.invocationCallOrder[0]);
+  });
+
+  it("opens nothing new when Stripe cannot close the open page (it may be getting paid)", async () => {
+    mocks.expireSession.mockRejectedValueOnce(new Error("already complete"));
+    mocks.retrieveSession.mockResolvedValueOnce({ status: "complete" });
+    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, lockReply: openLock });
 
     const response = await POST(guestRequest(validBody));
 
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({
-      error: "You have a payment in progress for this course. Finish it or try again in a few minutes.",
-      code: "checkout_pending",
-    });
-    expect(response.cookies.get(GUEST_CHECKOUT_COOKIE)).toBeUndefined();
+    expect((await response.json()).code).toBe("checkout_pending");
+    expect(mocks.createSession).not.toHaveBeenCalled();
+  });
+
+  it("replaces a page that already expired while its webhook is on the way", async () => {
+    mocks.expireSession.mockRejectedValueOnce(new Error("already expired"));
+    mocks.retrieveSession.mockResolvedValueOnce({ status: "expired" });
+    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, lockReplies: [openLock, { action: "claim", checkout_url: null }] });
+
+    expect((await POST(guestRequest(validBody))).status).toBe(200);
+  });
+
+  it("opens nothing new when the old order turns out to be settling", async () => {
+    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, lockReply: openLock, closeAnswer: "settling" });
+
+    expect((await POST(guestRequest(validBody))).status).toBe(409);
+    expect(mocks.createSession).not.toHaveBeenCalled();
+  });
+
+  it("stops someone who keeps closing a buyer's page from another browser", async () => {
+    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, lockReply: openLock, rateLimited: "checkout_replace_" });
+
+    expect((await POST(guestRequest(validBody))).status).toBe(429);
+    expect(mocks.expireSession).not.toHaveBeenCalled();
+  });
+
+  it("does not hand back the full-price page when the buyer returns with a different amount", async () => {
+    admin = createAdmin({ existingUserId: "existing-user", openOrder: true, openOrderAmount: 9_000, lockReplies: [openLock, { action: "claim", checkout_url: null }] });
+    const cookie = encodeGuestCheckoutCookie({ email: "ana@example.com", courseId: "course" });
+
+    const response = await POST(guestRequest(validBody, { cookie: `${GUEST_CHECKOUT_COOKIE}=${cookie}` }));
+
+    expect(await response.json()).toEqual({ url: "https://checkout.example/cs_1" });
+    expect(mocks.expireSession).toHaveBeenCalledTimes(1);
   });
 
   it("gives the same browser its own open checkout back", async () => {
