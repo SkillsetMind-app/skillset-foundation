@@ -17,7 +17,8 @@ export function getSupabaseBrowserClient(): SupabaseClient<Database> {
   }
 
   const { url, anonKey } = assertSupabaseClientConfig();
-  browserClient = createBrowserClient<Database>(url, anonKey);
+  const client = createBrowserClient<Database>(url, anonKey);
+  browserClient = client;
 
   // Unique channel per subscription: supabase-js returns the EXISTING channel
   // object when .channel() is called with a topic that's already live, and
@@ -27,15 +28,37 @@ export function getSupabaseBrowserClient(): SupabaseClient<Database> {
   // learning paths on enrollments:user:<uid>, ...) would crash every
   // authenticated page. Suffixing every topic keeps channels independent;
   // unsubscribe still works because callers hold the channel instance.
-  const originalChannel = browserClient.channel.bind(browserClient);
+  const originalChannel = client.channel.bind(client);
   let channelSeq = 0;
-  browserClient.channel = (name, opts) => {
+  // Pages arrive from the server already signed in, so components subscribe
+  // before this client has read the session cookie. A join sent then carries no
+  // sign-in token and the server refuses it (channels are private); the retry
+  // comes a second later and whatever changed in between is never shown. So the
+  // first joins wait for the token.
+  let tokenReady: Promise<unknown> | null = null;
+  client.channel = (name, opts) => {
     channelSeq += 1;
-    return originalChannel(`${name}#${channelSeq}`, {
+    const channel = originalChannel(`${name}#${channelSeq}`, {
       ...opts,
       config: { ...opts?.config, private: true },
     });
+    const { subscribe, unsubscribe } = channel;
+    let closed = false;
+    channel.unsubscribe = (timeout) => {
+      closed = true;
+      return unsubscribe.call(channel, timeout);
+    };
+    channel.subscribe = (callback, timeout) => {
+      if (client.realtime.accessTokenValue) return subscribe.call(channel, callback, timeout);
+      tokenReady ??= client.realtime.setAuth().catch(() => undefined);
+      void tokenReady.then(() => {
+        // The component may be gone by now: joining would leave a channel nobody closes.
+        if (!closed) subscribe.call(channel, callback, timeout);
+      });
+      return channel;
+    };
+    return channel;
   };
 
-  return browserClient;
+  return client;
 }

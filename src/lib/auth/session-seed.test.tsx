@@ -116,6 +116,28 @@ describe("listenToAuthState seeded by the server", () => {
     unsubscribe();
   });
 
+  it("keeps the page open when the browser's first profile read fails", async () => {
+    const { seen, fire, unsubscribe } = listen(seedFor("Teacher"));
+    profileMocks.getUserProfile.mockRejectedValue(new Error("offline"));
+
+    fire("INITIAL_SESSION", { user: supabaseUser });
+    await flush();
+
+    expect(seen).toEqual([]);
+    unsubscribe();
+  });
+
+  it("stays closed when that read fails for another account", async () => {
+    const { seen, fire, unsubscribe } = listen(seedFor("Teacher"));
+    profileMocks.getUserProfile.mockRejectedValue(new Error("offline"));
+
+    fire("INITIAL_SESSION", { user: { ...supabaseUser, id: "user-2" } });
+    await flush();
+
+    expect(seen.map((session) => session.status)).toEqual(["loading", "unauthenticated"]);
+    unsubscribe();
+  });
+
   it("closes the page when the browser has no session after all", async () => {
     const { seen, fire, unsubscribe } = listen(seedFor("Teacher"));
 

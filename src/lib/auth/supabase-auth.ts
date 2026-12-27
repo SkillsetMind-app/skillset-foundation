@@ -156,10 +156,12 @@ export function listenToAuthState(
     window.setTimeout(() => {
       if (!active || seq !== eventSeq) return;
       void resolveProfile(user).catch(() => {
-        // Renewal and focus resume may keep the same valid session.
+        // Renewal, focus resume and the first check of a page the server sent
+        // signed in may keep the same valid session: a network blip must not
+        // close a page someone is already typing in.
         // MFA failure, account switch and initial login stay closed.
         if (active && seq === eventSeq) {
-          if ((event === "TOKEN_REFRESHED" || event === "SIGNED_IN") && mfaApproved
+          if (["TOKEN_REFRESHED", "SIGNED_IN", "INITIAL_SESSION"].includes(event) && mfaApproved
             && currentSession.status === "authenticated"
             && currentSession.user?.uid === user.id) return;
           emit({ status: "unauthenticated", user: null });
