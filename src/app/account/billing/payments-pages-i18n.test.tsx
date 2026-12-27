@@ -84,7 +84,7 @@ it.each(["en", "es"] as const)("does not treat an unverified session reference a
   expect(screen.queryByText(/Checkout complete|Pago completado|Stripe finished|Stripe completó/)).toBeNull();
   expect(document.querySelector(".lucide-check")).toBeNull();
   expect(document.querySelector(".lucide-circle-check")).toBeNull();
-  expect(screen.queryByText(/free trial has started|prueba gratis de 14 días ha empezado|plan is active|plan está activo/i)).toBeNull();
+  expect(screen.queryByText(/free trial has started|prueba gratis de 7 días ha empezado|plan is active|plan está activo/i)).toBeNull();
   expect(screen.queryByText(/session-reference-fixture/)).toBeNull();
   expect(screen.getByRole("link", { name: locale === "es" ? "Volver a la facturación" : "Back to billing" })).toHaveAttribute("href", "/account/billing?tab=overview");
   expect(document.querySelector('a[href="/teach"]')).toBeNull();
