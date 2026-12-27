@@ -252,7 +252,9 @@ export function PlansPanel() {
         ) : null}
         {currentPlanId !== "free" || (subscription && !subscription.cancelAtPeriodEnd) ? (
           <div className="mt-4 flex flex-wrap gap-3">
-            {currentPlanId !== "free" ? (
+            {/* A refused charge drops the plan to "free" while the subscription is
+                still there: that is exactly when the card has to be changed. */}
+            {currentPlanId !== "free" || subscription ? (
               <Button variant="outline" onClick={handleManage} disabled={busyAction === "portal"}>
                 <BusyLabel busy={busyAction === "portal"} idle={t("accountPlans.manage")} busyText={t("accountBilling.openingStripe")} />
               </Button>

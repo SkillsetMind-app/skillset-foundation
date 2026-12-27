@@ -39,7 +39,8 @@ select pg_temp.check_plan(not public.course_owner_can_sell(pg_temp.uid(1)), 'exp
 update public.subscriptions set trial_end = null where id = 'smoke-plan-gate';
 select pg_temp.check_plan(not public.course_owner_can_sell(pg_temp.uid(1)), 'trial without expiry fails closed');
 do $$ declare state text; begin
-  foreach state in array array['past_due','unpaid','canceled','incomplete','incomplete_expired','paused'] loop
+  -- past_due keeps selling for 7 days: 20261227010000_plan_payment_grace_smoke.sql.
+  foreach state in array array['unpaid','canceled','incomplete','incomplete_expired','paused'] loop
     update public.subscriptions set status = state where id = 'smoke-plan-gate';
     perform pg_temp.check_plan(not public.course_owner_can_sell(pg_temp.uid(1)), state);
   end loop;

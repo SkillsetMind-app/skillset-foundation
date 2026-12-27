@@ -282,6 +282,28 @@ export function buildPlanTrialEndingEmail({ locale, trialEnd, amountMinor, curre
   return planTrialEmail(locale, copy.subject(date), copy.body(date, price), copy.cancel, billingUrl);
 }
 
+/** Days sales stay open after a refused plan charge: creator_has_current_plan (SQL) decides. */
+export const PLAN_PAYMENT_GRACE_DAYS = 7;
+
+const PAYMENT_FAILED_COPY: Record<Locale, { subject: string; body: (price: string) => string; action: string }> = {
+  en: {
+    subject: "Your plan payment did not go through",
+    body: (price) => `We could not charge ${price} for your SkillsetMind plan. Your products keep selling for ${PLAN_PAYMENT_GRACE_DAYS} days, at the Basic commission. After that, new sales stop until the payment goes through. Your products and students stay as they are.`,
+    action: "Update your card",
+  },
+  es: {
+    subject: "El pago de tu plan no se completó",
+    body: (price) => `No pudimos cobrar ${price} por tu plan de SkillsetMind. Tus productos se siguen vendiendo durante ${PLAN_PAYMENT_GRACE_DAYS} días, con la comisión del plan Basic. Después, las ventas nuevas se detienen hasta que el pago se complete. Tus productos y estudiantes quedan como están.`,
+    action: "Actualizar tu tarjeta",
+  },
+};
+
+/** To the creator, on the first refusal of a plan charge. */
+export function buildPlanPaymentFailedEmail({ locale, amountMinor, currency, billingUrl }: Pick<PlanTrialEndingEmail, "locale" | "amountMinor" | "currency" | "billingUrl">) {
+  const copy = PAYMENT_FAILED_COPY[locale] ?? PAYMENT_FAILED_COPY[DEFAULT_LOCALE];
+  return planTrialEmail(locale, copy.subject, copy.body(trialAmount(locale, amountMinor, currency)), copy.action, billingUrl);
+}
+
 export type PlanTrialStartedEmail = PlanTrialEndingEmail & { trialDays: number };
 
 const TRIAL_STARTED_COPY: Record<Locale, {

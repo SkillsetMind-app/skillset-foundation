@@ -35,8 +35,10 @@ import { WITHDRAWAL_CONSENT_ACCEPTED } from "@/lib/payments/withdrawal-consent";
 import { guestSignInForPurchase } from "@/lib/payments/server/guest-access-link";
 import {
   sendCreatorSaleEmail,
+  buildPlanPaymentFailedEmail,
   buildPlanTrialEmailPayload,
   sendPurchaseAccessEmail,
+  sendResendEmail,
   type PurchaseRenewalTerms,
 } from "@/lib/payments/server/purchase-access-email";
 import { deliverPlanTrialEmail } from "@/lib/payments/server/plan-trial-email-delivery";
@@ -2395,7 +2397,7 @@ async function handleInvoicePaymentFailed(
     .from("subscriptions")
     .update({ past_due: true, updated_at: ts })
     .eq("id", subscriptionId)
-    .select("id")
+    .select("id, user_id")
     .maybeSingle();
   if (planError) {
     throw new Error(`Mark plan subscription past due: ${planError.message}`);
@@ -2405,6 +2407,54 @@ async function handleInvoicePaymentFailed(
       `Mark plan subscription past due: no row for ${subscriptionId} yet`,
     );
   }
+  if (updatedPlan && subscription) warnPlanPaymentFailed(admin, invoice, subscription, updatedPlan.user_id);
+}
+
+// First refusal of a plan charge: the creator has a week before new sales stop
+// (creator_has_current_plan), so they and operations hear about it now. Stripe's
+// later retries of the same invoice stay quiet.
+function warnPlanPaymentFailed(
+  admin: Admin,
+  invoice: Stripe.Invoice,
+  subscription: Stripe.Subscription,
+  uid: string,
+): void {
+  // Only a plan that was running gets the 7 days: a first payment refused at
+  // checkout stays `incomplete` and never opened sales.
+  if ((invoice.attempt_count ?? 1) > 1 || subscription.status !== "past_due") return;
+  notifyOps({
+    event: "stripe.plan.payment_failed",
+    severity: "warn",
+    summary: "A creator's plan charge was refused. Their sales stay open for 7 days, then close until it is paid.",
+    context: { subscriptionId: subscription.id, uid },
+    throttleKey: `stripe.plan.payment_failed:${subscription.id}`,
+  });
+  afterResponse(async () => {
+    try {
+      const { data, error } = await admin.auth.admin.getUserById(uid);
+      const email = data?.user?.email;
+      if (error || !email) throw new Error("Creator account has no email for the payment warning.");
+      await sendResendEmail({
+        to: email,
+        ...buildPlanPaymentFailedEmail({
+          locale: normalizeLocale(subscription.metadata?.locale),
+          amountMinor: invoice.amount_due,
+          currency: invoice.currency,
+          // The tab with the button to Stripe's page, where the card is changed.
+          billingUrl: `${getAppUrl()}/account/billing?tab=payment-methods`,
+        }),
+        idempotencyKey: `plan-payment-failed:${invoice.id}`,
+      });
+    } catch (error) {
+      console.error("Plan payment warning failed", { subscriptionId: subscription.id }, error);
+      notifyOps({
+        event: "stripe.plan.payment_failed_email_lost",
+        severity: "critical",
+        summary: "The creator was not told that their plan charge was refused. Contact them before their sales close.",
+        context: { subscriptionId: subscription.id, uid },
+      });
+    }
+  });
 }
 
 async function handleConnectedAccountUpdated(
