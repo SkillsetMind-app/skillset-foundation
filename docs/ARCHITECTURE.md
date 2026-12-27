@@ -193,9 +193,11 @@ on the sign-in screens (`src/components/auth/turnstile-widget.tsx`) and a limit 
 | What | When | Where it is scheduled |
 |---|---|---|
 | Reindex the AI advisor's knowledge base (`src/app/api/cron/advisor-knowledge`) | every day, 07:00 UTC | `vercel.json` |
-| Payments stuck in Stripe, the staff's queue of pending items and whether the site is up (`src/app/api/cron/stripe-attention`, `src/app/api/cron/ops-inbox`) | every hour | `.github/workflows/stripe-attention.yml` |
-| Reminder to confirm the email and notification digest | every hour | `.github/workflows/stripe-attention.yml` |
-| Delete the files and videos of a deleted product, starting one day later (`src/app/api/cron/course-cleanup`); it only rehearses until `COURSE_CLEANUP_LIVE=1` is set on Vercel | every hour | `.github/workflows/stripe-attention.yml` |
+| Payments stuck in Stripe, the staff's queue of pending items (`src/app/api/cron/stripe-attention`, `src/app/api/cron/ops-inbox`) | every hour | `vercel.json` |
+| Whether the site is up, seen from outside Vercel | on paper every hour; GitHub really runs it about 3 times a day | `.github/workflows/stripe-attention.yml` |
+| Reminder to confirm the email | every hour | `vercel.json` |
+| Notification digest | every 6 hours | `vercel.json` |
+| Delete the files and videos of a deleted product, starting one day later (`src/app/api/cron/course-cleanup`); it only rehearses until `COURSE_CLEANUP_LIVE=1` is set on Vercel | every hour | `vercel.json` |
 | Encrypted backup of the database and the files | every day, 04:10 UTC | `.github/workflows/backup.yml` (details in `docs/BACKUP.md`) |
 | Full security scan | every Sunday, 06:00 UTC | `.github/workflows/security.yml` |
 

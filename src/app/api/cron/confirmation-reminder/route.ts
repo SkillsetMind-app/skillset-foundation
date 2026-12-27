@@ -8,6 +8,7 @@ import {
   getSafeReturnTo,
   getWelcomeRoute,
 } from "@/lib/auth/routing";
+import { alertOnFailure } from "@/lib/cron/alert-on-failure";
 import { isCronRequest } from "@/lib/cron/authorized";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
 import { getAppUrl } from "@/lib/payments/server/app-url";
@@ -19,8 +20,8 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // ~24 h after signup, to accounts that still have not confirmed (about a third
 // never did).
 //
-// Called every hour by its own job in .github/workflows/stripe-attention.yml,
-// with the same "Bearer CRON_SECRET" header as the other crons.
+// Called every hour from vercel.json. The catch-up below is run by hand, from
+// .github/workflows/stripe-attention.yml.
 //
 // How it sends: the public resend endpoint needs a CAPTCHA token since #444,
 // which a server cannot produce. So the service role mints a fresh one-time
@@ -86,7 +87,9 @@ function isDue(user: User, oldest: number, newest: number, now: number): user is
     && user.app_metadata?.created_via !== GUEST_CHECKOUT_ORIGIN;
 }
 
-export async function GET(request: Request) {
+export const GET = alertOnFailure("confirmation-reminder", run);
+
+async function run(request: Request) {
   if (!isCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }

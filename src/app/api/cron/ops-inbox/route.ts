@@ -10,8 +10,8 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // request (account deletion / data export, which runs on a 30-day clock).
 // None of them notified anyone, so until now staff only saw them by opening /ops.
 //
-// Same shape and anti-spam as /api/cron/stripe-attention, called by the same
-// hourly workflow (.github/workflows/stripe-attention.yml), no state between
+// Same shape and anti-spam as /api/cron/stripe-attention, called every
+// hour from vercel.json (exact to the minute there), no state between
 // runs:
 //   - alert when at least one item arrived in the last 70 min: runs are hourly,
 //     so each item alerts once (twice only if it lands in the 10 min of slack

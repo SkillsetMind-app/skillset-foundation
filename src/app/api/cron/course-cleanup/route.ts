@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { deleteBunnyVideo, hasValidBunnyAssetPath } from "@/lib/bunny/server";
+import { alertOnFailure } from "@/lib/cron/alert-on-failure";
 import { isCronRequest } from "@/lib/cron/authorized";
 import { sendOpsAlert } from "@/lib/ops/alert";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -38,8 +39,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 //     alert that did not arrive = 500, and GitHub Actions turns red.
 // The log and the response carry counts and course ids, never a key or a file name.
 //
-// Called every hour by .github/workflows/stripe-attention.yml (the Vercel plan
-// only schedules once a day).
+// Called every hour from vercel.json.
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -80,7 +80,9 @@ type JobReport = Partial<Counts> & {
   error?: string;
 };
 
-export async function GET(request: Request) {
+export const GET = alertOnFailure("course-cleanup", run);
+
+async function run(request: Request) {
   if (!isCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }

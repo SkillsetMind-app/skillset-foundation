@@ -2,6 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { NextResponse } from "next/server";
 
+import { alertOnFailure } from "@/lib/cron/alert-on-failure";
 import { isCronRequest } from "@/lib/cron/authorized";
 import { normalizeLocale, type Locale } from "@/lib/i18n/config";
 import { getAppUrl } from "@/lib/payments/server/app-url";
@@ -9,11 +10,10 @@ import { sendResendEmail } from "@/lib/payments/server/purchase-access-email";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // GET /api/cron/notification-digest — "You have N new notifications", at most
-// once an hour per person, for notifications they have not seen in the bell.
+// four times a day per person, for notifications they have not seen in the bell.
 //
-// Called every hour by its own job in .github/workflows/stripe-attention.yml,
-// with the same "Bearer CRON_SECRET" header as the other crons (Vercel Hobby
-// crons run at most once a day).
+// Called every 6 hours from vercel.json: the claim below allows one an hour, and
+// an active learner would get one e-mail after another.
 //
 // Who and what: public.claim_notification_digests (migration
 // 20261006041500). Unread, never emailed, 10 minutes to 3 days old; nobody
@@ -33,7 +33,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// ponytail: 25 emails a run, hourly = 600 a day. With the pause below a full
+// ponytail: 25 emails a run, 100 a day; raise it when a run comes out full. With the pause below a full
 // run takes ~15 s plus 25 claims, inside maxDuration and the 60 s curl.
 const CAP = 25;
 // Resend allows 10 requests/second per team, shared with the other emails.
@@ -42,7 +42,9 @@ const SEND_GAP_MS = 600;
 // makes a repeated call in the same hour send nothing new.
 const HOUR_MS = 60 * 60_000;
 
-export async function GET(request: Request) {
+export const GET = alertOnFailure("notification-digest", run);
+
+async function run(request: Request) {
   if (!isCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -104,13 +106,13 @@ const COPY: Record<Locale, {
     subject: (count) => (count === 1 ? "You have 1 new notification" : `You have ${count} new notifications`),
     body: "They can be answers to your questions, messages, or news from your courses.",
     button: "See my notifications",
-    footer: "We send this email at most once an hour, only for notifications you have not seen yet. To stop it, turn off “Email summary” here:",
+    footer: "We send this email at most four times a day, only for notifications you have not seen yet. To stop it, turn off “Email summary” here:",
   },
   es: {
     subject: (count) => (count === 1 ? "Tienes 1 notificación nueva" : `Tienes ${count} notificaciones nuevas`),
     body: "Pueden ser respuestas a tus preguntas, mensajes o novedades de tus cursos.",
     button: "Ver mis notificaciones",
-    footer: "Te enviamos este correo como máximo una vez por hora, solo con notificaciones que aún no viste. Para dejar de recibirlo, desactiva “Resumen por correo” aquí:",
+    footer: "Te enviamos este correo como máximo cuatro veces al día, solo con notificaciones que aún no viste. Para dejar de recibirlo, desactiva “Resumen por correo” aquí:",
   },
 };
 

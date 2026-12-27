@@ -5,6 +5,7 @@ import { buildAssistantKnowledge } from "@/lib/assistant/knowledge";
 import { PaymentError, enforceRateLimit } from "@/lib/payments/server/auth";
 import { rateLimitKeyFromIp } from "@/lib/supabase/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { notifyOps } from "@/lib/ops/alert";
 
 // POST /api/assistant — the public platform help assistant, grounded in the same
 // FAQ/plans content the site renders (buildAssistantKnowledge). Calls Kimi
@@ -172,6 +173,13 @@ export async function POST(request: Request) {
       // The detail (provider status, token budget) belongs in the logs, not in
       // a public visitor's chat bubble.
       console.error("[assistant]", caughtError.code, caughtError.message);
+      if (caughtError.code === "upstream_error") {
+        notifyOps({
+          event: "assistant.provider_failed",
+          severity: "warn",
+          summary: "The help assistant could not answer: its AI provider refused the request. Check the provider's balance and status.",
+        });
+      }
       return NextResponse.json(
         {
           error:

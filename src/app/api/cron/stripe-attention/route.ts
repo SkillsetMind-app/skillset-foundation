@@ -12,9 +12,8 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // finish processing, i.e. when someone may have paid without getting access.
 // Until now that student was found only when they complained.
 //
-// Called every hour by .github/workflows/stripe-attention.yml with the same
-// "Bearer CRON_SECRET" header Vercel Cron sends (Hobby plan crons run at most
-// once a day, so the hourly tick comes from GitHub).
+// Called every hour from vercel.json; .github/workflows/stripe-attention.yml
+// also knocks a few times a day, from outside Vercel.
 //
 // Anti-spam, with no state between runs:
 //   - alert when at least one event entered the list in the last 2 hours
