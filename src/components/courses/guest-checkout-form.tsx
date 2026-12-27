@@ -42,6 +42,8 @@ type GuestCheckoutFormProps = {
   returnTo: string;
   submitLabel: string;
   disabled: boolean;
+  /** One-time purchases only, like the signed-in card. */
+  showCoupon?: boolean;
   /** EU, EEA and United Kingdom: shows and requires the immediate-access box. */
   withdrawalConsentRequired?: boolean;
   /** The course page's mapping of checkout API errors to copy. */
@@ -59,6 +61,7 @@ export function GuestCheckoutForm({
   returnTo,
   submitLabel,
   disabled,
+  showCoupon = false,
   withdrawalConsentRequired = false,
   errorKeyFor,
   onSubmitStart,
@@ -230,7 +233,7 @@ export function GuestCheckoutForm({
         >
           {isSubmitting ? t("publicCourses.openingCheckout") : submitLabel}
         </button>
-        <CouponField value={couponCode} onChange={setCouponCode} />
+        {showCoupon ? <CouponField value={couponCode} onChange={setCouponCode} /> : null}
         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">{t("guestCheckout.form.accessByEmail")}</p>
       </form>
 

@@ -81,6 +81,12 @@ export type CourseCheckoutOptions = {
   buyerCountry?: string | null;
 };
 
+/** Gives back a lock this request took and never used. Best effort: it also runs out by itself. */
+async function releaseCheckoutLock(admin: ReturnType<typeof getSupabaseAdminClient>, lockKey: string, orderId: string): Promise<void> {
+  const { error } = await admin.from("checkout_locks").delete().eq("lock_key", lockKey).eq("order_id", orderId);
+  if (error) console.error("[checkout/lock-release]", error.message);
+}
+
 // Opens a Stripe Checkout Session for a paid course. Shared by the signed-in
 // route (/api/payments/checkout) and the guest route
 // (/api/payments/guest-checkout): both resolve the buyer's user id first, and
@@ -152,20 +158,25 @@ export async function createCourseCheckoutSession(
         }
       : {};
 
-    const { error: rateError } = await admin.rpc("enforce_rate_limit", {
-      p_key: `checkout_${userId}`,
-      p_limit: 10,
-      p_window_ms: 60 * 60 * 1000,
-    });
-    if (rateError) {
-      if (rateError.message?.includes("RATE_LIMIT")) {
-        throw new PaymentError(
-          "Too many attempts. Please wait before trying again.",
-          429,
-        );
+    const limitPerHour = async (key: string, limit: number) => {
+      const { error: rateError } = await admin.rpc("enforce_rate_limit", {
+        p_key: key,
+        p_limit: limit,
+        p_window_ms: 60 * 60 * 1000,
+      });
+      if (rateError) {
+        if (rateError.message?.includes("RATE_LIMIT")) {
+          throw new PaymentError(
+            "Too many attempts. Please wait before trying again.",
+            429,
+          );
+        }
+        throw new Error(rateError.message);
       }
-      throw new Error(rateError.message);
-    }
+    };
+    // Guests get their own count: anyone can type a buyer's address, and must
+    // not use up the attempts of the buyer who is signed in.
+    await limitPerHour(options.checkoutOrigin === "guest" ? `checkout_guest_${userId}` : `checkout_${userId}`, 10);
 
     const course = await getCourseRow(courseId);
     if (!course) {
@@ -421,6 +432,9 @@ export async function createCourseCheckoutSession(
           },
         );
         if (reservationError) {
+          // Nothing opened yet: without this the buyer could not even try again
+          // without the coupon until the lock ran out.
+          await releaseCheckoutLock(admin, lockKey, checkoutAttemptId);
           const message = String(reservationError.message ?? "");
           if (message.includes("COUPON_LIMIT_REACHED")) {
             throw new PaymentError("This coupon has reached its redemption limit.");
@@ -691,20 +705,32 @@ export async function createCourseCheckoutSession(
       const openSessionId = existingOrder?.checkout_session_id;
       const openAccount = existingOrder?.teacher_stripe_connected_account_id;
       if (!existingLock?.order_id || !openSessionId || !openAccount) throw stillOpen;
+      // From another browser, whoever types the address could keep closing the
+      // buyer's page: twice an hour is enough for someone who changed phones.
+      if (options.reuseOpenCheckout === false) await limitPerHour(`checkout_replace_${userId}`, 2);
       try {
         await stripe.checkout.sessions.expire(openSessionId, {}, { stripeAccount: openAccount });
       } catch (expireError) {
-        console.error("[checkout/replace-open]", expireError instanceof Error ? expireError.name : "unknown");
-        throw stillOpen;
+        // Already expired, with its webhook still on the way: as good as closed.
+        const session = await stripe.checkout.sessions
+          .retrieve(openSessionId, undefined, { stripeAccount: openAccount })
+          .catch(() => null);
+        if (session?.status !== "expired") {
+          console.error("[checkout/replace-open]", expireError instanceof Error ? expireError.name : "unknown");
+          throw stillOpen;
+        }
       }
-      // Only the lock of the order just closed: a sibling may hold a newer one.
-      // The order itself is closed by the webhook of the expired session.
-      const { error: releaseError } = await admin
-        .from("checkout_locks")
-        .delete()
-        .eq("lock_key", lockKey)
-        .eq("order_id", existingLock.order_id);
-      if (releaseError) throw new Error(releaseError.message);
+      // The same function the webhook of the expired session calls: coupon,
+      // lock and order close together, now. Waiting for the webhook would leave
+      // a single-use coupon held by the page just closed, and refuse it here.
+      const { data: closed, error: closeError } = await admin.rpc("close_unpaid_course_order", {
+        p_order_id: existingLock.order_id,
+        p_session_id: openSessionId,
+        p_status: "cancelled",
+        p_connected_account_id: openAccount,
+      });
+      if (closeError) throw new Error(closeError.message);
+      if (closed !== "closed") throw stillOpen;
       lock = await claimLock();
       if (lock?.action === "reuse") throw stillOpen;
     }
@@ -731,6 +757,7 @@ export async function createCourseCheckoutSession(
         },
       );
       if (reservationError) {
+        await releaseCheckoutLock(admin, lockKey, orderId);
         const message = String(reservationError.message ?? "");
         if (message.includes("COUPON_LIMIT_REACHED")) {
           throw new PaymentError("This coupon has reached its redemption limit.");

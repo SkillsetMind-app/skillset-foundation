@@ -1318,6 +1318,7 @@ export function CreatorCourseDetail({
             returnTo={returnTo}
             submitLabel={enrollLabel}
             disabled={!hasPaidPrice}
+            showCoupon={!subscriptionInterval}
             withdrawalConsentRequired={withdrawalConsentRequired}
             errorKeyFor={(error) => {
               showConsentBoxIfAsked(error);
@@ -1397,8 +1398,7 @@ export function CreatorCourseDetail({
                 </button>
               </>
             )}
-            {/* Subscriptions take coupons too: the server always accepted them. */}
-            {canCheckout ? <CouponField value={couponCode} onChange={setCouponCode} /> : null}
+            {canCheckout && !subscriptionInterval ? <CouponField value={couponCode} onChange={setCouponCode} /> : null}
             {!checkoutEnabled ? (
               <p className="mt-3 rounded-md border border-[var(--color-line)] bg-[var(--color-surface-soft)] px-4 py-3 text-xs leading-6 text-[var(--color-ink-soft)]">{t("publicCourses.checkoutLater")}</p>
             ) : null}

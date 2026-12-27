@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     if (!(await verifyTurnstileToken(captchaToken, request.headers.get("x-real-ip")))) {
       throw new PaymentError("The security check failed. Please try again.", 400, "captcha_failed");
     }
-    await enforceRateLimit(rateLimitKeyFromValue("guest_checkout_email", email), 10, HOUR_MS);
+    await enforceRateLimit(rateLimitKeyFromValue("guest_checkout_email", email), 6, HOUR_MS);
 
     // No account is made for a course that cannot be bought.
     const course = await getCourseRow(courseId);
