@@ -447,19 +447,19 @@ describe("POST /api/payments/billing/checkout", () => {
       // Opened while the account was still trial-eligible, as it still is.
       data: [{
         ...openPlanSession("cs_open_1", "pro", "monthly"),
-        metadata: { ...openPlanSession("cs_open_1", "pro", "monthly").metadata, trialDays: "14" },
+        metadata: { ...openPlanSession("cs_open_1", "pro", "monthly").metadata, trialDays: "7" },
       }],
     });
 
     const response = await POST(request({ planId: "pro", cycle: "monthly" }));
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ sessionId: "cs_open_1", trialDays: 14 });
+    expect(await response.json()).toMatchObject({ sessionId: "cs_open_1", trialDays: 7 });
     expect(mocks.createSession).not.toHaveBeenCalled();
     expect(mocks.expireSession).not.toHaveBeenCalled();
   });
 
-  // --- 14-day free trial: first plan only, card up front, terms on Stripe's page.
+  // --- 7-day free trial: first plan only, card up front, terms on Stripe's page.
   it.each([
     ["monthly", "price_1UVi6QPvg1vJW0IjKHYmUE09", "$9/month"],
     ["yearly", "price_1UVi6RPvg1vJW0Ijz87nmj5D", "$90/year"],
@@ -471,25 +471,25 @@ describe("POST /api/payments/billing/checkout", () => {
     expect((await POST(request({ planId: "basic", cycle }))).status).toBe(200);
     const params = mocks.createSession.mock.calls[0][0];
     expect(params.line_items).toEqual([{ price, quantity: 1 }]);
-    expect(params.subscription_data.trial_period_days).toBe(14);
+    expect(params.subscription_data.trial_period_days).toBe(7);
     expect(params.allow_promotion_codes).toBe(true);
-    expect(params.custom_text.submit.message).toContain(`14-day free trial, then ${label}.`);
+    expect(params.custom_text.submit.message).toContain(`7-day free trial, then ${label}.`);
   });
-  it("opens the first plan with a 14-day free trial, a card and the renewal terms above the button", async () => {
+  it("opens the first plan with a 7-day free trial, a card and the renewal terms above the button", async () => {
     mocks.getAdmin.mockImplementation(adminReturning(null));
     mocks.listSubscriptions.mockResolvedValue({ data: [] });
 
     const response = await POST(request({ planId: "pro", cycle: "monthly" }));
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ trialDays: 14 });
+    expect(await response.json()).toMatchObject({ trialDays: 7 });
     const params = mocks.createSession.mock.calls[0][0];
-    expect(params.subscription_data.trial_period_days).toBe(14);
+    expect(params.subscription_data.trial_period_days).toBe(7);
     expect(params.payment_method_collection).toBe("always");
     expect(params.custom_text.submit.message).toMatch(
-      /^14-day free trial, then \$89\/month\. Renews automatically until you cancel\. Cancel anytime in Billing before .+ and you won't be charged\.$/,
+      /^7-day free trial, then \$89\/month\. Renews automatically until you cancel\. Cancel anytime in Billing before .+ and you won't be charged\.$/,
     );
-    expect(params.metadata.trialDays).toBe("14");
+    expect(params.metadata.trialDays).toBe("7");
     // The reminder email is written from the webhook, in this language.
     expect(params.subscription_data.metadata.locale).toBe("en");
   });
@@ -524,7 +524,7 @@ describe("POST /api/payments/billing/checkout", () => {
     mocks.getAdmin.mockImplementation(adminReturning(null, { user_id: "teacher-1" }));
     mocks.listSubscriptions.mockResolvedValue({ data: [] });
     const open = openPlanSession("cs_trial_offer", "pro", "monthly");
-    mocks.listSessions.mockResolvedValue({ data: [{ ...open, metadata: { ...open.metadata, trialDays: "14" } }] });
+    mocks.listSessions.mockResolvedValue({ data: [{ ...open, metadata: { ...open.metadata, trialDays: "7" } }] });
 
     expect((await POST(request({ planId: "pro", cycle: "monthly" }))).status).toBe(200);
     expect(mocks.expireSession).toHaveBeenCalledWith("cs_trial_offer");

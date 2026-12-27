@@ -29,7 +29,7 @@ vi.mock("@/components/site/site-footer", () => ({ SiteFooter: () => null }));
 afterEach(() => { cleanup(); request.locale = undefined; });
 
 const pages = [
-  { key: "privacy", Page: PrivacyPage, metadata: privacyMetadata, path: "/legal/privacy", sections: 12, texts: 44, title: "Política de privacidad" },
+  { key: "privacy", Page: PrivacyPage, metadata: privacyMetadata, path: "/legal/privacy", sections: 12, texts: 45, title: "Política de privacidad" },
   { key: "terms", Page: TermsPage, metadata: termsMetadata, path: "/legal/terms", sections: 18, texts: 37, title: "Condiciones de servicio" },
   { key: "teacherTerms", Page: TeacherTermsPage, metadata: teacherMetadata, path: "/legal/teacher-terms", sections: 12, texts: 27, title: "Condiciones para educadores" },
   { key: "copyright", Page: CopyrightPage, metadata: copyrightMetadata, path: "/legal/copyright", sections: 5, texts: 19, title: "Política de derechos de autor (DMCA)" },
@@ -69,6 +69,8 @@ describe("legal document translation from the request cookie", () => {
       const dictionary = legalDictionary(locale);
       const document = dictionary[key] as Record<string, string>;
       const blocks = Array.from({ length: texts }, (_, index) => document[`text${index + 1}`]);
+      // The Meta line was added to the provider list without renumbering the rest.
+      if (key === "privacy") blocks.splice(22, 0, blocks.pop()!);
       const view = render(await Page());
       const main = screen.getByRole("main");
       const effective = dictionary.common.effectiveLabel.replace("{date}", () => effectiveDate(locale, key));
@@ -101,7 +103,7 @@ describe("legal document translation from the request cookie", () => {
   });
 
   it.each(pages)("$key defaults to English for absent or unsupported cookies", async ({ Page, key }) => {
-    const effective = "Effective November 24, 2026";
+    const effective = key === "teacherTerms" ? "Effective November 24, 2026" : "Effective December 10, 2026";
     for (const cookie of [undefined, "pt-BR", "invalid"]) {
       request.locale = cookie;
       const view = render(await Page());
@@ -131,7 +133,7 @@ describe("legal document translation from the request cookie", () => {
         expect(translated).not.toMatch(/<[^>]+\s[^>]*>|<\/?(?:script|iframe|img|Link|a)\b/);
       }
     }
-    expect(es.common.effectiveDate).toBe("24 de noviembre de 2026");
+    expect(es.common.effectiveDate).toBe("10 de diciembre de 2026");
   });
 
   it.each(["en", "es"] as const)("discloses provider data and conditional use in %s, without promising prompt redaction", async (locale) => {
@@ -140,7 +142,7 @@ describe("legal document translation from the request cookie", () => {
     const section = screen.getByRole("heading", { name: legalDictionary(locale).privacy.heading5 }).parentElement!;
     const items = within(section).getAllByRole("listitem");
     expect(items.map((item) => item.querySelector("strong")?.textContent)).toEqual([
-      "Supabase", "Stripe", "Vercel", "PostHog", "Moonshot AI", "OpenAI", "Bunny.net", "Cloudflare Turnstile",
+      "Supabase", "Stripe", "Vercel", "PostHog", "Meta", "Moonshot AI", "OpenAI", "Bunny.net", "Cloudflare Turnstile",
     ]);
     const provider = (name: string) => items.find((item) => item.querySelector("strong")?.textContent === name)!;
     expect(provider("Supabase")).toHaveTextContent(locale === "en" ? "advisor conversation history" : "historial de conversaciones del Asesor");

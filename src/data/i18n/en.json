@@ -422,7 +422,7 @@
   "home": {
     "metadata": {
       "title": "Course and community platform for coaches & personal-development professionals",
-      "description": "Turn your knowledge into cash through a digital business. Courses for coaches and personal-development professionals. 14-day free trial, card required."
+      "description": "Turn your knowledge into cash through a digital business. Courses for coaches and personal-development professionals. 7-day free trial, card required."
     },
     "hero": {
       "trust1Title": "Verified",
@@ -495,14 +495,14 @@
       "title": "Teach beyond the limits of your live sessions.",
       "ctaStart": "Start teaching",
       "ctaPromise": "Read the Creator Promise",
-      "bullet2": "Buyers pay your Stripe account directly. No platform hold, and a 14-day free trial before your first plan charge.",
+      "bullet2": "Buyers pay your Stripe account directly. No platform hold, and a 7-day free trial before your first plan charge.",
       "bullet3": "Drip release and a refund window protect you from abuse.",
       "bullet4": "Course community, live sessions, and verifiable certificates on every plan.",
       "plansLabel": "Plans",
       "planPrice": "{monthly}/month or {yearly}/year",
       "planFee": "{fee} per sale",
       "planFeeZero": "0% commission",
-      "plansNote": "14-day free trial, card required. Card processing by Stripe still applies.",
+      "plansNote": "7-day free trial, card required. Card processing by Stripe still applies.",
       "photoAlt": "A woman recording a lesson at her desk at home"
     },
     "realCourse": {
@@ -527,6 +527,14 @@
       "coachAlt": "A coach in a video session at her kitchen table",
       "teacherAlt": "A retired teacher explaining an idea at a small whiteboard",
       "educatorAlt": "An educator reading a workbook in an armchair"
+    },
+    "masterclass": {
+      "badge": "Live Masterclass",
+      "date": "Thu, Jan 14, 2027 · 7:00 PM ET",
+      "title": "The Secret to Master Your Emotional Intelligence",
+      "body": "Live educational practice with Dr. Eton Simon — learn the 5-step PAUSE method, join the live Q&A, and earn a certificate of completion. Education, not therapy.",
+      "cta": "Reserve your seat",
+      "note": " launch price through Jan 10 · Live on Google Meet"
     }
   },
   "platform": {
@@ -3229,9 +3237,9 @@
   "publicPages": {
     "pricing": {
       "pricing": "Pricing",
-      "plans_with_a_free_trial": "Three plans, each starting with a 14-day free trial, card required. Basic is $9/month with 10% + $0.30 per sale; Starter is $19/month with 4.9% + $0.30; Pro is $89/month with 0% commission. Card processing by Stripe still applies. It is shown separately so the math is never hidden, and buyers pay your own Stripe account directly — no platform hold, no platform clearing period.",
+      "plans_with_a_free_trial": "Three plans, each starting with a 7-day free trial, card required. Basic is $9/month with 10% + $0.30 per sale; Starter is $19/month with 4.9% + $0.30; Pro is $89/month with 0% commission. Card processing by Stripe still applies. It is shown separately so the math is never hidden, and buyers pay your own Stripe account directly — no platform hold, no platform clearing period.",
       "pricing_that_lowers_as_you_grow": "Pricing that lowers as you grow.",
-      "every_plan_can_sell_paid_plans": "Every plan publishes and sells, and each starts with a 14-day free trial, card required. Higher plans lower the commission, down to 0% on Pro, and raise your limits.",
+      "every_plan_can_sell_paid_plans": "Every plan publishes and sells, and each starts with a 7-day free trial, card required. Higher plans lower the commission, down to 0% on Pro, and raise your limits.",
       "billing_cycle": "Billing cycle",
       "monthly": "Monthly",
       "yearly": "Yearly",
@@ -3268,7 +3276,7 @@
       "what_happens_when_i_upgrade_a": "What happens when I upgrade a plan?",
       "upgrades_apply_immediately_and_the_new": "Upgrades apply immediately, and the new commission rate takes effect on new sales. Sales made before the change keep the commission rate from the plan you were on at the time. Stripe Billing prorates the subscription difference for the current cycle.",
       "what_happens_when_i_downgrade_or": "What happens when I downgrade or cancel?",
-      "downgrades_and_cancellations_take_effect_at": "Downgrades and cancellations take effect at the end of your current billing period — you keep the plan you're paying for until then. Cancel during the 14-day free trial and you are not charged. Either way, you keep all your content.",
+      "downgrades_and_cancellations_take_effect_at": "Downgrades and cancellations take effect at the end of your current billing period — you keep the plan you're paying for until then. Cancel during the 7-day free trial and you are not charged. Either way, you keep all your content.",
       "how_do_the_fees_work_on": "How do the fees work on a subscription sale?",
       "two_fees_come_out_of_each": "Up to two fees come out of each sale, shown separately so the math is never hidden. SkillsetMind takes its plan commission (10% + $0.30 on Basic, 4.9% + $0.30 on Starter, 0% on Pro; the $0.30 is charged as its local equivalent in other currencies), and Stripe's standard processing fee (2.9% + $0.30 for USD cards, an estimated 5.4% + $0.30 for non-USD) is passed through to you on every plan. Everything left over is yours.",
       "when_can_a_sale_be_refunded": "When can a sale be refunded, and does it affect my payout?",
@@ -3287,15 +3295,15 @@
       "professional_verification_up_front_then_automated": "Professional verification up front where required, then publishing that never waits for a manual course review.",
       "shareable_course_links_for_simple_launch": "Shareable course links for simple launch campaigns.",
       "teach_on_skillsetmind": "Teach on SkillsetMind",
-      "publish_professional_courses_to_a_global": "Publish professional courses from your own studio. Start with a 14-day free trial, card required; buyers pay your Stripe account directly, course community and certificates included on every plan.",
+      "publish_professional_courses_to_a_global": "Publish professional courses from your own studio. Start with a 7-day free trial, card required; buyers pay your Stripe account directly, course community and certificates included on every plan.",
       "for_creators": "For creators",
       "teach_with_a_real_course_operating": "Teach with a real course operating system.",
-      "skillsetmind_is_designed_for_experts_who": "For coaches and personal-development professionals who already teach live and want to sell their method as a course with a paid community, starting with a 14-day free trial, card required.",
+      "skillsetmind_is_designed_for_experts_who": "For coaches and personal-development professionals who already teach live and want to sell their method as a course with a paid community, starting with a 7-day free trial, card required.",
       "commission_on_pro": "Commission on Pro",
       "to_start": "Day free trial, card required",
       "direct": "Direct",
       "buyer_pays_you": "Buyer pays you",
-      "buyers_are_charged_on_your_own": "Buyers are charged on your own Stripe account — no platform hold on your money. Basic takes 10% + $0.30 per sale and Starter 4.9% + $0.30. 0% commission on Pro. Card processing by Stripe still applies. Every plan starts with a 14-day free trial, card required.",
+      "buyers_are_charged_on_your_own": "Buyers are charged on your own Stripe account — no platform hold on your money. Basic takes 10% + $0.30 per sale and Starter 4.9% + $0.30. 0% commission on Pro. Card processing by Stripe still applies. Every plan starts with a 7-day free trial, card required.",
       "see_all_plans": "See all plans",
       "creator_path": "Creator path",
       "create_account": "Create account",
@@ -3403,7 +3411,7 @@
     },
     "cookies": {
       "cookie_preferences": "Cookie preferences",
-      "uses_cookies_to_keep_you_signed": " uses cookies to keep you signed in and to understand how the platform is used so we can improve it. You can reject non-essential cookies anytime. See our",
+      "uses_cookies_to_keep_you_signed": " uses cookies to keep you signed in, to understand how the platform is used so we can improve it, and to measure our ads. You can reject non-essential cookies anytime. See our",
       "privacy_policy": "Privacy Policy",
       "reject_non_essential": "Reject non-essential",
       "accept_all": "Accept all"
@@ -3415,7 +3423,7 @@
       "free": {
         "tagline": "Choose a plan to publish and sell.",
         "audience": "New creators validating an idea.",
-        "highlight0": "A 14-day free trial on your first plan; subscription required afterward",
+        "highlight0": "A 7-day free trial on your first plan; subscription required afterward",
         "highlight1": "Publish once your course passes the launch checks",
         "highlight2": "Stripe checkout in 30 currencies",
         "highlight3": "Buyers pay your own Stripe account — no platform hold on your money",
@@ -3496,7 +3504,7 @@
       "you_get_paid_directly": "You get paid directly",
       "learners_pay_your_stripe_account_not": "Learners pay your Stripe account, not ours. SkillsetMind never holds your money, never remits it to you, and never sits between you and your buyer. You are the merchant of record on every sale.",
       "platform_fee": "Platform fee",
-      "plan_based_every_plan_includes_the": "Plan-based: {value0}. Every plan publishes and sells; the commission is deducted by Stripe at the moment of the charge, and the $0.30 is charged as its local equivalent in other currencies. 0% commission on Pro. Card processing by Stripe still applies. Each plan starts with a 14-day free trial, card required.",
+      "plan_based_every_plan_includes_the": "Plan-based: {value0}. Every plan publishes and sells; the commission is deducted by Stripe at the moment of the charge, and the $0.30 is charged as its local equivalent in other currencies. 0% commission on Pro. Card processing by Stripe still applies. Each plan starts with a 7-day free trial, card required.",
       "stripe_processing_fee": "Stripe processing fee",
       "charged_by_stripe_to_your_account": "Charged by Stripe to your account on every sale. US Stripe pricing is 2.9% + $0.30 for USD card payments and an estimated 5.4% + $0.30 for non-USD; your own rates are the ones Stripe sets in the country your account is registered in. On accounts connected with the full Stripe Dashboard, Stripe also charges its other fees to your account, such as its fee on subscription sales, and supports you directly. Never hidden inside the platform percentage.",
       "refund_window": "Refund window",
@@ -3591,7 +3599,7 @@
         "items": {
           "0": {
             "q": "Which plan should I start on?",
-            "a": "Every plan starts with a 14-day free trial; a card is required, and you can cancel in Billing before the trial ends without being charged. Basic is $9/month ($90/year) with 10% + $0.30 per sale. Starter is $19/month ($190/year) with 4.9% + $0.30. Pro is $89/month ($890/year) with 0% commission and higher limits. Card processing by Stripe still applies. The pricing page shows what each plan takes from a sample $100 sale."
+            "a": "Every plan starts with a 7-day free trial; a card is required, and you can cancel in Billing before the trial ends without being charged. Basic is $9/month ($90/year) with 10% + $0.30 per sale. Starter is $19/month ($190/year) with 4.9% + $0.30. Pro is $89/month ($890/year) with 0% commission and higher limits. Card processing by Stripe still applies. The pricing page shows what each plan takes from a sample $100 sale."
           },
           "1": {
             "q": "What happens when I upgrade or downgrade?",
@@ -3599,7 +3607,7 @@
           },
           "2": {
             "q": "What if I cancel my plan?",
-            "a": "Cancel anytime from Billing with \"Cancel plan\". If you cancel during the 14-day free trial, you are not charged; otherwise the plan stays active until the end of the period you paid for. Your courses, students, content, and history are preserved — SkillsetMind never deletes a creator's data."
+            "a": "Cancel anytime from Billing with \"Cancel plan\". If you cancel during the 7-day free trial, you are not charged; otherwise the plan stays active until the end of the period you paid for. Your courses, students, content, and history are preserved — SkillsetMind never deletes a creator's data."
           }
         }
       },
@@ -4548,7 +4556,7 @@
         },
         "plan": {
           "label": "Creator plan",
-          "hint": "Start your 14-day free trial or renew your plan to publish and sell."
+          "hint": "Start your 7-day free trial or renew your plan to publish and sell."
         }
       },
       "groups": {
@@ -4994,7 +5002,7 @@
     "firstEyebrow": "Before you start",
     "firstBody": "Read and accept the SkillsetMind terms to use your account.",
     "title": "Review SkillsetMind terms to continue.",
-    "body": "SkillsetMind updated its legal terms on November 24, 2026. What changed: course subscriptions and how to cancel them, the withdrawal right of buyers in the EU and the UK, how the course catalog is ordered, session replay in analytics and, for educators, student data, recordings and testimonials. Accept the current versions below to continue using your account.",
+    "body": "SkillsetMind updated its legal terms on December 10, 2026. What changed: with your consent, we now use the Meta Pixel to measure which of our ads bring sign-ups. Accept the current versions below to continue using your account.",
     "agreeTerms": "I am 18 or older and I agree to the current SkillsetMind",
     "agreePrivacy": "I agree to the current SkillsetMind",
     "agreeTeacherTerms": "I agree to the current SkillsetMind",
@@ -5090,7 +5098,7 @@
     "currentOffer": "Current offer for new subscriptions. Your subscription price is shown above.",
     "nextPayment": "Next payment: {amount}",
     "disclosurePublic": "{days}-day free trial, then {price}. A card is required. Renews automatically until you cancel. Cancel in Billing before your trial ends to avoid the subscription charge.",
-    "cta": "Start your 14-day free trial",
+    "cta": "Start your 7-day free trial",
     "disclosure": "{days}-day free trial, then {price}. Renews automatically until you cancel. Cancel anytime in Billing before {date} and you won't be charged.",
     "disclosureNoTrial": "{price}, starting today. Renews automatically until you cancel. Cancel anytime in Billing to stop the next charge.",
     "pricePerMonth": "{amount}/month",
@@ -5104,7 +5112,7 @@
     "cancelConfirm": "Cancel your plan? It stays active until {date} and won't renew.",
     "cancelConfirmNow": "Cancel your plan now? The unpaid invoice won't be retried and the plan ends immediately.",
     "cancelError": "We couldn't cancel the plan. Try again, or use Manage subscription.",
-    "publicNote": "Every plan starts with a 14-day free trial, one per account. A card is required; cancel anytime in Billing before the trial ends and you won't be charged."
+    "publicNote": "Every plan starts with a 7-day free trial, one per account. A card is required; cancel anytime in Billing before the trial ends and you won't be charged."
   },
   "accountPlans": {
     "signIn": "Sign in to view and manage your plan.",
@@ -5968,14 +5976,14 @@
   "legalPages": {
     "common": {
       "kicker": "Legal",
-      "effectiveDate": "November 24, 2026",
+      "effectiveDate": "December 10, 2026",
       "effectiveLabel": "Effective {date}"
     },
     "privacy": {
       "title": "Privacy Policy",
       "description": "How SkillsetMind collects, uses, and protects your data.",
       "text1": "This policy explains what personal information SkillsetMind collects, why, who it is shared with, and the rights you have over it. It applies to visitors, learners, and educators. The data controller is SKILLSET USA INC., 418 Broadway, Ste N, Albany, NY 12207, United States (\"SkillsetMind,\" \"we,\" \"us\").",
-      "text2": "Short version: we collect what the platform needs to run — your account, your learning activity, your purchases — plus product analytics you can opt out of. We do not sell your personal information. We get this information from you, from your device as you use the platform, from an educator who gives you access to a course, and from the providers that sign you in or process your payments (Google and Stripe).",
+      "text2": "Short version: we collect what the platform needs to run — your account, your learning activity, your purchases — plus product analytics and ad measurement you can opt out of. We do not sell your personal information. We get this information from you, from your device as you use the platform, from an educator who gives you access to a course, and from the providers that sign you in or process your payments (Google and Stripe).",
       "text3": "<strong>Account data</strong> — name, email address, password if you set one (stored hashed by Supabase Auth), and your role on the platform (learner and/or educator).",
       "text4": "<strong>Profile data</strong> — information you add to your profile, such as a photo, bio, or professional background (for educators).",
       "text5": "<strong>Learning activity</strong> — courses you enroll in, lesson progress, certificates you earn, reviews you write, and posts in course communities and live sessions.",
@@ -5990,12 +5998,13 @@
       "text14": "<strong>Consent</strong> — optional analytics cookies and marketing emails. You can withdraw consent at any time (for analytics, open \"Your Privacy Choices\" in the site footer and choose \"Reject non-essential\"; for marketing emails, use the unsubscribe link in the email) without affecting your use of the platform.",
       "text15": "<strong>Legal obligations</strong> — tax, accounting, and lawful requests from authorities.",
       "text16": "When you enroll in a course, the educator who runs it can see your name, email, enrollment date, and progress in their course — this is how they support their students. Under our public creator commitments (\"The Promise\"), each educator's student list belongs to that educator. Educators must handle student data lawfully and may not sell it; their obligations are set out in the <teacherTerms>Teacher Terms</teacherTerms>. When you buy a course, the educator is the merchant of record and the payment is charged on their own Stripe account, so the transaction — your name, email, the amount, currency, country, and the card brand and last four digits — appears in that educator's Stripe dashboard, where the educator is the controller of that record and Stripe's terms and the educator's own privacy notice apply. SkillsetMind never discloses your full card number to an educator, and educators do not see your activity in other educators' courses.",
-      "text17": "We use strictly necessary cookies for sign-in sessions and language preference, and optional analytics cookies (PostHog) to understand how the product is used. The cookie banner lets you accept or reject the optional ones; strictly necessary cookies cannot be switched off because the platform does not work without them. Apart from session replay, analytics data is used in aggregate, and none of it is used to profile you for advertising. The page-view and performance measurements run by our hosting provider (Vercel Web Analytics and Speed Insights) do not use cookies.",
+      "text17": "We use strictly necessary cookies for sign-in sessions and language preference, and optional cookies for product analytics (PostHog) and for measuring our advertising (Meta Pixel). The cookie banner lets you accept or reject the optional ones; strictly necessary cookies cannot be switched off because the platform does not work without them. If you accept, the Meta Pixel records visits to our home, pricing and sign-up pages and the creation of an account, so we can tell which ads bring sign-ups. Meta receives those events with the page address, your IP address, browser details and its own cookie identifiers, and may use them to measure and deliver ads under its own policy. We do not send Meta your name, your email or your learning activity. Apart from session replay, product analytics data is used in aggregate and is not used to profile you for advertising. The page-view and performance measurements run by our hosting provider (Vercel Web Analytics and Speed Insights) do not use cookies.",
       "text18": "We never sell your personal information. We use the following services to operate the platform. The data they receive depends on the feature you use and whether the integration is enabled:",
       "text19": "<strong>Supabase</strong> — authentication, database, and file storage (hosted in the United States), including the Studio advisor conversation history saved for your account.",
       "text20": "<strong>Stripe</strong> — payment processing and refunds (Stripe Connect). For educator subscriptions Stripe processes on our behalf; for a course purchase the charge is created on the educator's own connected account, where the educator is the merchant of record and Stripe acts for them. SkillsetMind does not receive or hold the purchase price.",
       "text21": "<strong>Vercel</strong> — application hosting, content delivery, website analytics and performance measurements.",
       "text22": "<strong>PostHog</strong> — product analytics.",
+      "text45": "<strong>Meta</strong> — advertising measurement through the Meta Pixel, only if you accept optional cookies.",
       "text23": "<strong>Moonshot AI</strong> — generates replies for the Studio advisor. It receives your current question, recent conversation messages, relevant platform help content, and a summary of your own educator account. This summary can include your display name, plan, payment and payout setup status, and details of up to 25 recent courses, including drafts: titles, status, prices and currencies, lesson and enrollment counts, ratings, course age, and whether a cover is missing. The automatic summary does not query individual learner records, card numbers, or bank account details. Text you enter, including messages and course titles, is sent without automatic removal of personal information.",
       "text24": "<strong>OpenAI</strong> — when knowledge search is configured, it receives the educator's current question to create a search vector (embedding), even if the advisor later fails to reply. It also receives the advisor's reference text when the knowledge base is synchronized, to make that content searchable. When an educator uses the AI tools in the lesson studio, it receives the lesson's audio, transcript and titles to write draft captions, caption translations, quiz questions and title or description suggestions, which the educator reviews before using.",
       "text25": "<strong>Bunny.net</strong> — where Bunny video hosting is used, it receives uploaded video files and titles, and any captions the educator publishes, to store and stream lessons. Loading its video player or uploading a video also sends connection and browser information, including your IP address and user agent.",
@@ -6014,7 +6023,7 @@
       "text38": "Brazil (LGPD)",
       "text39": "You have the rights set out in article 18 of the LGPD: confirmation of processing, access, correction, anonymization or deletion of unnecessary or excessive data, portability, deletion of data processed with consent, information about sharing and about the consequences of refusing consent, and revocation of consent. You may file a complaint with the ANPD (Autoridade Nacional de Proteção de Dados).",
       "text40": "California (CCPA / CPRA)",
-      "text41": "You have the right to know what personal information we collect, use, and disclose; to delete it; to correct it; and to opt out of \"sale\" or \"sharing.\" We do not sell or share personal information as defined by the CCPA, and we do not use sensitive personal information beyond what is necessary to provide the service. You may designate an authorized agent to submit requests for you.",
+      "text41": "You have the right to know what personal information we collect, use, and disclose; to delete it; to correct it; and to opt out of \"sale\" or \"sharing.\" We do not sell personal information. If you accept optional cookies, the Meta Pixel described above is \"sharing\" under the CCPA; choose \"Reject non-essential\" (you can reopen the choice in \"Your Privacy Choices\" in the footer) or send a Global Privacy Control signal to opt out. We do not use sensitive personal information beyond what is necessary to provide the service. You may designate an authorized agent to submit requests for you.",
       "text42": "SkillsetMind is for adults. We do not knowingly collect personal information from anyone under 18. If you believe a minor has created an account, contact <support>support@skillsetmind.com</support> and we will delete it.",
       "text43": "When we make material changes we will update the effective date above and tell you by email or by an in-product notice that asks you to review and accept the new version. This policy is written in English; translations may be provided for convenience, and the English version controls except where local law requires otherwise.",
       "text44": "Privacy questions and rights requests: <support>support@skillsetmind.com</support> or <legal>legal@skillsetmind.com</legal>. Data protection contact (including as \"encarregado\" under the Brazilian LGPD): SkillsetMind Legal, reachable at the same address.",

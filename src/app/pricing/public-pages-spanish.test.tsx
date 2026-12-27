@@ -53,6 +53,6 @@ it("refreshes pricing language without resetting the selected cycle or expanded 
   // The per-sale fee is stated once per card, on the line below the price.
   expect(screen.getByRole("region", { name: "Comparación de planes" })).toHaveTextContent("4.9% + $0.30 por venta");
   // One link per billing cycle; CSS shows the one for the selected cycle.
-  expect(screen.getAllByRole("link", { name: "Empieza tu prueba gratis de 14 días — Pro" })).toHaveLength(2);
+  expect(screen.getAllByRole("link", { name: "Empieza tu prueba gratis de 7 días — Pro" })).toHaveLength(2);
   expect(screen.getByRole("region", { name: "Comparación de planes" })).toHaveTextContent("Se renueva automáticamente hasta que canceles.");
 });
