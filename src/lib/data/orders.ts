@@ -35,6 +35,7 @@ export function mapOrderRow(row: OrderRow): Order {
     paymentIntentId: row.payment_intent_id,
     refundedAmountMinor: row.refunded_amount_minor,
     receiptUrl: row.receipt_url,
+    lastDeclineCode: row.last_decline_code ?? null,
     createdAt: row.created_at,
     paidAt: row.paid_at,
     updatedAt: row.updated_at,

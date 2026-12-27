@@ -49,6 +49,8 @@ export type Order = {
    * receipt capture or that never reached a paid charge.
    */
   receiptUrl?: string | null;
+  /** Why the last card attempt was refused; never a fraud code. */
+  lastDeclineCode?: string | null;
   createdAt?: unknown;
   paidAt?: unknown;
   updatedAt?: unknown;
