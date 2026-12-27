@@ -6,20 +6,20 @@ import { CourseGridSkeleton } from "@/components/courses/course-grid-skeleton";
 import { CourseMarketplace } from "@/components/courses/course-marketplace";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { hasRealPublishedCourse } from "@/lib/data/server/public-course";
+import { hasRealPublishedCourse, isMarketplaceOpen } from "@/lib/data/server/public-course";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 export async function generateMetadata() {
-  const [{ t }, hasRealCourses] = await Promise.all([getServerTranslation(), hasRealPublishedCourse()]);
+  const [{ t }, storeOpen] = await Promise.all([getServerTranslation(), isMarketplaceOpen()]);
   const metadata = buildPageMetadata({
   title: t("publicCourses.browseTitle"),
   description:
     t("publicCourses.browseDescription"),
   path: "/courses",
   });
-  // Empty store outside the index, but its links stay valid. It becomes
-  // indexable on its own when the first real course is published.
-  return hasRealCourses ? metadata : { ...metadata, robots: { index: false, follow: true } };
+  // Store outside the index while it is out of the menu (too few courses), but
+  // its links stay valid. It becomes indexable on its own when it opens.
+  return storeOpen ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function CoursesPage() {

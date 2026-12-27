@@ -5,6 +5,7 @@ import { buildPageMetadata } from "@/lib/seo/page-metadata";
 const copy = "promiseChangelog";
 // Newest first. `{date}` in a line becomes the entry's own date.
 const entries = [
+  { date: "2026-12-23", title: "change6Title", lines: ["change6WhatChanged", "change6Why", "change6Effective"] },
   { date: "2026-11-13", title: "change5Title", lines: ["change5WhatChanged", "change5Why", "change5Effective"] },
   { date: "2026-10-06", title: "change4Title", lines: ["change4WhatChanged", "change4Why", "change4Effective"] },
   { date: "2026-10-06", title: "change3Title", lines: ["change3WhatChanged", "change3Why", "change3Effective"] },

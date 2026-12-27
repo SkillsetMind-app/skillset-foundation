@@ -6,6 +6,8 @@ import { ProtectedSurface } from "@/components/auth/protected-surface";
 import { PlatformShell } from "@/components/platform/platform-shell";
 import { StripeFrameSkeleton } from "@/components/teacher/builder-skeleton";
 import { isPublicPlanId, type PlanBillingCycle, type PlanId } from "@/data/plans";
+import { InlineAlert } from "@/components/ui/inline-alert";
+import { saidPayoutCountryIsUnavailable } from "@/lib/data/server/payout-country";
 import { getServerTranslation } from "@/lib/i18n/server";
 import { privatePageMetadata } from "@/lib/seo/private-page-metadata";
 
@@ -39,10 +41,17 @@ export default async function BillingUpgradePage({
   const params = (await searchParams) ?? {};
   const planId = parsePlanId(firstParam(params.plan));
   const cycle = parseCycle(firstParam(params.cycle));
+  const noPayouts = Boolean(planId) && await saidPayoutCountryIsUnavailable();
 
   return (
     <ProtectedSurface permissions={["auth.signOut"]}>
       <PlatformShell title={t("billingCheckout.pageTitle")} compact>
+        {/* Before the card: this person would pay for a plan they cannot sell on. */}
+        {noPayouts ? (
+          <InlineAlert tone="warning" title={t("billingCheckout.countryTitle")} className="mb-5">
+            {t("billingCheckout.countryBody")}
+          </InlineAlert>
+        ) : null}
         {planId ? (
             <Suspense
               fallback={
