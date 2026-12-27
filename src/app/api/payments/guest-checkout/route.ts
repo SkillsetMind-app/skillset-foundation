@@ -220,7 +220,7 @@ async function accessLinkAnswer(
     reportLostSignInLink("guest_checkout", courseId, userId, "password_not_replaced");
     return NextResponse.json(SEND_FAILED, { status: 502 });
   }
-  const result = await sendGuestAccessLink(admin, email, courseId);
+  const result = await sendGuestAccessLink(admin, { userId, email, courseId });
   if (result === "sent") return NextResponse.json(ACCESS_LINK_SENT);
   if (result === "limited") return paymentErrorResponse(new PaymentError("Too many attempts. Please wait before trying again.", 429));
   return NextResponse.json(SEND_FAILED, { status: 502 });

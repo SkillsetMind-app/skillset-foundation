@@ -29,6 +29,19 @@ describe("purchase access email", () => {
     vi.unstubAllGlobals();
   });
 
+  it("lets a buyer without a password in from the button, and says how to get a new link", () => {
+    const signIn = { url: "https://x.test/auth/confirm?a=1&b=2", renewUrl: "https://x.test/checkout/access?pass=p" };
+    const english = buildPurchaseAccessEmail({ ...sale, signIn });
+    expect(english.html).toContain('href="https://x.test/auth/confirm?a=1&amp;b=2"');
+    expect(english.text).toContain("No password needed");
+    expect(english.text).toContain("Get a new link: https://x.test/checkout/access?pass=p");
+    expect(english.text).not.toContain("Sign in with");
+
+    const spanish = buildPurchaseAccessEmail({ ...sale, locale: "es", signIn, resend: true });
+    expect(spanish.subject).toBe("Tu enlace de acceso: Course");
+    expect(spanish.text).not.toContain("Gracias por tu compra");
+  });
+
   it("escapes a creator's title in the HTML and keeps it readable in text", () => {
     const email = buildPurchaseAccessEmail({ ...sale, courseTitle: "<script>alert(1)</script>\nPart 2" });
 

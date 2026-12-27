@@ -12,6 +12,7 @@ import {
   RESET_PASSWORD_PATH,
   attachRecoveryCookie,
 } from "@/lib/auth/recovery-cookie";
+import { decodeGuestAccessPass, guestAccessPagePath } from "@/lib/payments/server/guest-access-link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // Email confirmation landing (signup verification, email-change, and password
@@ -94,6 +95,18 @@ export async function GET(request: NextRequest) {
         getSafeReturnTo(entry.searchParams),
       )}`);
     }
+  }
+
+  // Course access link of a purchase, opened again or too late. Already signed
+  // in with that account: straight to the course. Otherwise the page that sends
+  // a new link: this buyer may have no password for the login screen.
+  const rawPass = searchParams.get("pass");
+  const pass = decodeGuestAccessPass(rawPass);
+  if (rawPass && pass) {
+    const { data } = await supabase.auth.getUser();
+    return NextResponse.redirect(
+      `${origin}${data.user?.id === pass.userId ? safeNext : guestAccessPagePath(rawPass)}`,
+    );
   }
 
   // confirm_expired opens the "this link expired" screen on the login with resend.

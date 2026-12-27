@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   createServer: vi.fn(),
@@ -14,6 +14,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { GET } from "@/app/auth/confirm/route";
+import { encodeGuestAccessPass } from "@/lib/payments/server/guest-access-link";
 import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/recovery-cookie";
 
 const ORIGIN = "https://skillsetmind.com";
@@ -51,6 +52,40 @@ describe("/auth/confirm", () => {
     expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
     expect(response.headers.get("location")).toBe(`${ORIGIN}/reset-password`);
     expect(response.cookies.get(PASSWORD_RECOVERY_COOKIE)?.value).toBe("1");
+  });
+
+  describe("a purchase's access link", () => {
+    const link = () => {
+      vi.stubEnv("GUEST_CHECKOUT_COOKIE_SECRET", "cookie-secret");
+      const pass = encodeGuestAccessPass({ userId: "buyer-1", courseId: "course_1" })!;
+      return { pass, query: `?token_hash=abc&type=email&next=${encodeURIComponent("/learn/courses/course_1")}&pass=${pass}` };
+    };
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("signs in and lands on the course, without the pass in the address", async () => {
+      expect((await get(link().query)).headers.get("location")).toBe(`${ORIGIN}/learn/courses/course_1`);
+    });
+
+    it("leads to the page that sends a new one when expired or already used", async () => {
+      mocks.verifyOtp.mockResolvedValue({ error: { message: "expired" } });
+      const { pass, query } = link();
+      expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/checkout/access?pass=${pass}`);
+    });
+
+    it("goes straight to the course when this browser is already signed in as the buyer, and only as the buyer", async () => {
+      mocks.verifyOtp.mockResolvedValue({ error: { message: "used" } });
+      const { pass, query } = link();
+      mocks.getUser.mockResolvedValue({ data: { user: { id: "buyer-1" } }, error: null });
+      expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/learn/courses/course_1`);
+      mocks.getUser.mockResolvedValue({ data: { user: { id: "other" } }, error: null });
+      expect((await get(query)).headers.get("location")).toBe(`${ORIGIN}/checkout/access?pass=${pass}`);
+    });
+
+    it("ignores a forged pass", async () => {
+      mocks.verifyOtp.mockResolvedValue({ error: { message: "expired" } });
+      const { query } = link();
+      expect((await get(`${query}x`)).headers.get("location")).toContain(`${ORIGIN}/login?`);
+    });
   });
 
   // A signup confirmation must never mint a pass into the reset form.

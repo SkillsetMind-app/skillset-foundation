@@ -1,9 +1,11 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import type { User } from "@supabase/supabase-js";
 
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
 import { notifyOps } from "@/lib/ops/alert";
 import { getAppUrl } from "@/lib/payments/server/app-url";
+import { sendPurchaseAccessEmail, type PurchaseSignIn } from "@/lib/payments/server/purchase-access-email";
 import type { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { runRateLimit } from "@/lib/supabase/rate-limit";
 
@@ -16,9 +18,8 @@ type Admin = ReturnType<typeof getSupabaseAdminClient>;
 /** Marks accounts guest checkout created (user_metadata, and app_metadata, which only the server writes). */
 export const GUEST_CHECKOUT_ORIGIN = "guest_checkout";
 
-// One platform-wide ceiling for every Auth e-mail guest checkout sends (the
-// checkout route, the thank-you resend and the paid-sale webhook), kept under
-// the project's Auth e-mail quota (300 an hour).
+// One platform-wide ceiling for every sign-in link guest checkout mints (the
+// checkout route, the resends and the paid-sale webhook).
 const AUTH_EMAIL_KEY = "guest_auth_email_global";
 const AUTH_EMAIL_PER_HOUR = 200;
 const HOUR_MS = 60 * 60 * 1000;
@@ -39,14 +40,54 @@ export function randomStrongPassword(): string {
 /** app_metadata mark: the paid guest checkout sale replaced this account's password. */
 export const PAID_GUEST_RESET_MARK = "guest_password_reset_at";
 
+// The access e-mail stays in the inbox long after its one-hour sign-in link is
+// dead, so it also carries this signed pass: it signs nobody in, it only lets
+// its holder ask for a fresh link, sent to the account's own address.
+function signAccessPass(payload: string): string {
+  return createHmac("sha256", process.env.GUEST_CHECKOUT_COOKIE_SECRET ?? "")
+    .update(`guest-access-pass:${payload}`)
+    .digest("base64url");
+}
+
+export function encodeGuestAccessPass(value: { userId: string; courseId: string }): string | null {
+  if (!process.env.GUEST_CHECKOUT_COOKIE_SECRET) return null;
+  const payload = Buffer.from(JSON.stringify({ u: value.userId, c: value.courseId })).toString("base64url");
+  return `${payload}.${signAccessPass(payload)}`;
+}
+
+export function decodeGuestAccessPass(raw: unknown): { userId: string; courseId: string } | null {
+  if (typeof raw !== "string" || raw.length > 1000 || !process.env.GUEST_CHECKOUT_COOKIE_SECRET) return null;
+  const [payload, signature, extra] = raw.split(".");
+  if (!payload || !signature || extra !== undefined) return null;
+  const expected = Buffer.from(signAccessPass(payload));
+  const given = Buffer.from(signature);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown; c?: unknown };
+    return typeof data.u === "string" && typeof data.c === "string" ? { userId: data.u, courseId: data.c } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Page where the holder of a pass asks for a fresh sign-in link. */
+export function guestAccessPagePath(pass: string): string {
+  return `/checkout/access?pass=${encodeURIComponent(pass)}`;
+}
+
+type GuestBuyer = { userId: string; email: string; courseId: string };
+
 /**
- * Sign-in link to the course, same mechanism as the creator's manual access
- * (admin signInWithOtp). Never creates an account. Counts against the shared
- * ceiling right before sending; over it, or with the limiter down, nothing is
- * sent. The caller decides what the person is told.
+ * A one-use sign-in link straight to the course. Supabase only mints it (no
+ * Auth e-mail goes out), the same way as the confirmation reminder: opening it
+ * confirms the address and signs the person in. Never creates an account.
+ * Counts against the shared ceiling; over it, or with the limiter down,
+ * nothing is minted.
  */
-export async function sendGuestAccessLink(admin: Admin, email: string, courseId: string): Promise<GuestAccessLinkResult> {
-  const next = `/learn/courses/${encodeURIComponent(courseId)}`;
+async function mintGuestAccess(
+  admin: Admin,
+  { userId, email, courseId }: GuestBuyer,
+): Promise<{ access: PurchaseSignIn; locale: Locale } | "limited" | "failed"> {
   try {
     const { error: limitError } = await runRateLimit(AUTH_EMAIL_KEY, AUTH_EMAIL_PER_HOUR, HOUR_MS);
     if (limitError) {
@@ -54,19 +95,57 @@ export async function sendGuestAccessLink(admin: Admin, email: string, courseId:
       console.error("[guest-checkout] access link not sent: rate limiter unavailable");
       return "failed";
     }
-    const { error } = await admin.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: `${getAppUrl()}/auth/confirm?next=${encodeURIComponent(next)}`,
-      },
-    });
-    if (error) {
-      console.error("[guest-checkout] access link not sent", { status: error.status ?? null, code: error.code ?? null });
+    const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    const hash = data?.properties?.hashed_token;
+    // The link must belong to the account that holds the course.
+    if (error || !hash || data.user?.id !== userId) {
+      console.error("[guest-checkout] access link not sent", { status: error?.status ?? null, code: error?.code ?? null });
       return "failed";
     }
-    return "sent";
+    const pass = encodeGuestAccessPass({ userId, courseId });
+    const query = new URLSearchParams({
+      token_hash: hash,
+      type: "email",
+      next: `/learn/courses/${encodeURIComponent(courseId)}`,
+      ...(pass ? { pass } : {}),
+    });
+    const locale = data.user.user_metadata?.locale;
+    return {
+      access: {
+        url: `${getAppUrl()}/auth/confirm?${query}`,
+        renewUrl: pass ? `${getAppUrl()}${guestAccessPagePath(pass)}` : null,
+      },
+      locale: isLocale(locale) ? locale : DEFAULT_LOCALE,
+    };
   } catch {
+    return "failed";
+  }
+}
+
+/** A fresh sign-in link on request (thank-you page, access page, or buying a course again). */
+export async function sendGuestAccessLink(admin: Admin, buyer: GuestBuyer): Promise<GuestAccessLinkResult> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error("[guest-checkout] access link not sent: RESEND_API_KEY is not set");
+    return "failed";
+  }
+  try {
+    const { data: course, error } = await admin.from("courses").select("title").eq("id", buyer.courseId).maybeSingle();
+    if (error || !course?.title) return "failed";
+    const minted = await mintGuestAccess(admin, buyer);
+    if (typeof minted === "string") return minted;
+    await sendPurchaseAccessEmail({
+      email: buyer.email,
+      courseTitle: course.title,
+      courseUrl: `${getAppUrl()}/learn/courses/${encodeURIComponent(buyer.courseId)}`,
+      locale: minted.locale,
+      idempotencyKey: `guest-access:${randomUUID()}`,
+      signIn: minted.access,
+      resend: true,
+    });
+    return "sent";
+  } catch (error) {
+    // "Resend answered 503." or a network error: no address in either.
+    console.error("[guest-checkout] access link not sent", error instanceof Error ? error.message : "unknown");
     return "failed";
   }
 }
@@ -88,7 +167,7 @@ export function reportLostSignInLink(
     severity: "warn",
     summary: result === "password_not_replaced"
       ? "An unconfirmed account made outside guest checkout holds this course, but its password could not be replaced, so no sign-in link went out. Replace the account's password by hand, or point the buyer to password recovery."
-      : "A guest checkout buyer has the course but the sign-in link did not go out. They can use the resend on the thank-you page or password recovery.",
+      : "A guest checkout buyer has the course but the sign-in link did not go out. Their access email leads to the page that sends a new one.",
     context: { courseId, userId, result },
   });
 }
@@ -117,28 +196,33 @@ export async function secureForeignUnconfirmedAccount(
 }
 
 /**
- * After every paid sale, from the Stripe webhook, once the course is unlocked:
- * - an account guest checkout created gets the sign-in link (it may have no
- *   password, so the purchase email's plain course link can lead nowhere);
+ * The sign-in link a paid sale puts inside its access e-mail, once the course
+ * is unlocked, or null when the buyer signs in as usual:
+ * - an account guest checkout created gets one (it may have no password, so a
+ *   plain course link can lead nowhere);
  * - a sale that came through guest checkout (checkout_origin "guest") to an
  *   account made some other way that never confirmed its e-mail goes through
- *   secureForeignUnconfirmedAccount first, then gets the sign-in link.
- * Every other account gets nothing more. Never throws and never undoes the
- * sale: a failure is logged and reported to operations with ids only.
+ *   secureForeignUnconfirmedAccount first, then gets one.
+ * Never throws and never undoes the sale. A link that could not be made is
+ * reported to operations with ids only, and the e-mail then leads to the page
+ * that sends a new one.
  */
-export async function sendGuestSignInLinkAfterPurchase(
+export async function guestSignInForPurchase(
   admin: Admin,
-  buyer: Pick<User, "id" | "email" | "email_confirmed_at" | "app_metadata"> | null,
+  buyer: Pick<User, "id" | "email" | "email_confirmed_at" | "app_metadata">,
   courseId: string,
   fromGuestCheckout = false,
-): Promise<void> {
-  if (!buyer?.email) return;
+): Promise<PurchaseSignIn | null> {
+  if (!buyer.email) return null;
   const guestAccount = buyer.app_metadata?.created_via === GUEST_CHECKOUT_ORIGIN;
-  if (!guestAccount && (!fromGuestCheckout || buyer.email_confirmed_at)) return;
-  if ((await secureForeignUnconfirmedAccount(admin, buyer)) === "failed") {
-    reportLostSignInLink("stripe.webhook", courseId, buyer.id, "password_not_replaced");
-    return;
-  }
-  const result = await sendGuestAccessLink(admin, buyer.email, courseId);
-  if (result !== "sent") reportLostSignInLink("stripe.webhook", courseId, buyer.id, result);
+  if (!guestAccount && (!fromGuestCheckout || buyer.email_confirmed_at)) return null;
+  const secured = await secureForeignUnconfirmedAccount(admin, buyer);
+  const minted = secured === "failed"
+    ? "password_not_replaced"
+    : await mintGuestAccess(admin, { userId: buyer.id, email: buyer.email, courseId });
+  if (typeof minted !== "string") return minted.access;
+  reportLostSignInLink("stripe.webhook", courseId, buyer.id, minted);
+  // The access page runs the same account check again before any link goes out.
+  const pass = encodeGuestAccessPass({ userId: buyer.id, courseId });
+  return pass ? { url: null, renewUrl: `${getAppUrl()}${guestAccessPagePath(pass)}` } : null;
 }
