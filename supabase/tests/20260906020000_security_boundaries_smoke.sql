@@ -268,7 +268,10 @@ SELECT pg_temp.check_security('aal2 teacher retains private course files',
  EXISTS(SELECT FROM storage.objects WHERE bucket_id='course-content' AND name='courses/audit-boundaries-own/assets/audit.txt'));
 
 -- A creator-controlled slug cannot impersonate another course's canonical ID.
+-- Written by the server: since 20261227020000 a browser cannot set a slug.
+RESET ROLE;
 UPDATE public.courses SET slug='audit-boundaries-other' WHERE id='audit-boundaries-own';
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.check_security('slug matching another course ID does not expose its community',
  NOT EXISTS(SELECT FROM public.community_posts WHERE id='audit-boundaries-post'));
 WITH changed AS (UPDATE public.community_posts SET pinned=true WHERE id='audit-boundaries-post' RETURNING id)
@@ -285,7 +288,9 @@ SELECT pg_temp.check_security('canonical enrollment still works after the creato
 RESET ROLE;
 SELECT pg_temp.assume_session(:'other_teacher_uid','authenticated');
 SET LOCAL ROLE authenticated;
+RESET ROLE;
 UPDATE public.courses SET slug='audit-boundaries-own-slug' WHERE id='audit-slug-reuser';
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.check_security('reusing an old slug cannot transfer historical community posts',
  NOT EXISTS(SELECT FROM public.community_posts WHERE id='audit-own-legacy-post'));
 SELECT pg_temp.check_security('reusing an old slug cannot transfer historical comments',
