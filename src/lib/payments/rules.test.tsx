@@ -243,7 +243,16 @@ describe("stripeFeeMinorFromBalanceTransaction", () => {
     ).toBe(320);
   });
 
-  it("refuses a balance transaction in a different settlement currency", () => {
+  it("brings the fee back to the currency of the sale at the rate Stripe used", () => {
+    // 199.00 INR settled as 1.65 GBP, 0.26 GBP of it in fees.
+    expect(stripeFeeMinorFromBalanceTransaction({ currency: "gbp", amount: 165, fee: 26 }, "INR", 19_900)).toBe(3_136);
+    // Our own commission is not Stripe's fee, whatever the currency.
+    expect(stripeFeeMinorFromBalanceTransaction(
+      { currency: "gbp", amount: 165, fee: 42, fee_details: [{ type: "application_fee", amount: 16 }] }, "INR", 19_900,
+    )).toBe(3_136);
+  });
+
+  it("refuses a balance transaction in a different settlement currency without both amounts", () => {
     // A balance transaction is denominated in the ACCOUNT's settlement
     // currency. Subtracting a BRL fee from a USD gross would be worse than the
     // estimate we already had.

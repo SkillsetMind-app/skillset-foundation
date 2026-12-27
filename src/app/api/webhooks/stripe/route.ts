@@ -658,6 +658,7 @@ async function handleCheckoutCompleted(
         const rawFee = stripeFeeMinorFromBalanceTransaction(
           typeof balanceTransaction === "string" ? null : balanceTransaction,
           latestCharge.currency,
+          latestCharge.amount,
         );
         if (rawFee !== null) {
           actualStripeFeeMinor = fromStripeAmount(rawFee, latestCharge.currency);
