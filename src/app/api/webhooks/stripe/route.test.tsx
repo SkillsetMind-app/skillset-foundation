@@ -2590,7 +2590,14 @@ describe("Stripe webhook financial integrity", () => {
       const admin = createAdmin("checkout");
       admin.state.guestBuyer = true;
       mocks.getAdmin.mockReturnValue(admin);
-      resend.mockImplementationOnce(async () => new Response("{}", { status: 503 }));
+      // Only the buyer's first try fails: the creator's e-mail goes out alongside it.
+      let failed = false;
+      resend.mockImplementation(async (_url: unknown, init?: RequestInit) => {
+        const toBuyer = String(init?.body).includes("buyer@example.test");
+        if (!toBuyer || failed) return new Response("{}");
+        failed = true;
+        return new Response("{}", { status: 503 });
+      });
 
       expect((await postEvent(checkoutEvent())).status).toBe(200);
 

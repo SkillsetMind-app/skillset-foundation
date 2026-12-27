@@ -51,6 +51,7 @@ describe("stripe attention cron", () => {
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
     vi.stubEnv("GUEST_CHECKOUT_COOKIE_SECRET", "");
+    vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     vi.stubGlobal("fetch", mocks.fetch);
     mocks.fetch.mockResolvedValue(new Response("ok"));
@@ -223,6 +224,7 @@ describe("stripe attention cron", () => {
       vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "test-public-site-key");
       vi.stubEnv("TURNSTILE_SECRET_KEY", "test-turnstile-private");
       vi.stubEnv("GUEST_CHECKOUT_COOKIE_SECRET", "test-cookie-private");
+      vi.stubEnv("RESEND_API_KEY", "re_test");
       vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_readiness_fixture");
     }
 
@@ -230,6 +232,7 @@ describe("stripe attention cron", () => {
       "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
       "TURNSTILE_SECRET_KEY",
       "GUEST_CHECKOUT_COOKIE_SECRET",
+      "RESEND_API_KEY",
       "STRIPE_SECRET_KEY",
     ])("fails and alerts with no stuck events when %s is missing", async (name) => {
       enableGuest();
