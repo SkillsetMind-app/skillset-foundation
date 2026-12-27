@@ -27,7 +27,7 @@ EXCEPTION
 END $$;
 CREATE FUNCTION pg_temp.foreign_key_denied(p_sql text) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN EXECUTE p_sql; RAISE EXCEPTION USING ERRCODE='Z0001';
-EXCEPTION WHEN foreign_key_violation THEN RETURN true;
+EXCEPTION WHEN foreign_key_violation OR insufficient_privilege THEN RETURN true;
   WHEN SQLSTATE 'Z0001' THEN RETURN false;
 END $$;
 

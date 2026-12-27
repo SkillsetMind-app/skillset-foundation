@@ -229,7 +229,8 @@ select pg_temp.check_del('a video a live course still uses never goes',
   not public.course_cleanup_video_deletable('smoke-del-a', 'smoke-del-vid-shared'));
 reset role;
 
--- Hand-picked id: for the client, the id that went through the queue is reserved.
+-- Hand-picked id: for the client, the id that went through the queue is reserved
+-- (23505), and since 20261227020000 it cannot pick an id at all (42501).
 -- The trigger is AFTER: a learner who tries someone else's id stops at RLS (42501) and
 -- does not find out whether the id is in the queue.
 select pg_temp.act_as(pg_temp.uid(4), 'authenticated');
@@ -254,10 +255,10 @@ select pg_temp.check_del('creating a course with an id still being deleted is re
   pg_temp.error_of(format($q$insert into public.courses(id, owner_id, slug, title, title_key, summary, category, status,
       payment_type, price_amount_minor, currency)
     values (%L, %L, %L, 'Smoke del again', %L, 'Course used only by this smoke test.', 'smoke', 'draft', 'free', 0, 'USD')$q$,
-    'smoke-del-a', pg_temp.uid(2)::text, 'smoke-del-a-again', 'smoke-del-a-again')) like '23505:%deleted product%');
+    'smoke-del-a', pg_temp.uid(2)::text, 'smoke-del-a-again', 'smoke-del-a-again')) ~ '^(42501|23505):');
 select pg_temp.check_del('renaming a course to an id still being deleted is refused',
   pg_temp.error_of($q$update public.courses set id = 'smoke-del-a' where id = 'smoke-del-rename'$q$)
-    like '23505:%deleted product%');
+    ~ '^(42501|23505):');
 reset role;
 select pg_temp.act_as(null, 'service_role');
 select set_config('skillset.trusted_write', 'on', true);
@@ -339,11 +340,11 @@ select pg_temp.check_del('the client never recreates a cancelled or a done id',
   pg_temp.error_of(format($q$insert into public.courses(id, owner_id, slug, title, title_key, summary, category, status,
       payment_type, price_amount_minor, currency)
     values (%L, %L, %L, 'Smoke del again', %L, 'Course used only by this smoke test.', 'smoke', 'draft', 'free', 0, 'USD')$q$,
-    'smoke-del-direct', pg_temp.uid(2)::text, 'smoke-del-direct-c', 'smoke-del-direct-c')) like '23505:%deleted product%'
+    'smoke-del-direct', pg_temp.uid(2)::text, 'smoke-del-direct-c', 'smoke-del-direct-c')) ~ '^(42501|23505):'
   and pg_temp.error_of(format($q$insert into public.courses(id, owner_id, slug, title, title_key, summary, category, status,
       payment_type, price_amount_minor, currency)
     values (%L, %L, %L, 'Smoke del again', %L, 'Course used only by this smoke test.', 'smoke', 'draft', 'free', 0, 'USD')$q$,
-    'smoke-del-admin', pg_temp.uid(2)::text, 'smoke-del-admin-c', 'smoke-del-admin-c')) like '23505:%deleted product%');
+    'smoke-del-admin', pg_temp.uid(2)::text, 'smoke-del-admin-c', 'smoke-del-admin-c')) ~ '^(42501|23505):');
 reset role;
 select pg_temp.act_as(null, 'service_role');
 set local role service_role;
