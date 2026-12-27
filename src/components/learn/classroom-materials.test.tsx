@@ -42,6 +42,11 @@ vi.mock("@/components/auth/auth-provider", () => ({
   useAuth: () => mocks.auth,
 }));
 
+const markLessonOpened = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/learn/lesson-position", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/learn/lesson-position")>()),
+  markLessonOpened,
+}));
 vi.mock("@/lib/data/enrollments", () => ({
   subscribeToEnrollment: vi.fn((_uid: string, _slug: string, onNext: (enrollment: unknown) => void) => {
     onNext({
@@ -149,6 +154,7 @@ beforeEach(() => {
   mocks.completed = ["l1"];
   mocks.assets = assets;
   vi.mocked(getProtectedCourseAssetObjectUrl).mockClear();
+  markLessonOpened.mockClear();
   linkClicks = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 });
 
@@ -243,6 +249,22 @@ describe("file-only lesson", () => {
     expect(downloadsStarted()).toEqual(["https://storage.test/plan?download=plan.pdf"]);
   });
 
+  it("opens the PDF to read in a tab created inside the click, and records the visit", async () => {
+    const tab = { opener: window, location: { href: "" }, close: vi.fn() };
+    const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    mocks.searchParams = new URLSearchParams("lesson=l2");
+    render(<EnrolledCourseWorkspace course={course} enableFirestoreAssets />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Read now: plan.pdf" }));
+    // Before the link arrives: a tab opened later is blocked on phones.
+    expect(open).toHaveBeenCalledWith("", "_blank");
+    await act(async () => {});
+    expect(tab.location.href).toBe("https://storage.test/plan");
+    expect(tab.opener).toBeNull();
+    expect(markLessonOpened).toHaveBeenCalledWith(expect.objectContaining({ lessonId: "l2" }));
+    open.mockRestore();
+  });
+
   it("a lesson that is still locked does not hand out a download link", async () => {
     mocks.searchParams = new URLSearchParams("lesson=l3");
     render(<EnrolledCourseWorkspace course={course} enableFirestoreAssets />);
@@ -252,6 +274,7 @@ describe("file-only lesson", () => {
     await act(async () => {});
     expect(screen.queryByRole("button", { name: /Download/ })).toBeNull();
     expect(signedAssetIds()).not.toContain("secret");
+    expect(markLessonOpened).not.toHaveBeenCalled();
   });
 
   it("when storage refuses the link, the notice appears and nothing is downloaded", async () => {

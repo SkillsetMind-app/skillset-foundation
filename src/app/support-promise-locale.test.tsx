@@ -48,7 +48,7 @@ describe("support and Promise server pages use the cookie and real dictionaries"
   });
 
   it("requires every changelog translation in the shipped dictionaries, without English fallback", () => {
-    for (const key of ["eyebrow", "title", "description", "publishedOn", "publication", "changeTitle", "whatChanged", "why", "effectiveNew", "effectiveExisting", "change2Title", "change2WhatChanged", "change2Why", "change2Effective", "change4Title", "change4WhatChanged", "change4Why", "change4Effective", "change5Title", "change5WhatChanged", "change5Why", "change5Effective"]) {
+    for (const key of ["eyebrow", "title", "description", "publishedOn", "publication", "changeTitle", "whatChanged", "why", "effectiveNew", "effectiveExisting", "change2Title", "change2WhatChanged", "change2Why", "change2Effective", "change4Title", "change4WhatChanged", "change4Why", "change4Effective", "change5Title", "change5WhatChanged", "change5Why", "change5Effective", "change6Title", "change6WhatChanged", "change6Why", "change6Effective"]) {
       const path = `promiseChangelog.${key}`;
       const english = translate(getDictionary("en"), path);
       const spanish = translate(getDictionary("es"), path);
@@ -98,6 +98,7 @@ describe("support and Promise server pages use the cookie and real dictionaries"
     expect(t("change2Effective")).toContain(locale === "en" ? "removes no service a creator was receiving" : "no elimina ningún servicio que un creador estuviera recibiendo");
     expect(t("change2Effective")).toContain(locale === "en" ? "were never actually delivered" : "nunca llegaron a prestarse");
     // The newest entry: Pro to 0% takes effect at once, because it lowers a fee.
+    expect(entryTitle(format.format(new Date("2026-12-23T00:00:00Z")))).toHaveTextContent(t("change6Title"));
     expect(entryTitle(format.format(new Date("2026-11-13T00:00:00Z")))).toHaveTextContent(t("change5Title"));
     // The "future entry format" template is gone: the page lists only real changes.
     expect(screen.queryByText((_text, element) => element?.tagName === "STRONG" && element.textContent?.startsWith("YYYY-MM-DD") === true)).toBeNull();

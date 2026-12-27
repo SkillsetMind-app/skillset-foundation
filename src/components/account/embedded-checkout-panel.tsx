@@ -12,6 +12,7 @@ import type { Stripe } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
+import { PayoutCountryWarning } from "@/components/account/payout-country-warning";
 import { BrandName } from "@/components/shared/brand-name";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 import { StripeFrameSkeleton } from "@/components/teacher/builder-skeleton";
@@ -196,6 +197,7 @@ export function EmbeddedCheckoutPanel({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <PayoutCountryWarning />
       <div className="overflow-hidden rounded-lg border fine-rule bg-white shadow-[var(--shadow-soft)]">
         {error ? (
           <div className="p-6 text-sm">

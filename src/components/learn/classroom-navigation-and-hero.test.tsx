@@ -132,6 +132,7 @@ vi.mock("@/components/learn/community-feed", () => ({
 vi.mock("@/components/shared/protected-asset-preview", () => ({
   ProtectedAssetPreview: () => null,
   ProtectedAssetDownload: () => null,
+  ProtectedAssetRead: () => null,
 }));
 
 // Three lessons in two modules: it is possible to test "first" (no previous),

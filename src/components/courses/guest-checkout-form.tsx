@@ -5,6 +5,7 @@ import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { GoogleMark } from "@/components/auth/google-mark";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
+import { CouponField } from "@/components/courses/coupon-field";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 import { Field } from "@/components/ui/field";
 import { InlineAlert } from "@/components/ui/inline-alert";
@@ -41,6 +42,8 @@ type GuestCheckoutFormProps = {
   returnTo: string;
   submitLabel: string;
   disabled: boolean;
+  /** One-time purchases only, like the signed-in card. */
+  showCoupon?: boolean;
   /** EU, EEA and United Kingdom: shows and requires the immediate-access box. */
   withdrawalConsentRequired?: boolean;
   /** The course page's mapping of checkout API errors to copy. */
@@ -58,6 +61,7 @@ export function GuestCheckoutForm({
   returnTo,
   submitLabel,
   disabled,
+  showCoupon = false,
   withdrawalConsentRequired = false,
   errorKeyFor,
   onSubmitStart,
@@ -67,6 +71,7 @@ export function GuestCheckoutForm({
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [withdrawalConsent, setWithdrawalConsent] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -108,6 +113,7 @@ export function GuestCheckoutForm({
         offerId,
         offerCode,
         priceId,
+        ...(couponCode ? { couponCode } : {}),
         ...(withdrawalConsentRequired && withdrawalConsent ? { withdrawalConsent: true } : {}),
       });
       // Stripe is loading: keep the button busy until the page unloads.
@@ -227,6 +233,7 @@ export function GuestCheckoutForm({
         >
           {isSubmitting ? t("publicCourses.openingCheckout") : submitLabel}
         </button>
+        {showCoupon ? <CouponField value={couponCode} onChange={setCouponCode} /> : null}
         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">{t("guestCheckout.form.accessByEmail")}</p>
       </form>
 

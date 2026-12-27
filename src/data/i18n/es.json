@@ -3551,7 +3551,7 @@
       "invalid_body": "El contenido de la solicitud no es válido.",
       "send_required": "Envía un mensaje al asistente.",
       "unsupported": "El mensaje contiene caracteres no admitidos.",
-      "unavailable": "El asistente no está disponible en este momento. Inténtalo de nuevo.",
+      "unavailable": "El asistente no está disponible en este momento. Escribe a support@skillsetmind.com y te responderá una persona.",
       "empty_reply": "El asistente devolvió una respuesta vacía. Inténtalo de nuevo.",
       "timeout": "El asistente está tardando demasiado en responder. Inténtalo de nuevo."
     },
@@ -4601,6 +4601,8 @@
       "preparingAsset": "Preparando archivo protegido...",
       "openFile": "Abrir archivo",
       "download": "Descargar",
+      "read": "Leer ahora",
+      "readNamed": "Leer ahora: {title}",
       "downloadNamed": "Descargar {title}",
       "show": "Vista previa",
       "showNamed": "Vista previa de {title}",
@@ -5117,9 +5119,9 @@
     "cancel": "Cancelar plan",
     "cancelling": "Cancelando...",
     "keepPlan": "Mantener el plan",
-    "cancelConfirmTrial": "¿Cancelar tu plan? Tu prueba gratis sigue hasta el {date} y no se te cobrará.",
-    "cancelConfirm": "¿Cancelar tu plan? Sigue activo hasta el {date} y no se renovará.",
-    "cancelConfirmNow": "¿Cancelar tu plan ahora? La factura pendiente no se volverá a cobrar y el plan termina de inmediato.",
+    "cancelConfirmTrial": "¿Cancelar tu plan? Tu prueba gratis sigue hasta el {date} y no se te cobrará. Después, tus productos dejan de venderse; tus productos y estudiantes se conservan, y las suscripciones de estudiantes ya activas se siguen renovando.",
+    "cancelConfirm": "¿Cancelar tu plan? Sigue activo hasta el {date} y no se renovará. Después, tus productos dejan de venderse; tus productos y estudiantes se conservan, y las suscripciones de estudiantes ya activas se siguen renovando.",
+    "cancelConfirmNow": "¿Cancelar tu plan ahora? La factura pendiente no se volverá a cobrar y el plan termina de inmediato. Tus productos dejan de venderse ahora; tus productos y estudiantes se conservan, y las suscripciones de estudiantes ya activas se siguen renovando.",
     "cancelError": "No pudimos cancelar el plan. Inténtalo de nuevo o usa Gestionar suscripción.",
     "publicNote": "Todos los planes empiezan con una prueba gratis de 7 días, una por cuenta. Se pide tarjeta; cancela cuando quieras en Facturación antes de que termine la prueba y no se te cobrará."
   },
@@ -5229,7 +5231,7 @@
     "title": "Cada cambio en la Promesa debe ser público.",
     "description": "La promesa de SkillsetMind a los creadores se publicó con un historial público de cambios para que los creadores puedan revisar cualquier cambio futuro de las políticas antes de que afecte a su negocio.",
     "publishedOn": "Publicado el {date}",
-    "publication": "La promesa de SkillsetMind a los creadores se publicó el {date}. Desde su publicación se han realizado cinco cambios, registrados a continuación. Cualquier cambio futuro se documentará aquí con su fecha, diferencias y motivo al menos 90 días antes de entrar en vigor para los creadores existentes.",
+    "publication": "La promesa de SkillsetMind a los creadores se publicó el {date}. Desde su publicación se han realizado seis cambios, registrados a continuación. Cualquier cambio futuro se documentará aquí con su fecha, diferencias y motivo al menos 90 días antes de entrar en vigor para los creadores existentes.",
     "changeTitle": "Promesa 05 sustituida: “Protección de fondos por contrato” pasó a ser “Nunca retenemos tu dinero”",
     "whatChanged": "Qué cambió: los pagos de cursos pasaron a utilizar cargos directos de Stripe. Ahora se cobra al comprador en la propia cuenta de Stripe del instructor, el instructor es el comerciante registrado (merchant of record) y SkillsetMind cobra su comisión de plataforma en el momento del cargo. Se eliminó el periodo anterior de liquidación de 30 días de la plataforma, porque SkillsetMind ya no recibe ni retiene en absoluto los ingresos de las ventas. También se eliminaron los repartos de ingresos con afiliados y coproductores: una plataforma que nunca toca el dinero no puede repartirlo.",
     "why": "Por qué: prometer proteger fondos retenidos por SkillsetMind es menos sólido que no retenerlos. Eliminar la custodia elimina el riesgo que la promesa anterior buscaba cubrir.",
@@ -5250,7 +5252,11 @@
     "change5Title": "La comisión de Pro baja a 0%",
     "change5WhatChanged": "Qué cambió: el plan Pro, y el plan Enterprise que se acuerda aparte, dejan de pagar comisión a SkillsetMind y la tarifa fija de unos US$0.30 por venta. 0% de comisión en Pro. El procesamiento de tarjetas de Stripe se sigue aplicando. Basic (10% + $0.30) y Starter (4.9% + $0.30) no cambian. Quien ya está en Pro o Enterprise paga 0% en cada venta desde esta fecha.",
     "change5Why": "Por qué: en Pro, la suscripción mensual o anual es toda la tarifa de SkillsetMind.",
-    "change5Effective": "Vigente desde: {date} para creadores nuevos y existentes. Entra en vigor de inmediato, sin el aviso de 90 días, porque baja una tarifa y no sube ninguna."
+    "change5Effective": "Vigente desde: {date} para creadores nuevos y existentes. Entra en vigor de inmediato, sin el aviso de 90 días, porque baja una tarifa y no sube ninguna.",
+    "change6Title": "La prueba gratis pasó de 14 a 7 días",
+    "change6WhatChanged": "Qué cambió: la prueba gratis con la que empiezan todos los planes ahora es de 7 días, no de 14. El cambio del 6 de octubre hablaba de 14 días. Los precios, las comisiones y el bloqueo de tarifas de la Promesa 01 no cambian.",
+    "change6Why": "Por qué: este registro tiene que coincidir con la prueba que ofrecemos.",
+    "change6Effective": "Vigente desde: {date} para suscripciones nuevas. Las pruebas que ya habían empezado conservan sus 14 días. Entra en vigor de inmediato, sin el aviso de 90 días, porque solo se aplica a suscripciones nuevas y no cambia ningún acuerdo en curso."
   },
   "activationCheckout": {
     "pageTitle": "Activa tu tienda",
@@ -5352,6 +5358,8 @@
     }
   },
   "billingCheckout": {
+    "countryTitle": "Los cobros todavía no están disponibles en tu país",
+    "countryBody": "Nos dijiste que tu cuenta bancaria está fuera de los países donde Stripe puede pagar hoy a nuestros creadores: EE. UU., Canadá, Reino Unido, Suiza y la mayor parte de Europa. Puedes crear tus productos, pero no podrías vender los de pago con este plan. Te sugerimos no empezarlo hasta que tu país esté disponible.",
     "backToPlans": "Volver a los planes",
     "unknownPlanTitle": "No encontramos ese plan.",
     "unknownPlanBody": "El plan \"{plan}\" no está disponible para comprar. Vuelve a los planes para elegir uno de los niveles actuales.",
@@ -5652,6 +5660,7 @@
     "source_creator": "Concedido por el creador",
     "source_manual_demo": "Demostración",
     "progressAll": "Cualquier progreso",
+    "openedOn": "Abierto el {date}",
     "notStarted": "Sin empezar (0%)",
     "inProgress": "En curso",
     "completed": "Completado",

@@ -3551,7 +3551,7 @@
       "invalid_body": "Invalid request body.",
       "send_required": "Send a message to the assistant.",
       "unsupported": "Message contains unsupported characters.",
-      "unavailable": "The assistant is unavailable right now. Please try again.",
+      "unavailable": "The assistant is unavailable right now. Write to support@skillsetmind.com and a person will answer.",
       "empty_reply": "The assistant returned an empty reply. Please try again.",
       "timeout": "The assistant is taking too long to respond. Please try again."
     },
@@ -4601,6 +4601,8 @@
       "preparingAsset": "Preparing protected asset...",
       "openFile": "Open file",
       "download": "Download",
+      "read": "Read now",
+      "readNamed": "Read now: {title}",
       "downloadNamed": "Download {title}",
       "show": "Preview",
       "showNamed": "Preview {title}",
@@ -5117,9 +5119,9 @@
     "cancel": "Cancel plan",
     "cancelling": "Cancelling...",
     "keepPlan": "Keep plan",
-    "cancelConfirmTrial": "Cancel your plan? Your free trial runs until {date} and you won't be charged.",
-    "cancelConfirm": "Cancel your plan? It stays active until {date} and won't renew.",
-    "cancelConfirmNow": "Cancel your plan now? The unpaid invoice won't be retried and the plan ends immediately.",
+    "cancelConfirmTrial": "Cancel your plan? Your free trial runs until {date} and you won't be charged. After that, your products stop selling; your products and students stay, and student subscriptions already running keep renewing.",
+    "cancelConfirm": "Cancel your plan? It stays active until {date} and won't renew. After that, your products stop selling; your products and students stay, and student subscriptions already running keep renewing.",
+    "cancelConfirmNow": "Cancel your plan now? The unpaid invoice won't be retried and the plan ends immediately. Your products stop selling now; your products and students stay, and student subscriptions already running keep renewing.",
     "cancelError": "We couldn't cancel the plan. Try again, or use Manage subscription.",
     "publicNote": "Every plan starts with a 7-day free trial, one per account. A card is required; cancel anytime in Billing before the trial ends and you won't be charged."
   },
@@ -5229,7 +5231,7 @@
     "title": "Every Promise change belongs in public.",
     "description": "The SkillsetMind Creator Promise was published with a public changelog so creators can audit any future policy change before it affects their business.",
     "publishedOn": "Published on {date}",
-    "publication": "The SkillsetMind Creator Promise was published on {date}. Five changes have been made since publication, recorded below. Any future change will be documented here with date, diff, and reason at least 90 days before taking effect for existing creators.",
+    "publication": "The SkillsetMind Creator Promise was published on {date}. Six changes have been made since publication, recorded below. Any future change will be documented here with date, diff, and reason at least 90 days before taking effect for existing creators.",
     "changeTitle": "Promise 05 replaced: “Funds protection by contract” became “We never hold your money”",
     "whatChanged": "What changed: course payments moved to Stripe direct charges. The buyer is now charged on the educator's own Stripe account, the educator is the merchant of record, and SkillsetMind takes its platform fee at the moment of the charge. The previous 30-day platform clearing period was removed, because SkillsetMind no longer receives or holds sale proceeds at all. Affiliate and co-producer revenue splits were removed with it: a platform that never touches the money cannot divide it.",
     "why": "Why: a promise to protect funds held by SkillsetMind is weaker than not holding them. Removing custody removes the failure mode the old promise was written to cover.",
@@ -5250,7 +5252,11 @@
     "change5Title": "Pro commission reduced to 0%",
     "change5WhatChanged": "What changed: the Pro plan, and the Enterprise plan set up by arrangement, no longer pay a SkillsetMind commission or the fixed per-sale fee of about US$0.30. 0% commission on Pro. Card processing by Stripe still applies. Basic (10% + $0.30) and Starter (4.9% + $0.30) do not change. Creators already on Pro or Enterprise pay 0% on every sale from this date.",
     "change5Why": "Why: on Pro, the monthly or yearly subscription is SkillsetMind's whole fee.",
-    "change5Effective": "Effective from: {date} for new and existing creators. It takes effect immediately instead of after the 90-day notice period because it lowers a fee and raises none."
+    "change5Effective": "Effective from: {date} for new and existing creators. It takes effect immediately instead of after the 90-day notice period because it lowers a fee and raises none.",
+    "change6Title": "Free trial shortened from 14 to 7 days",
+    "change6WhatChanged": "What changed: the free trial that opens every plan is now 7 days, not 14. The October 6 entry described 14 days. Prices, commissions and the fee-lock in Promise 01 do not change.",
+    "change6Why": "Why: this record has to match the trial on offer.",
+    "change6Effective": "Effective from: {date} for new subscriptions. Trials that had already started keep their 14 days. It takes effect immediately instead of after the 90-day notice period because it applies only to new subscriptions and changes no running deal."
   },
   "activationCheckout": {
     "pageTitle": "Activate your storefront",
@@ -5352,6 +5358,8 @@
     }
   },
   "billingCheckout": {
+    "countryTitle": "Payouts are not available in your country yet",
+    "countryBody": "You told us your bank account is outside the countries where Stripe can pay our creators today: the US, Canada, the UK, Switzerland and most of Europe. You can build your products, but you could not sell paid ones on this plan. We suggest not starting it until your country is available.",
     "backToPlans": "Back to plans",
     "unknownPlanTitle": "We couldn't find that plan.",
     "unknownPlanBody": "The \"{plan}\" plan isn't available for purchase. Head back to plans to choose a current tier.",
@@ -5652,6 +5660,7 @@
     "source_creator": "Granted by creator",
     "source_manual_demo": "Demo",
     "progressAll": "Any progress",
+    "openedOn": "Opened {date}",
     "notStarted": "Not started (0%)",
     "inProgress": "In progress",
     "completed": "Completed",

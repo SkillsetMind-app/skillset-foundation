@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => {
   vi.stubEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "pk_test_payments_i18n");
   return { fetch: vi.fn(), provider: vi.fn(), failed: vi.fn(), refresh: vi.fn() };
 });
+vi.mock("@/components/account/payout-country-warning", () => ({ PayoutCountryWarning: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 vi.mock("@stripe/stripe-js/pure", () => ({
   loadStripe: (_key: string, options: { locale: string }) => Promise.resolve(options),

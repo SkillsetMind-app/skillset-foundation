@@ -341,7 +341,7 @@ describe("course checkout subscription exclusivity", () => {
         ],
         checkoutLock: { order_id: "order", checkout_session_id: "cs_subscription" },
         existingOrder: {
-          offer_id: "offer-special", price_id: "price-selected",
+          offer_id: "offer-special", price_id: "price-selected", coupon_code: null, amount_minor: 7_500,
           teacher_stripe_connected_account_id: "acct_teacher",
         },
       });
@@ -423,7 +423,7 @@ describe("course checkout subscription exclusivity", () => {
     const admin = createAdmin({
       lockReplies: [{ action: "reuse", checkout_url: checkoutUrl }],
       checkoutLock: { order_id: "order_previous" },
-      existingOrder: { offer_id: null, price_id: null, teacher_stripe_connected_account_id: frozenAccount },
+      existingOrder: { offer_id: null, price_id: null, coupon_code: null, amount_minor: 12_000, teacher_stripe_connected_account_id: frozenAccount },
     });
     mocks.getAdmin.mockReturnValue(admin);
     mocks.getCourseRow.mockResolvedValue(course("one_time"));

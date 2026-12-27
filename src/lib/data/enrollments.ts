@@ -18,7 +18,9 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
-function rowToEnrollment(row: EnrollmentRow): Enrollment {
+// Exported for the rows the server sends with /learn (see
+// lib/data/server/learner-enrollments): one mapper for both ways in.
+export function rowToEnrollment(row: EnrollmentRow): Enrollment {
   return {
     id: row.id,
     userId: row.user_id,
@@ -143,6 +145,8 @@ export type CourseStudent = {
   source: EnrollmentSource;
   progressPercent: number;
   enrolledAt: string;
+  /** Last lesson opened or completed. */
+  lastSeenAt?: string | null;
 };
 
 /**
@@ -173,6 +177,7 @@ export async function getMyCourseStudents(): Promise<CourseStudent[]> {
     source: (row.source ?? "payment") as EnrollmentSource,
     progressPercent: row.progress_percent ?? 0,
     enrolledAt: row.enrolled_at ?? "",
+    lastSeenAt: row.last_seen_at ?? null,
   }));
 }
 
