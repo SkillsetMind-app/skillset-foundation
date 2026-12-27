@@ -101,8 +101,8 @@ jobs:
           exit $down
 
   # One reminder per unconfirmed account, 24-72 h after signup. Its own job, so
-  # a red reminder never turns the Stripe check red; the workflow's concurrency
-  # group keeps a manual catch-up and the hourly run from ever overlapping. The
+  # a red reminder never turns the Stripe check red. A manual catch-up can overlap
+  # the hourly run on Vercel (minute 20): start it at another minute. The
   # route marks each account before sending, so a re-run never repeats an email.
   confirmation-reminder:
     name: Send email confirmation reminders

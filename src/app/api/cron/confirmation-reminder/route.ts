@@ -8,6 +8,7 @@ import {
   getSafeReturnTo,
   getWelcomeRoute,
 } from "@/lib/auth/routing";
+import { alertOnFailure } from "@/lib/cron/alert-on-failure";
 import { isCronRequest } from "@/lib/cron/authorized";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
 import { getAppUrl } from "@/lib/payments/server/app-url";
@@ -86,7 +87,9 @@ function isDue(user: User, oldest: number, newest: number, now: number): user is
     && user.app_metadata?.created_via !== GUEST_CHECKOUT_ORIGIN;
 }
 
-export async function GET(request: Request) {
+export const GET = alertOnFailure("confirmation-reminder", run);
+
+async function run(request: Request) {
   if (!isCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }

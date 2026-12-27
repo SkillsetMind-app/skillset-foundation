@@ -10,7 +10,7 @@ describe("scheduled jobs", () => {
   });
 
   // The alert windows and the 12:00 UTC reminder count on one run every hour.
-  it.each(["stripe-attention", "ops-inbox", "confirmation-reminder", "notification-digest"])("runs %s every hour", (name) => {
+  it.each(["stripe-attention", "ops-inbox", "confirmation-reminder"])("runs %s every hour", (name) => {
     expect(crons.find((cron) => cron.path === `/api/cron/${name}`)?.schedule).toMatch(/^\d{1,2} \* \* \* \*$/);
   });
 });

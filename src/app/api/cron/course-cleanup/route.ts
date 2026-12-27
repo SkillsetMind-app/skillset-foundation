@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { deleteBunnyVideo, hasValidBunnyAssetPath } from "@/lib/bunny/server";
+import { alertOnFailure } from "@/lib/cron/alert-on-failure";
 import { isCronRequest } from "@/lib/cron/authorized";
 import { sendOpsAlert } from "@/lib/ops/alert";
 import type { Database, Json } from "@/lib/supabase/database.types";
@@ -79,7 +80,9 @@ type JobReport = Partial<Counts> & {
   error?: string;
 };
 
-export async function GET(request: Request) {
+export const GET = alertOnFailure("course-cleanup", run);
+
+async function run(request: Request) {
   if (!isCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }

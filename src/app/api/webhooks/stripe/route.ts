@@ -181,8 +181,9 @@ async function markStripeEventFailed(
   admin: Admin,
   eventId: string,
   error: unknown,
-): Promise<void> {
+): Promise<number> {
   const message = error instanceof Error ? error.message : String(error);
+  let attempts = 1;
 
   try {
     const { data: current } = await admin
@@ -190,6 +191,7 @@ async function markStripeEventFailed(
       .select("attempts")
       .eq("stripe_event_id", eventId)
       .maybeSingle();
+    attempts = (current?.attempts ?? 0) + 1;
 
     await admin
       .from("processed_stripe_events")
@@ -197,13 +199,14 @@ async function markStripeEventFailed(
         status: "failed",
         last_error: message.slice(0, 2000),
         failed_at: nowIso(),
-        attempts: (current?.attempts ?? 0) + 1,
+        attempts,
       })
       .eq("stripe_event_id", eventId);
   } catch {
     // Recording the failure must never mask the original failure: the webhook has to
     // return 500 so Stripe redelivers, no matter what happens here.
   }
+  return attempts;
 }
 
 // --- access email after a paid sale -----------------------------------------
@@ -2664,14 +2667,16 @@ export async function POST(request: Request) {
     console.error("Stripe webhook handling failed", error);
     // Leaves a queryable trace before returning 500. Stripe redelivers for
     // ~3 days; after that the event exists only here.
-    await markStripeEventFailed(admin, event.id, error);
+    const attempts = await markStripeEventFailed(admin, event.id, error);
     // Now, not at the next hourly check: a buyer may have paid and be waiting.
+    // A first failure is often two events out of order, which the next delivery
+    // settles; the second one is a real problem.
     notifyOps({
       event: "stripe.webhook.failed",
-      severity: "critical",
+      severity: attempts > 1 ? "critical" : "warn",
       summary: "A Stripe event could not be processed. Stripe tries again by itself; if it keeps failing, someone may have paid without getting access.",
-      context: { eventType: event.type, eventId: event.id },
-      throttleKey: `stripe.webhook.failed:${event.type}`,
+      context: { eventType: event.type, eventId: event.id, attempts },
+      throttleKey: `stripe.webhook.failed:${event.type}:${attempts > 1}`,
     });
     return NextResponse.json({ error: "Webhook handling failed." }, { status: 500 });
   }

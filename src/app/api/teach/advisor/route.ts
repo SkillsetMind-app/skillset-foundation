@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { buildAssistantKnowledge } from "@/lib/assistant/knowledge";
+import { notifyOps } from "@/lib/ops/alert";
 import { KimiConfigError, KimiError, askKimi, type KimiMessage } from "@/lib/assistant/kimi";
 import { formatKnowledge, retrieveKnowledge } from "@/lib/assistant/retrieve";
 import { buildTeacherContext } from "@/lib/assistant/teacher-context";
@@ -364,6 +365,13 @@ export async function POST(request: Request) {
       }
 
       if (caughtError instanceof KimiError) {
+        if (caughtError.code === "upstream_error") {
+          notifyOps({
+            event: "advisor.provider_failed",
+            severity: "warn",
+            summary: "The studio advisor could not answer: its AI provider refused the request. Check the provider's balance and status.",
+          });
+        }
         // Retrying an exhausted reasoning budget fails identically, so this one
         // asks for a different question instead of the usual "try again".
         const message =
