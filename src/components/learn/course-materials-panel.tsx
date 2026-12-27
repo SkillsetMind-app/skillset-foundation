@@ -4,7 +4,7 @@ import { FileText } from "lucide-react";
 import { useState } from "react";
 
 import { useTranslation } from "@/components/i18n/i18n-provider";
-import { ProtectedAssetDownload, ProtectedAssetPreview } from "@/components/shared/protected-asset-preview";
+import { ProtectedAssetDownload, ProtectedAssetRead, ProtectedAssetPreview } from "@/components/shared/protected-asset-preview";
 import type { CourseAsset } from "@/domain/course-asset";
 import { compareCourseAssets, formatCourseAssetSize, getCourseAssetTitle } from "@/domain/course-asset";
 import type { CourseModule, Lesson } from "@/domain/learning";
@@ -137,10 +137,21 @@ export function MaterialFileList({ files, large = false }: { files: CourseAsset[
             </div>
             {/* Solid button only on a lesson that is just the file (`large`). In the list,
                 outline: ten files were ten identical solid buttons. */}
+            {/* A PDF is there to be read: on a phone, a download lands in a folder
+                many people never find. */}
+            {large && asset.contentType === "application/pdf" ? (
+              <ProtectedAssetRead
+                asset={asset}
+                label={t("courseMedia.preview.readNamed").replace("{title}", () => title)}
+                className="button-solid button-lg w-full sm:w-auto"
+              />
+            ) : null}
             <ProtectedAssetDownload
               asset={asset}
               label={t("courseMedia.preview.downloadNamed").replace("{title}", () => title)}
-              className={large ? "button-solid button-lg w-full sm:w-auto" : "button-outline px-4 text-sm"}
+              className={large
+                ? `${asset.contentType === "application/pdf" ? "button-outline" : "button-solid"} button-lg w-full sm:w-auto`
+                : "button-outline px-4 text-sm"}
             />
           </li>
         );

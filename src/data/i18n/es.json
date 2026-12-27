@@ -4601,6 +4601,8 @@
       "preparingAsset": "Preparando archivo protegido...",
       "openFile": "Abrir archivo",
       "download": "Descargar",
+      "read": "Leer ahora",
+      "readNamed": "Leer {title}",
       "downloadNamed": "Descargar {title}",
       "show": "Vista previa",
       "showNamed": "Vista previa de {title}",
