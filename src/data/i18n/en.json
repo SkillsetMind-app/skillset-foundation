@@ -3256,7 +3256,7 @@
       "same_gross_different_net": "Same gross, different net.",
       "a_learner_pays": "A learner pays ",
       "for_a_course_stripe_takes_its": " for a course. Stripe takes its standard USD processing fee of ",
-      "2_9_0_30_skillsetmind_takes": "(2.9% + $0.30). SkillsetMind takes the plan's commission — 0% on Pro. The rest goes to you.",
+      "2_9_0_30_skillsetmind_takes": "(2.9% + $0.30). SkillsetMind takes the plan's commission — 0% on Pro. The rest goes to you, before the monthly price of your plan.",
       "plan": "Plan",
       "gross": "Gross",
       "platform_fee": "Platform fee",

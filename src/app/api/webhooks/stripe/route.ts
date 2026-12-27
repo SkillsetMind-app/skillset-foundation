@@ -78,6 +78,7 @@ const HANDLED_STRIPE_EVENT_TYPES = new Set<string>([
   "checkout.session.expired",
   "payment_intent.payment_failed",
   "charge.refunded",
+  "refund.failed",
   "charge.dispute.created",
   "charge.dispute.closed",
   "customer.subscription.created",
@@ -2661,8 +2662,35 @@ export async function POST(request: Request) {
       case "charge.refunded":
         await handleChargeRefunded(admin, event.data.object, eventAccountId);
         break;
+      case "refund.failed": {
+        // The bank sent the money back to the creator's balance after
+        // charge.refunded had already closed the access: the buyer has neither.
+        // ponytail: a person settles it (pay another way or reopen the access);
+        // automate if it ever happens more than rarely.
+        const refund = event.data.object;
+        notifyOps({
+          event: "stripe.webhook.refund_failed",
+          severity: "critical",
+          summary:
+            "A refund failed at the buyer's bank. The sale is already marked refunded and the access closed, but the buyer did not get the money: return it another way or reopen the access.",
+          context: {
+            refundId: refund.id,
+            orderId: refund.metadata?.orderId ?? null,
+            connectedAccountId: eventAccountId,
+            reason: refund.failure_reason ?? null,
+          },
+        });
+        break;
+      }
       case "charge.dispute.created":
         await handleDisputeCreated(admin, event.data.object);
+        notifyOps({
+          event: "stripe.webhook.dispute_created",
+          severity: "warn",
+          summary:
+            "A buyer disputed a sale. The creator has to answer in their own Stripe dashboard before the deadline or the money is lost.",
+          context: { disputeId: event.data.object.id, connectedAccountId: eventAccountId, reason: event.data.object.reason },
+        });
         break;
       case "charge.dispute.closed":
         await handleDisputeClosed(admin, event.data.object, eventAccountId);
