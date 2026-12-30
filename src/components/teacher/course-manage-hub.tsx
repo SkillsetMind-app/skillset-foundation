@@ -661,7 +661,7 @@ export function CourseManageHub({ courseId }: { courseId: string }) {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <StatusChip status={course.status} />
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                  {modulesLabel} - {lessonsLabel} - <Amounts>{priceLabel(pricing, t)}</Amounts>
+                  <Amounts>{`${modulesLabel} - ${lessonsLabel} - ${priceLabel(pricing, t)}`}</Amounts>
                 </span>
               </div>
               <div className="mt-2">
