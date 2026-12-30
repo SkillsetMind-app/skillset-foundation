@@ -894,7 +894,19 @@
         "course": "Course",
         "status": "Status",
         "amount": "Amount",
-        "tableCaption": "Recent Stripe orders"
+        "tableCaption": "Recent Stripe orders",
+        "refund": "Refund",
+        "refundSent": "Refund sent",
+        "refundTitle": "Refund this order?",
+        "refundImpact": "The money goes back to the card that paid and comes out of the teacher's Stripe balance. The buyer loses access to the product. This cannot be undone.",
+        "refundConfirm": "Refund the buyer",
+        "refundDone": "Stripe accepted the refund. The buyer's bank usually shows it in 5 to 10 business days.",
+        "refundPending": "Stripe accepted the refund but has not sent it yet. This usually means the teacher's Stripe balance is too low right now.",
+        "refundMfa": "Sign in with two-factor authentication to refund an order.",
+        "refundDisputed": "The buyer disputed this charge with the bank, so Stripe does not allow a refund. Answer the dispute in Stripe.",
+        "refundAlready": "This order was already refunded.",
+        "refundRefused": "The refund was refused and no money was sent. Check this payment in Stripe.",
+        "refundUnknown": "We could not confirm the refund. Try again: the same refund is never sent twice."
       },
       "enrollmentPanel": {
         "eyebrow": "Manual enrollment",

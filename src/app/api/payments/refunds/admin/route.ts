@@ -9,6 +9,7 @@ import {
   requireAdminUserId,
 } from "@/lib/payments/server/auth";
 import { toStripeAmount } from "@/lib/payments/currencies";
+import { refundFeeParams } from "@/lib/payments/server/refund-fee";
 import { getStripeClient } from "@/lib/payments/server/stripe";
 import { isSameOrigin } from "@/lib/security/request-origin";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -120,10 +121,11 @@ export async function POST(request: Request) {
       alreadyRefundedMinor,
       String(order.currency || "USD"),
     );
+    const feeParams = await refundFeeParams(stripe, paymentIntentId, connectedAccountId);
     const refund = await stripe.refunds.create(
       {
         payment_intent: paymentIntentId,
-        refund_application_fee: true,
+        ...feeParams,
         ...(stripeRefundAmount !== null ? { amount: stripeRefundAmount } : {}),
         metadata: {
           orderId,
@@ -149,7 +151,18 @@ export async function POST(request: Request) {
             : `admin_refund_${orderId}_full`,
         stripeAccount: connectedAccountId,
       },
-    );
+    ).catch((error: unknown) => {
+      // A refusal is an answer the admin can act on (disputed, already refunded), not an
+      // outage. Anything else keeps going up as an error.
+      const refusal = error as { type?: unknown; code?: unknown; message?: unknown } | null;
+      if (refusal?.type !== "StripeInvalidRequestError") throw error;
+      console.error("admin refund refused by Stripe", { orderId, message: refusal.message });
+      throw new PaymentError(
+        "Stripe refused this refund.",
+        409,
+        typeof refusal.code === "string" ? refusal.code : "refund_refused",
+      );
+    });
 
     // ponytail: log, never throw. Stripe already moved the money, so failing
     // here would report a refund that actually happened as an error. But a lost

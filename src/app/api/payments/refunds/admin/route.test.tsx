@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   enforceRateLimit: vi.fn(),
   getStripe: vi.fn(),
   createRefund: vi.fn(),
+  retrieveIntent: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/admin", () => ({
@@ -93,7 +94,11 @@ describe("POST /api/payments/refunds/admin", () => {
     mocks.requireAdminUserId.mockResolvedValue("admin-1");
     mocks.enforceRateLimit.mockResolvedValue(undefined);
     mocks.createRefund.mockResolvedValue({ id: "re_1", status: "succeeded" });
-    mocks.getStripe.mockReturnValue({ refunds: { create: mocks.createRefund } });
+    mocks.retrieveIntent.mockResolvedValue({ latest_charge: { application_fee_amount: 330 } });
+    mocks.getStripe.mockReturnValue({
+      refunds: { create: mocks.createRefund },
+      paymentIntents: { retrieve: mocks.retrieveIntent },
+    });
   });
 
   // The proxy already refuses cross-site API mutations; the route refuses them
@@ -226,6 +231,37 @@ describe("POST /api/payments/refunds/admin", () => {
 
     expect(accountOf(0)).toBe("acct_teacher_1");
     expect(mocks.createRefund.mock.calls[0][0].refund_application_fee).toBe(true);
+  });
+
+  // Stripe refuses the whole refund when asked to return a fee the sale never had:
+  // every sale of a 0% plan.
+  it.each([null, 0])("does not ask for a fee back when the charge had none (%s)", async (fee) => {
+    mocks.getAdmin.mockReturnValue(adminWithOrder(ORDER));
+    mocks.retrieveIntent.mockResolvedValue({ latest_charge: { application_fee_amount: fee } });
+
+    const response = await POST(request({ orderId: "order-1" }));
+
+    expect(response.status).toBe(200);
+    expect(mocks.retrieveIntent.mock.calls[0][2]).toEqual({ stripeAccount: "acct_teacher_1" });
+    expect(mocks.createRefund.mock.calls[0][0]).not.toHaveProperty("refund_application_fee");
+  });
+
+  it("answers with Stripe's reason when it refuses, and stays an error when Stripe is down", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.getAdmin.mockReturnValue(adminWithOrder(ORDER));
+
+    mocks.createRefund.mockRejectedValueOnce(
+      Object.assign(new Error("private detail"), { type: "StripeInvalidRequestError", code: "charge_disputed" }),
+    );
+    const refused = await POST(request({ orderId: "order-1" }));
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ error: "Stripe refused this refund.", code: "charge_disputed" });
+
+    mocks.createRefund.mockRejectedValueOnce(
+      Object.assign(new Error("socket hang up"), { type: "StripeConnectionError" }),
+    );
+    expect((await POST(request({ orderId: "order-1" }))).status).toBe(500);
+    consoleError.mockRestore();
   });
 
   // Stripe already moved the money by the time we stamp the order, so a failed

@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { RefundOrderDialog } from "@/components/admin/refund-order-dialog";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 import { ExportTableButton } from "@/components/shared/export-table-button";
 import { StatusChip } from "@/components/shared/status-chip";
-import { InlineAlert } from "@/components/ui";
-import type { Order } from "@/domain/order";
+import { Button, InlineAlert } from "@/components/ui";
+import { refundableMinor, type Order } from "@/domain/order";
 import { subscribeToRecentOrders } from "@/lib/data/orders";
 import { toDate } from "@/lib/format-date";
 import { formatMoney } from "@/lib/format-money";
@@ -36,6 +37,9 @@ export function PaymentOperationsPanel() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [refunding, setRefunding] = useState<Order | null>(null);
+  // Refunds already accepted here: the order only changes when Stripe's notice arrives.
+  const [refundSent, setRefundSent] = useState<string[]>([]);
 
   useEffect(() => {
     return subscribeToRecentOrders(
@@ -119,6 +123,14 @@ export function PaymentOperationsPanel() {
       })),
     [orders],
   );
+
+  const refundControl = (order: Order) => refundableMinor(order) === 0 ? null
+    : refundSent.includes(order.id)
+      ? <span className="mt-2 block text-xs font-semibold text-[var(--color-ink-soft)]">{t(`${copy}.refundSent`)}</span>
+      : <Button variant="outline" size="sm" className="mt-2 flex min-h-11"
+          aria-label={`${t(`${copy}.refund`)}: ${order.courseTitle}`} onClick={() => setRefunding(order)}>
+          {t(`${copy}.refund`)}
+        </Button>;
 
   return (
     <section className="rounded-lg border border-[var(--color-line)] bg-white p-4 sm:p-6 shadow-[var(--shadow-soft)]">
@@ -221,6 +233,7 @@ export function PaymentOperationsPanel() {
                   <dd className="min-w-0 select-all break-all font-mono text-[var(--color-ink)]">{order.id}</dd>
                 </div>
               </dl>
+              {refundControl(order)}
             </article>
           ))}
           </div>
@@ -261,7 +274,7 @@ export function PaymentOperationsPanel() {
                         <span className="mt-1 block select-all break-all font-mono text-xs font-normal text-[var(--color-ink-soft)]">{order.id}</span>
                       </th>
                       <td className="px-4 py-3 text-xs text-[var(--color-ink)]">{order.provider}</td>
-                      <td className="px-4 py-3"><StatusChip status={order.status} /></td>
+                      <td className="px-4 py-3"><StatusChip status={order.status} />{refundControl(order)}</td>
                       {/* Not translated: Chrome turned rupees and dollars into "R$" for a reader in Brazil. */}
                       <td translate="no" className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-[var(--color-primary)]">
                         {formatMoney(order.amountMinor, order.currency, locale)}
@@ -275,6 +288,8 @@ export function PaymentOperationsPanel() {
           </>
         )}
       </div>
+      {refunding ? <RefundOrderDialog key={refunding.id} order={refunding} onClose={() => setRefunding(null)}
+        onRefunded={() => setRefundSent((ids) => [...ids, refunding.id])} /> : null}
     </section>
   );
 }

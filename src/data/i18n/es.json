@@ -894,7 +894,19 @@
         "course": "Curso",
         "status": "Estado",
         "amount": "Importe",
-        "tableCaption": "Pedidos recientes de Stripe"
+        "tableCaption": "Pedidos recientes de Stripe",
+        "refund": "Reembolsar",
+        "refundSent": "Reembolso enviado",
+        "refundTitle": "¿Reembolsar este pedido?",
+        "refundImpact": "El dinero vuelve a la tarjeta que pagó y sale del saldo de Stripe del profesor. El comprador pierde el acceso al producto. Esta acción no se puede deshacer.",
+        "refundConfirm": "Reembolsar al comprador",
+        "refundDone": "Stripe aceptó el reembolso. El banco del comprador suele mostrarlo en 5 a 10 días hábiles.",
+        "refundPending": "Stripe aceptó el reembolso, pero todavía no lo envió. Suele significar que el saldo de Stripe del profesor no alcanza en este momento.",
+        "refundMfa": "Inicia sesión con verificación en dos pasos para reembolsar un pedido.",
+        "refundDisputed": "El comprador disputó este cargo con su banco, así que Stripe no permite reembolsarlo. Responde la disputa en Stripe.",
+        "refundAlready": "Este pedido ya fue reembolsado.",
+        "refundRefused": "El reembolso fue rechazado y no se envió dinero. Revisa este pago en Stripe.",
+        "refundUnknown": "No pudimos confirmar el reembolso. Inténtalo de nuevo: el mismo reembolso nunca se envía dos veces."
       },
       "enrollmentPanel": {
         "eyebrow": "Inscripción manual",

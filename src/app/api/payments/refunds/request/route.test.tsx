@@ -6,8 +6,10 @@ const mocks = vi.hoisted(() => ({
   getAdmin: vi.fn(),
   getStripe: vi.fn(),
   refundCreate: vi.fn(),
+  intentRetrieve: vi.fn(),
   certificateResult: vi.fn(),
   ordersSelect: vi.fn(),
+  ordersUpdate: vi.fn(),
   enrollment: {} as Record<string, unknown>,
 }));
 
@@ -50,7 +52,10 @@ describe("self-serve refund request", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.requireUserId.mockResolvedValue("user_1");
-    mocks.getStripe.mockReturnValue({ refunds: { create: mocks.refundCreate } });
+    mocks.getStripe.mockReturnValue({
+      refunds: { create: mocks.refundCreate },
+      paymentIntents: { retrieve: mocks.intentRetrieve },
+    });
     // No certificate on file is the default: the guard should let the request
     // through and reach the orders lookup.
     mocks.certificateResult.mockResolvedValue({ data: null, error: null });
@@ -84,7 +89,7 @@ describe("self-serve refund request", () => {
             }),
           };
         }
-        return { select: mocks.ordersSelect };
+        return { select: mocks.ordersSelect, update: mocks.ordersUpdate };
       }),
     });
   });
@@ -132,6 +137,45 @@ describe("self-serve refund request", () => {
     expect(response.status).toBe(400);
     expect(mocks.refundCreate).not.toHaveBeenCalled();
     expect(mocks.ordersSelect).not.toHaveBeenCalled();
+  });
+
+  // Pro teachers pay 0%: their sales carry no fee, and Stripe refuses a refund that
+  // asks for one back, so their students could never get the money.
+  it.each([
+    [330, { refund_application_fee: true }],
+    [null, {}],
+  ])("returns our fee only when the sale had one (%s)", async (fee, expected) => {
+    const order = {
+      id: "order_1",
+      payment_intent_id: "pi_1",
+      paid_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      teacher_stripe_connected_account_id: "acct_teacher_1",
+    };
+    // First read: a previous refund (none). Second: the paid order.
+    const results = [null, order];
+    mocks.ordersSelect.mockImplementation(() => {
+      const query = {
+        eq: () => query,
+        or: () => query,
+        order: () => query,
+        limit: () => query,
+        maybeSingle: async () => ({ data: results.shift(), error: null }),
+      };
+      return query;
+    });
+    mocks.ordersUpdate.mockReturnValue({ eq: async () => ({ error: null }) });
+    mocks.intentRetrieve.mockResolvedValue({ latest_charge: { application_fee_amount: fee } });
+    mocks.refundCreate.mockResolvedValue({ id: "re_1", status: "succeeded" });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    const { payment_intent, metadata, ...feeParams } = mocks.refundCreate.mock.calls[0][0];
+    expect(payment_intent).toBe("pi_1");
+    expect(metadata.orderId).toBe("order_1");
+    expect(feeParams).toEqual(expected);
+    expect(mocks.refundCreate.mock.calls[0][1].stripeAccount).toBe("acct_teacher_1");
   });
 
   it("gets past the certificate guard when none exists", async () => {

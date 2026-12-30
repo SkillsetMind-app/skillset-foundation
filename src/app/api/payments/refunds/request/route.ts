@@ -6,6 +6,7 @@ import {
   paymentErrorResponse,
   requireUserId,
 } from "@/lib/payments/server/auth";
+import { refundFeeParams } from "@/lib/payments/server/refund-fee";
 import { getStripeClient } from "@/lib/payments/server/stripe";
 import {
   automaticRefundProgressCap,
@@ -183,10 +184,11 @@ export async function POST(request: Request) {
     }
 
     const stripe = getStripeClient();
+    const feeParams = await refundFeeParams(stripe, paymentIntentId, connectedAccountId);
     const refund = await stripe.refunds.create(
       {
         payment_intent: paymentIntentId,
-        refund_application_fee: true,
+        ...feeParams,
         metadata: {
           orderId: order.id,
           enrollmentId,
