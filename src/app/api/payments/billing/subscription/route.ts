@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { planAndCycleByStripePriceId, planUsdByStripePriceId } from "@/data/plans";
+import { LIVE_PLAN_STATUSES, planAndCycleByStripePriceId, planUsdByStripePriceId } from "@/data/plans";
 
 import {
   enforceRateLimit,
@@ -14,9 +14,6 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // is still on offer, the "Free trial — ends {date}" line, and "Cancel plan".
 // `subscriptions` and `creator_plan_trials` are service-role only, so the page
 // reads them through here. Both tables are kept by the Stripe webhook.
-
-// Everything Stripe may still charge. Mirrors the checkout's blocking list.
-const LIVE_STATUSES = ["active", "trialing", "past_due", "unpaid"];
 
 type SubscriptionRow = {
   id: string;
@@ -34,7 +31,7 @@ async function findLiveSubscription(uid: string): Promise<SubscriptionRow | null
     .from("subscriptions")
     .select("id,plan_id,cycle,stripe_price_id,status,trial_end,current_period_end,cancel_at_period_end")
     .eq("user_id", uid)
-    .in("status", LIVE_STATUSES)
+    .in("status", [...LIVE_PLAN_STATUSES])
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle();

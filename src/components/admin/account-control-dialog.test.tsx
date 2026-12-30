@@ -5,9 +5,11 @@ import { AccountControlDialog } from "@/components/admin/account-control-dialog"
 import { I18nProvider, useTranslation } from "@/components/i18n/i18n-provider";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), plan: vi.fn(), cancelPlan: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/data/account-controls", () => ({ getAccountControl: mocks.get, setAccountControl: mocks.set }));
+vi.mock("@/lib/data/account-plan", () => ({ getAccountPlan: mocks.plan, cancelAccountPlan: mocks.cancelPlan }));
+const pro = { name: "Pro", openCharges: [{ amountMinor: 8900, currency: "usd" }] };
 const active = { suspended: false, blockedEmail: null, isSelf: false };
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
@@ -37,6 +39,8 @@ function translatePage(root: Node) {
 
 beforeEach(() => {
   mocks.get.mockResolvedValue(active);
+  mocks.plan.mockResolvedValue(null);
+  mocks.cancelPlan.mockResolvedValue([]);
   mocks.set.mockResolvedValue({ suspended: true, blockedEmail: "person@example.test", isSelf: false });
   Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value() { this.setAttribute("open", ""); } });
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value() { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); } });
@@ -115,6 +119,103 @@ describe("AccountControlDialog", () => {
     await waitFor(() => expect(mocks.set).toHaveBeenCalledWith("user-2", "suspend", "Documented reason"));
     fireEvent.click(await screen.findByRole("button", { name: "Done" }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  function suspendWithReason() {
+    fireEvent.click(screen.getByRole("radio", { name: "Suspend access" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Documented reason" } });
+  }
+
+  it("cancels the plan with the suspension, after it, unless the box is unchecked", async () => {
+    mocks.plan.mockResolvedValue(pro);
+    mount();
+    await screen.findByText("Access enabled");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    suspendWithReason();
+    expect(await screen.findByRole("checkbox", { name: /Also cancel the Pro plan/ })).toBeChecked();
+    expect(screen.getByText("$89.00")).toHaveAttribute("translate", "no");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByText("Plan cancelled. It will not renew.")).toBeVisible();
+    expect(mocks.cancelPlan).toHaveBeenCalledExactlyOnceWith("user-2");
+    expect(mocks.set.mock.invocationCallOrder[0]).toBeLessThan(mocks.cancelPlan.mock.invocationCallOrder[0]);
+    expect(screen.queryByRole("button", { name: "Cancel the plan" })).toBeNull();
+    cleanup();
+
+    mocks.cancelPlan.mockClear();
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason();
+    fireEvent.click(await screen.findByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    // Left out on purpose: the window keeps saying the plan is alive and offers the way out.
+    expect(await screen.findByRole("button", { name: "Cancel the plan" })).toBeEnabled();
+    expect(mocks.cancelPlan).not.toHaveBeenCalled();
+  });
+
+  it("keeps the plan when an already suspended account only gets its email blocked", async () => {
+    mocks.get.mockResolvedValue({ suspended: true, blockedEmail: null, isSelf: false });
+    mocks.plan.mockResolvedValue(pro);
+    mount();
+    await screen.findByRole("button", { name: "Cancel the plan" });
+    fireEvent.click(screen.getByRole("radio", { name: "Suspend access and block email registration" }));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Documented reason" } });
+    fireEvent.click(screen.getByRole("button", { name: "Suspend and block email" }));
+    await waitFor(() => expect(mocks.set).toHaveBeenCalledWith("user-2", "block", "Documented reason"));
+    expect(await screen.findByRole("button", { name: "Cancel the plan" })).toBeEnabled();
+    expect(mocks.cancelPlan).not.toHaveBeenCalled();
+  });
+
+  it("holds the way out until the plan answer arrives", async () => {
+    let finish!: (left: typeof pro.openCharges) => void;
+    mocks.plan.mockResolvedValue(pro);
+    mocks.cancelPlan.mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason();
+    await screen.findByRole("checkbox");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByRole("button", { name: "Done" })).toBeDisabled();
+    await act(async () => { finish(pro.openCharges); });
+    expect(screen.getByRole("button", { name: "Done" })).toBeEnabled();
+    expect(screen.getByText(/could not be stopped/)).toBeVisible();
+  });
+
+  it("does not cancel the plan when the suspension fails", async () => {
+    mocks.plan.mockResolvedValue(pro);
+    mocks.set.mockRejectedValue({ message: "private provider details" });
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason();
+    await screen.findByRole("checkbox");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not confirm the change");
+    expect(mocks.cancelPlan).not.toHaveBeenCalled();
+  });
+
+  it("cancels the plan of someone already suspended, says what could not be stopped, and can retry", async () => {
+    mocks.get.mockResolvedValue({ suspended: true, blockedEmail: "person@example.test", isSelf: false });
+    mocks.plan.mockResolvedValue(pro);
+    mocks.cancelPlan.mockRejectedValueOnce(new Error("private provider details"));
+    mocks.cancelPlan.mockResolvedValueOnce(pro.openCharges);
+    mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel the plan" }));
+    expect(await screen.findByText("The plan was not cancelled. Try again, or cancel it in Stripe.")).toBeVisible();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel the plan" }));
+    expect(await screen.findByText("Plan cancelled. It will not renew.")).toBeVisible();
+    expect(screen.getByText(/could not be stopped/).parentElement).toHaveTextContent("$89.00");
+    expect(screen.queryByText(/The plan was not cancelled/)).toBeNull();
+    expect(mocks.set).not.toHaveBeenCalled();
+  });
+
+  it("says when the plan could not be read and still lets the account be suspended", async () => {
+    mocks.plan.mockRejectedValue(new Error("offline"));
+    mount();
+    expect(await screen.findByText(/Could not check whether this account has a paid plan/)).toBeVisible();
+    suspendWithReason();
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    await waitFor(() => expect(mocks.set).toHaveBeenCalledTimes(1));
+    expect(mocks.cancelPlan).not.toHaveBeenCalled();
   });
 
   it("restores with the old-session warning and never performs a write on open", async () => {

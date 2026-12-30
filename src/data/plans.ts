@@ -127,6 +127,9 @@ export const PLAN_TRIAL_DAYS = 7;
  */
 export const PLAN_ENTITLED_STATUSES = ["active", "trialing"] as const;
 
+/** Everything Stripe may still charge. */
+export const LIVE_PLAN_STATUSES = ["active", "trialing", "past_due", "unpaid"] as const;
+
 export function isPlanEntitledStatus(status: string | null | undefined): boolean {
   return (PLAN_ENTITLED_STATUSES as ReadonlyArray<string>).includes(String(status));
 }
