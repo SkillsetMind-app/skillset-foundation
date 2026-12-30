@@ -2,14 +2,18 @@ import type { ReactNode } from "react";
 
 // A number next to a currency symbol ("$19", "US$0.30", "R$ 1.234,56", "2,5 mil US$") or, as
 // Intl writes currencies without a symbol, to a code after a no-break space ("CHF 10.00").
-// The spaces around go with it: the translator trims the text beside a protected element, and
-// "then $9/month" came out as "depois$9/mês".
 const NUMBER = String.raw`\d(?:[\d.,]*\d)?`;
 const AMOUNT = new RegExp(
-  String.raw`(\s?(?:[-−+]?(?:[A-Z]{0,3}\p{Sc}\s?|\b[A-Z]{3}[\u00a0\u202f])${NUMBER}(?:[KMB]\b)?`
-    + String.raw`|[-−+]?${NUMBER}(?:\s(?:mil|[KMB]))?(?:\s?[A-Z]{0,3}\p{Sc}(?!\s?\d)|[\u00a0\u202f][A-Z]{3}\b))\s?)`,
+  String.raw`([-−+]?(?:[A-Z]{0,3}\p{Sc}\s?|\b[A-Z]{3}[\u00a0\u202f])${NUMBER}(?:[KMB]\b)?`
+    + String.raw`|[-−+]?${NUMBER}(?:\s(?:mil|[KMB]))?(?:\s?[A-Z]{0,3}\p{Sc}(?!\s?\d)|[\u00a0\u202f][A-Z]{3}\b))`,
   "u",
 );
+
+/**
+ * The spaces at the ends as text nodes of their own. The translator trims the text it replaces, so
+ * "then $9/month" came out as "depois$9/mês"; a node with nothing but a space is left alone.
+ */
+const withLooseSpaces = (words: string) => words.split(/^(\s+)|(\s+)$/).filter(Boolean);
 
 /**
  * Text with money in it. Browser translators swap the currency symbol (₹547.00 was shown as
@@ -30,7 +34,7 @@ export function Amounts({ children }: { children: ReactNode }) {
   }
   return (
     <span key={children}>
-      {pieces.map((piece, index) => (index % 2 ? <span key={index} translate="no">{piece}</span> : piece))}
+      {pieces.map((piece, index) => (index % 2 ? <span key={index} translate="no">{piece}</span> : withLooseSpaces(piece)))}
     </span>
   );
 }

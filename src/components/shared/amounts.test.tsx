@@ -11,22 +11,22 @@ afterEach(cleanup);
 /** The text as it is, and the parts a browser translator is not allowed to change. */
 function show(text: string) {
   const { container } = render(<p><Amounts>{text}</Amounts></p>);
-  const kept = [...container.querySelectorAll('[translate="no"]')].map((node) => node.textContent?.trim());
+  const kept = [...container.querySelectorAll('[translate="no"]')].map((node) => node.textContent);
   const elements = container.querySelectorAll("span").length;
   const result = { text: container.textContent, kept, elements };
   cleanup();
   return result;
 }
 
-/** What Chrome does: swaps every text node it may translate for a <font> of its own. */
+/** What Chrome does: swaps every text node it may translate, trimmed, for a <font> of its own. */
 function translatePage(root: Element) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) nodes.push(walker.currentNode as Text);
   for (const node of nodes) {
-    if (node.parentElement?.closest('[translate="no"]')) continue;
+    if (!node.data.trim() || node.parentElement?.closest('[translate="no"]')) continue;
     const font = document.createElement("font");
-    font.textContent = `[${node.data}]`;
+    font.textContent = `[${node.data.trim()}]`;
     node.replaceWith(font);
   }
 }
@@ -55,9 +55,11 @@ describe("Amounts", () => {
     expect(show(text)).toMatchObject({ text, kept: ["$9", "$0.30", "US$10,000"] });
   });
 
-  it("keeps the spaces around an amount, which the translator would trim from the words beside it", () => {
-    const { container } = render(<p><Amounts>The buyer pays $97.00 for this course.</Amounts></p>);
-    expect(container.querySelector('[translate="no"]')?.textContent).toBe(" $97.00 ");
+  it("keeps the space between a translated word and the amount", () => {
+    const { container } = render(<button type="button"><Amounts>Then $9/month, or pay $97.00 today.</Amounts></button>);
+    expect(container.querySelector("button")).toHaveAccessibleName("Then $9/month, or pay $97.00 today.");
+    translatePage(container);
+    expect(container.textContent).toBe("[Then] $9[/month, or pay] $97.00 [today.]");
   });
 
   it("uses one element when there is nothing to translate", () => {
