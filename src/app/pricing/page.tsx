@@ -237,8 +237,9 @@ export default async function PricingPage() {
           {t("publicPages.pricing.same_gross_different_net")}
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-ink-soft)]">
-          {t("publicPages.pricing.a_learner_pays")}<span translate="no">{formatUsd(sampleSaleUsd)}</span> {t("publicPages.pricing.for_a_course_stripe_takes_its")}<span translate="no">{formatUsd(sampleStripeFeeUsd)}</span>{" "}
-          <Amounts>{t("publicPages.pricing.2_9_0_30_skillsetmind_takes")}</Amounts>
+          <Amounts>
+            {`${t("publicPages.pricing.a_learner_pays")}${formatUsd(sampleSaleUsd)} ${t("publicPages.pricing.for_a_course_stripe_takes_its")}${formatUsd(sampleStripeFeeUsd)} ${t("publicPages.pricing.2_9_0_30_skillsetmind_takes")}`}
+          </Amounts>
         </p>
 
         <div className="mt-6 overflow-x-auto rounded-lg border fine-rule">

@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 
 // A number next to a currency symbol ("$19", "US$0.30", "R$ 1.234,56", "2,5 mil US$") or, as
 // Intl writes currencies without a symbol, to a code after a no-break space ("CHF 10.00").
+// The spaces around go with it: the translator trims the text beside a protected element, and
+// "then $9/month" came out as "depois$9/mês".
 const NUMBER = String.raw`\d(?:[\d.,]*\d)?`;
 const AMOUNT = new RegExp(
-  String.raw`([-−+]?(?:[A-Z]{0,3}\p{Sc}\s?|\b[A-Z]{3}[\u00a0\u202f])${NUMBER}(?:[KMB]\b)?`
-    + String.raw`|[-−+]?${NUMBER}(?:\s(?:mil|[KMB]))?(?:\s?[A-Z]{0,3}\p{Sc}(?!\s?\d)|[\u00a0\u202f][A-Z]{3}\b))`,
+  String.raw`(\s?(?:[-−+]?(?:[A-Z]{0,3}\p{Sc}\s?|\b[A-Z]{3}[\u00a0\u202f])${NUMBER}(?:[KMB]\b)?`
+    + String.raw`|[-−+]?${NUMBER}(?:\s(?:mil|[KMB]))?(?:\s?[A-Z]{0,3}\p{Sc}(?!\s?\d)|[\u00a0\u202f][A-Z]{3}\b))\s?)`,
   "u",
 );
 

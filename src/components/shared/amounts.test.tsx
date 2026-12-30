@@ -11,7 +11,7 @@ afterEach(cleanup);
 /** The text as it is, and the parts a browser translator is not allowed to change. */
 function show(text: string) {
   const { container } = render(<p><Amounts>{text}</Amounts></p>);
-  const kept = [...container.querySelectorAll('[translate="no"]')].map((node) => node.textContent);
+  const kept = [...container.querySelectorAll('[translate="no"]')].map((node) => node.textContent?.trim());
   const elements = container.querySelectorAll("span").length;
   const result = { text: container.textContent, kept, elements };
   cleanup();
@@ -53,6 +53,11 @@ describe("Amounts", () => {
   it("leaves the words around an amount to the translator", () => {
     const text = "Basic is $9/month with 10% + $0.30 per sale; over US$10,000, talk to us.";
     expect(show(text)).toMatchObject({ text, kept: ["$9", "$0.30", "US$10,000"] });
+  });
+
+  it("keeps the spaces around an amount, which the translator would trim from the words beside it", () => {
+    const { container } = render(<p><Amounts>The buyer pays $97.00 for this course.</Amounts></p>);
+    expect(container.querySelector('[translate="no"]')?.textContent).toBe(" $97.00 ");
   });
 
   it("uses one element when there is nothing to translate", () => {
