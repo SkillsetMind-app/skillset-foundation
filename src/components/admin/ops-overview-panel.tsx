@@ -215,11 +215,13 @@ function OverviewNumbers({ range, counts, fmt }: { range: OverviewWindow; counts
     copy("enrollmentSplit")
       .replace("{paid}", () => fmt.count(value.paid.current))
       .replace("{free}", () => fmt.count(value.free.current));
-  const refundedDetail = (lines: MoneyLine[]) =>
-    lines
+  const refundedDetail = (lines: MoneyLine[]) => {
+    const amounts = lines
       .filter((line) => line.current)
       .map((line) => copy("refundedAmount").replace("{amount}", () => fmt.money(line.current, line.currency)))
-      .join(" · ") || undefined;
+      .join(" · ");
+    return amounts ? <span translate="no">{amounts}</span> : undefined;
+  };
 
   return (
     <>
@@ -346,7 +348,7 @@ function Delta({ fmt, diff, label, upIsGood = true }: { fmt: Format; diff: numbe
   return (
     <p className={`mt-1 text-xs font-medium ${good ? "text-[var(--color-success-fg)]" : "text-[var(--color-danger-fg)]"}`}>
       <span aria-hidden="true">{diff > 0 ? "▲" : "▼"} </span>
-      {label} {fmt.compare}
+      <span translate="no">{label}</span> {fmt.compare}
     </p>
   );
 }
@@ -360,7 +362,7 @@ function CountBody({
   fmt: Format;
   measure: Measure;
   upIsGood?: boolean;
-  detail?: string;
+  detail?: ReactNode;
 }) {
   const diff = measure.current - measure.previous;
   return (
@@ -379,10 +381,11 @@ function MoneyBody({ fmt, lines, detail }: { fmt: Format; lines: MoneyLine[]; de
       {lines.length === 0 ? (
         <p className="mt-2 text-sm text-[var(--color-ink-soft)]">{fmt.copy("none")}</p>
       ) : (
-        // Never summed across currencies: one line each.
+        // Never summed across currencies: one line each. Amounts stay out of the
+        // browser's translator, which swaps the currency symbol (₹ was shown as R$).
         lines.map((line) => (
           <div key={line.currency} className="mt-2 min-w-0">
-            <p className="break-words text-2xl font-semibold text-[var(--color-ink)]">
+            <p translate="no" className="break-words text-2xl font-semibold text-[var(--color-ink)]">
               {fmt.money(line.current, line.currency)}
             </p>
             <Delta
