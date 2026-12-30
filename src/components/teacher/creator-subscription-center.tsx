@@ -502,7 +502,7 @@ export function CreatorSubscriptionCenterView({
                   <div className="flex items-center gap-3">
                     <StatusChip status={renewal.status} label={formatStatus(renewal.status, t)} />
                     <p className="num text-sm font-bold text-[var(--color-primary)]">
-                      {t("publicPages.pricing.gross")} {formatMoney(renewal.grossAmountMinor, renewal.currency, locale)}
+                      {t("publicPages.pricing.gross")} <span translate="no">{formatMoney(renewal.grossAmountMinor, renewal.currency, locale)}</span>
                     </p>
                   </div>
                 </article>

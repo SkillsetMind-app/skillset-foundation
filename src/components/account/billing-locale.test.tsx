@@ -5,6 +5,7 @@ import { PlansPanel } from "./plans-panel";
 import { I18nProvider, useTranslation } from "@/components/i18n/i18n-provider";
 import type { Order } from "@/domain/order";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const mocks = vi.hoisted(() => ({
   user: { uid: "learner-1", roles: ["student"] }, authStatus: "authenticated", tab: "overview", orders: [] as Order[], profile: { currentPlanId: "free", stripeCustomerId: "customer-test" },
@@ -223,10 +224,10 @@ describe("billing locale with real dictionaries", () => {
     expect(annual.getAttribute("aria-pressed")).toBe("true");
     expect(await screen.findByRole("button", { name: "Mejorar a Pro" })).toBeTruthy();
     expect(screen.getByText("0% de comisión en Pro. El procesamiento de tarjetas de Stripe se sigue aplicando.")).toBeTruthy();
-    expect(screen.getByText(/^\$890 al año, desde hoy\. Se renueva automáticamente/)).toBeTruthy();
+    expect(screen.getByText(wholeText(/^\$890 al año, desde hoy\. Se renueva automáticamente/))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByRole("button", { name: /^Yearly/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText("0% commission on Pro. Card processing by Stripe still applies.")).toBeTruthy();
-    expect(screen.getByText(/^\$890\/year, starting today\./)).toBeTruthy();
+    expect(screen.getByText(wholeText(/^\$890\/year, starting today\./))).toBeTruthy();
   });
 });

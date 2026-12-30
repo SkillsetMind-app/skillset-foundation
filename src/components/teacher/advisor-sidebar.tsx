@@ -16,6 +16,7 @@ import {
   onAdvisorOpenRequested,
   onFloatingActionOpened,
 } from "@/lib/ui/floating-action";
+import { Amounts } from "@/components/shared/amounts";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -428,7 +429,7 @@ export function AdvisorSidebar({ children }: { children?: ReactNode } = {}) {
                       : "border border-[var(--color-line)] bg-white text-[var(--color-ink)]",
                   ].join(" ")}
                 >
-                  {message.content}
+                  <Amounts>{message.content}</Amounts>
                 </p>
               </div>
             ))}

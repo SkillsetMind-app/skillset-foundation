@@ -10,6 +10,7 @@ import type { Order } from "@/domain/order";
 import type { PayoutLedgerEntry } from "@/domain/payout-ledger";
 import type { SubscriberProfile } from "@/lib/data/user-profiles";
 import type { TeacherCourse } from "@/domain/teacher-course";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 // The amount as the house formatter writes it (the amount's own currency, in the language).
 // The Spanish non-breaking space ("99,00 BRL") becomes a regular space, as getByText
@@ -184,7 +185,7 @@ describe("CreatorSubscriptionCenterView", () => {
     expect(renewalId.closest("details")).not.toHaveAttribute("open");
     expect(renewalId.closest("details")).toHaveTextContent("Details for support");
     expect(screen.getByText(/Maria Silva/)).toBeInTheDocument();
-    expect(screen.getByText(`Gross ${money("en", 99, "BRL")}`)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(`Gross ${money("en", 99, "BRL")}`))).toBeInTheDocument();
   });
 
   it("marks financial metrics and renewals unavailable after a read failure", () => {
@@ -238,11 +239,11 @@ describe("subscriptions journey in the person's language", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Renovaciones" }));
     expect(screen.getByText("Renovación de Clinical Focus · 15 jul 2026")).toBeVisible();
     expect(screen.getByText("Maria Silva")).toBeVisible();
-    expect(screen.getByText(`Bruto ${money("es", 99, "BRL")}`)).toBeVisible();
+    expect(screen.getByText(wholeText(`Bruto ${money("es", 99, "BRL")}`))).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Switch to English" }));
     expect(screen.getByRole("tab", { name: "Renewals" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Clinical Focus renewal · Jul 15, 2026")).toBeVisible();
-    expect(screen.getByText(`Gross ${money("en", 99, "BRL")}`)).toBeVisible();
+    expect(screen.getByText(wholeText(`Gross ${money("en", 99, "BRL")}`))).toBeVisible();
     expect(screen.getByText("Maria Silva")).toBeVisible();
     fireEvent.click(screen.getByRole("tab", { name: "Subscribers" }));
     expect(screen.getByLabelText("Search subscribers")).toHaveValue("Maria");
@@ -285,7 +286,7 @@ describe("subscriptions journey in the person's language", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Renovaciones" }));
     expect(screen.getByText(label)).toBeVisible();
     expect(container.querySelector("[data-status]")).toHaveAttribute("data-status", status);
-    expect(screen.getByText(`Bruto ${money("es", 99, "BRL")}`)).toBeVisible();
+    expect(screen.getByText(wholeText(`Bruto ${money("es", 99, "BRL")}`))).toBeVisible();
   });
 
   it("preserves a future state without showing a translation key", () => {

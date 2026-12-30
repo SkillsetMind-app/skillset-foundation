@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveCoursePrice, type ProductOffer } from "@/domain/product-pricing";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 import { CourseOffersPanel } from "./course-offers-panel";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 function stubOffers() {
@@ -123,7 +124,7 @@ it("annual plan coming from the price step: form open, annual and not primary", 
     // With prefill the form is already born open, so the findBy above resolves before
     // the offers load; the warning only appears afterwards (!loading). getBy here
     // depended on the race with the fetch and failed in CI.
-  expect(await screen.findByText(/^Your page keeps charging \D*29[.,]00 \(Monthly membership\): that price becomes the main price first/)).toBeInTheDocument();
+  expect(await screen.findByText(wholeText(/^Your page keeps charging \D*29[.,]00 \(Monthly membership\): that price becomes the main price first/))).toBeInTheDocument();
 });
 
 // The yearly one alone became the page price: the checkout charges the main one or,

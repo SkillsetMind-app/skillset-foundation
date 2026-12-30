@@ -10,6 +10,7 @@ import { activationFeeUsd, formatPlanCommission, publicPlans } from "@/data/plan
 import { formatUsdWhole } from "@/data/platform";
 import { LOCALE_COOKIE, type Locale } from "@/lib/i18n/config";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const mocks = vi.hoisted(() => {
   vi.stubEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "pk_test_payments_i18n");
@@ -110,7 +111,7 @@ describe("payment checkout localization with real dictionaries", () => {
     expect(screen.getByText("10% + $0.30")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/Free/);
     expect(screen.getByText(copy("es", "activationCheckout.noSubscription"))).toBeInTheDocument();
-    expect(screen.getByText(/2\.9% \+ \$0\.30 USD \/ 5\.4% \+ \$0\.30/)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(/2\.9% \+ \$0\.30 USD \/ 5\.4% \+ \$0\.30/))).toBeInTheDocument();
   });
 
   it.each(publicPlans.flatMap((plan) =>
@@ -121,14 +122,14 @@ describe("payment checkout localization with real dictionaries", () => {
     expect(screen.getByRole("heading", { name: `SkillsetMind ${plan.name}` })).toBeInTheDocument();
     expect(screen.getByText(copy("es", `publicPages.plans.${plan.id}.tagline`))).toBeInTheDocument();
     const total = cycle === "yearly" ? plan.yearlyUsd : plan.monthlyUsd;
-    expect(screen.getByText(copy("es", cycle === "yearly" ? "billingCheckout.billedYearly" : "billingCheckout.billedMonthly")
-      .replace("{amount}", () => formatUsdWhole(total, "es")).replace(/\s/g, " "))).toBeInTheDocument();
+    expect(screen.getByText(wholeText(copy("es", cycle === "yearly" ? "billingCheckout.billedYearly" : "billingCheckout.billedMonthly")
+      .replace("{amount}", () => formatUsdWhole(total, "es")).replace(/\s/g, " ")))).toBeInTheDocument();
     expect(screen.getByText(formatPlanCommission(plan))).toBeInTheDocument();
-    expect(screen.getByText(/2\.9% \+ \$0\.30 USD \/ 5\.4% \+ \$0\.30/)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(/2\.9% \+ \$0\.30 USD \/ 5\.4% \+ \$0\.30/))).toBeInTheDocument();
     // The server opened a trial: the renewal terms beside the card form say so.
     const price = `$${total} ${cycle === "yearly" ? "al año" : "al mes"}`;
-    expect(screen.getByText((text) =>
-      text.startsWith(`Prueba gratis de 7 días, luego ${price}. Se renueva automáticamente`))).toBeInTheDocument();
+    expect(screen.getByText(wholeText(new RegExp(
+      `^Prueba gratis de 7 días, luego ${price.replace("$", "\\$")}\\. Se renueva automáticamente`)))).toBeInTheDocument();
     fireEvent.click(screen.getByText("EN"));
     expect(screen.getByText(plan.tagline)).toBeInTheDocument();
     expect(mocks.fetch).toHaveBeenCalledTimes(1);

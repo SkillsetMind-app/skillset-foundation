@@ -8,7 +8,7 @@ import { MetricCard } from "@/components/teacher/metric-card";
 describe("MetricCard", () => {
   it("writes the number in .num and the hint below", () => {
     render(<MetricCard label="Paid sales" value="3" hint="Last 30 days" />);
-    const value = screen.getByText("3");
+    const value = screen.getByText("3").closest("p");
     expect(value).toHaveClass("num");
     expect(screen.getByText("Paid sales").closest("article")).toContainElement(value);
     expect(screen.getByText("Last 30 days")).toBeInTheDocument();
@@ -16,7 +16,7 @@ describe("MetricCard", () => {
 
   it("'Unavailable' does not use the number style", () => {
     render(<MetricCard label="Revenue" value="Unavailable" unavailable />);
-    expect(screen.getByText("Unavailable")).not.toHaveClass("num");
+    expect(screen.getByText("Unavailable").closest("p")).not.toHaveClass("num");
   });
 
   it("inside a <dl> it becomes dt/dd, with the skeleton while loading", () => {
@@ -27,7 +27,7 @@ describe("MetricCard", () => {
     );
     expect(container.querySelector("dl > div > dt")).toHaveTextContent("Upcoming");
     expect(container.querySelector("dt + dd.animate-pulse")).not.toBeNull();
-    expect(screen.getByText("Still ahead")).toHaveClass("sr-only");
+    expect(screen.getByText("Still ahead").closest("dd")).toHaveClass("sr-only");
     expect(screen.queryByText("2")).toBeNull();
   });
 });

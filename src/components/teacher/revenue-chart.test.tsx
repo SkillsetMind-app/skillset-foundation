@@ -5,6 +5,7 @@ import postcss from "postcss";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { niceStep, RevenueChart } from "@/components/teacher/revenue-chart";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 // What the person suffered: with no sales, Reports showed the "No revenue in
 // this period" box pushed into the bottom right corner of the chart, on top of the
@@ -120,7 +121,7 @@ describe("revenue chart axis", () => {
       expect(screen.getAllByText(label)).toHaveLength(1);
     }
     expect(screen.queryByText("$1K")).toBeNull();
-    expect(screen.getByText("Other currencies are not in this chart: $20.")).toBeInTheDocument();
+    expect(screen.getByText(wholeText("Other currencies are not in this chart: $20."))).toBeInTheDocument();
   });
 
   // Old row with no currency: Intl refuses "UNSPECIFIED"; the axis falls back to plain

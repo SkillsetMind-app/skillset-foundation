@@ -168,7 +168,7 @@ export function TeacherStudioInsights({
                         </small>
                       </span>
                       <span className="studio-course-row__value">
-                        <strong>
+                        <strong translate="no">
                           {formatMoneyBreakdown(course.revenue, "en-US", revenue.currency, WHOLE)}
                         </strong>
                         <StatusChip status={course.status} />

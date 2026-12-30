@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { Lock, MessagesSquare, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -321,7 +322,7 @@ export function MemberAreaHomeView({
                     <span className="grid flex-1 content-between gap-3 p-4">
                       <span className="grid gap-1">
                         <span className="line-clamp-2 break-words text-base font-semibold text-[var(--ma-ink)]">{product.title}</span>
-                        {price ? <span className="text-sm text-[var(--ma-ink-soft)]">{price}</span> : null}
+                        {price ? <span className="text-sm text-[var(--ma-ink-soft)]"><Amounts>{price}</Amounts></span> : null}
                       </span>
                       <Link
                         href={`/courses/${encodeURIComponent(product.salesKey)}`}

@@ -14,6 +14,7 @@ import { getLiveEventSession } from "@/lib/data/course-events";
 import { subscribeToEnrollment } from "@/lib/data/enrollments";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 import type { TeacherCourse } from "@/domain/teacher-course";
+import { amountAlone, wholeText } from "@/components/shared/amounts-test-helpers";
 
 const fixtures = vi.hoisted(() => ({
   auth: { status: "unauthenticated", user: null as { uid: string } | null },
@@ -213,7 +214,7 @@ describe("CreatorCourseDetail", () => {
   it("by default draws its own header with the course title", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" />);
 
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     const title = screen.getByRole("heading", { level: 1, name: "Deep Focus Systems" });
     // Clamp, not a fixed 60px.
     expect(title).toHaveClass("page-title");
@@ -230,7 +231,7 @@ describe("CreatorCourseDetail", () => {
     lesson.contentText = "line 1\nsee https://a.com/x.";
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
 
       const preview = document.getElementById("free-preview") as HTMLElement;
       const link = preview.querySelector('a[href="https://a.com/x"]');
@@ -250,7 +251,7 @@ describe("CreatorCourseDetail", () => {
       <CreatorCourseDetail courseIdOverride="course-1" hideHeader />,
     );
 
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByText("Deep Focus Systems")).not.toBeInTheDocument();
     // The rest of the interactive content stays in place.
@@ -315,7 +316,7 @@ describe("CreatorCourseDetail: while loading", () => {
 
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ offers: [] }) })));
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     expect(screen.getByTestId("landing-blocks")).toHaveAttribute("data-price", "$149.00");
   });
 
@@ -331,7 +332,7 @@ describe("CreatorCourseDetail: while loading", () => {
   ])("%s: the card says \"%s\" and the block receives %s", async (_caso, arrange, cardPrice, blockPrice) => {
     arrange();
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText(cardPrice);
+    await screen.findAllByText(wholeText(cardPrice));
     if (blockPrice === null) {
       expect(screen.getByTestId("landing-blocks")).not.toHaveAttribute("data-price");
     } else {
@@ -405,7 +406,7 @@ describe("CreatorCourseDetail: funnel events", () => {
 
   it("sends course_viewed once, with ids only, when the public page resolves its price", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     await waitFor(() => expect(sent("course_viewed")).toHaveLength(1));
     const [, props] = sent("course_viewed")[0];
@@ -454,7 +455,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
 
     const card = container.querySelector("#enroll-card");
     expect(card).not.toBeNull();
-    expect(await screen.findAllByText("$149.00")).toHaveLength(2);
+    expect(await screen.findAllByText(amountAlone("$149.00"))).toHaveLength(2);
 
     // The price is the big number at the top, before any list.
     const price = card?.querySelector(".display-title");
@@ -466,7 +467,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     const { container } = render(
       <CreatorCourseDetail courseIdOverride="course-1" hideHeader />,
     );
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     const labels = Array.from(
       container.querySelectorAll("#enroll-card dt"),
@@ -535,7 +536,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     const { container } = render(
       <CreatorCourseDetail courseIdOverride="course-1" hideHeader />,
     );
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     expect(container.querySelector("#enroll-card")).toHaveClass("lg:sticky");
     // Purchase bar: leads to the card. Without IntersectionObserver (jsdom), or
@@ -557,7 +558,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     });
     try {
       const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       await waitFor(() => expect(observe).toHaveBeenCalledWith(container.querySelector("#enroll-card")));
       const bar = () => container.querySelector('a[href="#enroll-card"]')?.closest("div.fixed");
       // Before the first notice: in view on the phone.
@@ -592,7 +593,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
 
   it("signs the course with who teaches, with credential, rating and duration", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     expect(
       screen.getByRole("link", { name: /Ana Prado/ }),
@@ -609,7 +610,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     course.modules = [{ ...modules[0], lessons: [...modules[0].lessons, { id: "lesson-2", title: "Second", type: "video", description: "" }] }];
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       expect(screen.queryByText("1h 30m")).not.toBeInTheDocument();
       expect(screen.queryByText("Duration")).not.toBeInTheDocument();
     } finally {
@@ -623,7 +624,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     Object.assign(fixtures.profile, { verification: { kind: "evidence", verifiedAt: null } });
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
 
       const name = screen.getByRole("link", { name: /Ana Prado/ });
       const badge = screen.getByRole("button", { name: "Verified professional" });
@@ -640,7 +641,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
   // in self-reported-credentials.test.tsx.)
   it("a credential without a badge comes marked in the byline", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     const byline = screen.getByRole("link", { name: /Ana Prado/ }).closest("div")!;
     expect(byline).toHaveTextContent("PhD in cognitive science");
@@ -651,7 +652,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     Object.assign(fixtures.profile, { verification: { kind: "evidence", verifiedAt: null } });
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       expect(screen.queryByText("Self-reported")).not.toBeInTheDocument();
     } finally {
       delete (fixtures.profile as { verification?: unknown }).verification;
@@ -662,7 +663,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
     const { container } = render(
       <CreatorCourseDetail courseIdOverride="course-1" hideHeader />,
     );
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     const blocks = Array.from(
       container.querySelectorAll("#what-you-will-learn, #instructor, #free-preview"),
@@ -685,7 +686,7 @@ describe("CreatorCourseDetail: the card that sells", () => {
 
   it("offers the sections that exist, and only those", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     const nav = screen.getByRole("navigation", { name: "Course sections" });
     expect(
@@ -785,7 +786,7 @@ describe("CreatorCourseDetail: the sales-page button does what the buy card does
       new PaymentRequestError("Confirm that you want access now to continue.", 400, "withdrawal_consent_required"),
     );
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     expect(container.querySelector("[data-withdrawal-consent]")).toBeNull();
 
     fireEvent.click(container.querySelector("#enroll-card button[data-cta-focus]") as HTMLElement);
@@ -797,14 +798,14 @@ describe("CreatorCourseDetail: the sales-page button does what the buy card does
   it("a buyer outside those countries sees no consent box", async () => {
     fixtures.auth.status = "authenticated"; fixtures.auth.user = { uid: "buyer" };
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     expect(container.querySelector("[data-withdrawal-consent]")).toBeNull();
   });
 
   it("a signed-in buyer of a paid course still opens checkout", async () => {
     fixtures.auth.status = "authenticated"; fixtures.auth.user = { uid: "buyer" };
     render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     fireEvent.click(salesCta());
 
@@ -842,7 +843,7 @@ describe("CreatorCourseDetail: the sales-page button does what the buy card does
       fixtures.auth.status = "authenticated"; fixtures.auth.user = { uid: "buyer" };
       vi.mocked(startCourseCheckout).mockRejectedValueOnce(new Error("boom"));
       render(<CreatorCourseDetail courseIdOverride="course-1" />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
 
       fireEvent.click(salesCta());
 
@@ -854,7 +855,7 @@ describe("CreatorCourseDetail: the sales-page button does what the buy card does
     fixtures.auth.status = "authenticated"; fixtures.auth.user = { uid: "buyer" };
     vi.mocked(startCourseCheckout).mockReturnValueOnce(new Promise(() => {}));
     render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     fireEvent.click(salesCta());
     fireEvent.click(salesCta());
@@ -890,7 +891,7 @@ describe("CreatorCourseDetail: the empty-preview note", () => {
     course.freePreviewLessonId = "lesson-1";
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       expect(screen.getByRole("heading", { name: "Why focus breaks" })).toBeInTheDocument();
       expect(Boolean(screen.queryByText(/Preview media can be attached/))).toBe(shown);
     } finally {
@@ -902,7 +903,7 @@ describe("CreatorCourseDetail: the empty-preview note", () => {
 describe("permanent checkout", () => {
   it("shows identity and one purchase card without loading sales content", async () => {
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly />);
-    expect(await screen.findByText("$149.00")).toBeInTheDocument();
+    expect(await screen.findByText(amountAlone("$149.00"))).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Deep Focus Systems" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ana Prado/ })).toBeInTheDocument();
     expect(container.querySelector("#enroll-card")).not.toBeNull();
@@ -928,7 +929,7 @@ describe("permanent checkout", () => {
 
   it("keeps the decision by the price: no detail list, no way back to the catalog, trust marks by the button", async () => {
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
     expect(screen.queryByText("Category")).not.toBeInTheDocument();
     expect(container.querySelector('#enroll-card a[href="/"], #enroll-card a[href="/courses"]')).toBeNull();
     expect(screen.getByText("Secure payment processed by Stripe.")).toBeInTheDocument();
@@ -937,7 +938,7 @@ describe("permanent checkout", () => {
 
   it("without the server's order summary, the card itself leads back to the course", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
     expect(screen.getByRole("link", { name: "See full course details" })).toHaveAttribute("href", "/courses/course-1");
   });
 
@@ -952,7 +953,7 @@ describe("permanent checkout", () => {
 
   it("the sales page keeps its detail list and its way back", async () => {
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     expect(screen.getByText("Category")).toBeInTheDocument();
     // With no real course in the store, the way back leads to the start. It sits at the top of the
     // left column, outside the purchase card.
@@ -1128,7 +1129,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
 
   it("clicking a locked lesson opens a dialog with the course title; its button goes to #enroll-card", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     fireEvent.click(screen.getByRole("button", { name: /Why focus breaks/ }));
 
@@ -1161,7 +1162,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
     }];
     vi.mocked(getLessonContentDoc).mockResolvedValue(null as never);
     render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     expect(screen.queryByRole("button", { name: /Free taste/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Why focus breaks/ })).toHaveAttribute("aria-haspopup", "dialog");
@@ -1244,7 +1245,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
 
   it("after the popup button, focus lands on the buy card's main button", async () => {
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     fireEvent.click(screen.getByRole("button", { name: /Why focus breaks/ }));
     fireEvent.click(within(screen.getByRole("dialog")).getAllByRole("link")[0]);
@@ -1256,7 +1257,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
     fixtures.auth.status = "authenticated";
     fixtures.auth.user = { uid: "teacher-1" };
     render(<CreatorCourseDetail courseIdOverride="course-1" />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     expect(screen.queryByRole("button", { name: /Why focus breaks/ })).not.toBeInTheDocument();
     expect(screen.getByText("Why focus breaks")).toBeInTheDocument();
@@ -1270,7 +1271,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
     enrollmentState.current = { status: "active" };
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
 
       expect(subscribeToEnrollment).toHaveBeenCalledWith(
         "student-1", "course-1", expect.any(Function), expect.any(Function),
@@ -1306,7 +1307,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
     enrollmentState.deliverLater = true;
     try {
       render(<CreatorCourseDetail courseIdOverride="course-1" />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       fireEvent.click(screen.getByRole("button", { name: /Why focus breaks/ }));
       expect(screen.getByRole("dialog")).toBeInTheDocument();
 
@@ -1327,7 +1328,7 @@ describe("CreatorCourseDetail — padlocked lessons and the buy popup", () => {
     enrollmentState.current = { status: "active" };
     try {
       const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" />);
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
 
       const cta = cardAction(container);
       expect(cta?.tagName).toBe("A");
@@ -1377,7 +1378,7 @@ describe("CreatorCourseDetail: what each type delivers", () => {
   it("community: the page talks about the community, with no curriculum or 'Lessons: 0'", async () => {
     const { container, restore } = renderAs("community");
     try {
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       expectNoCurriculum(container);
       expect(
         within(container.querySelector("#delivery") as HTMLElement).getByText(
@@ -1413,7 +1414,7 @@ describe("CreatorCourseDetail: what each type delivers", () => {
       },
     ]);
     try {
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       expectNoCurriculum(container);
       expect(screen.getByText("Digital download: a file you get right after purchase.")).toBeInTheDocument();
     } finally {
@@ -1452,7 +1453,7 @@ describe("CreatorCourseDetail: what each type delivers", () => {
   it("course keeps the preview, curriculum and the number of lessons", async () => {
     const { container, restore } = renderAs("course", (fixtures.course as TeacherCourse).modules);
     try {
-      await screen.findAllByText("$149.00");
+      await screen.findAllByText(amountAlone("$149.00"));
       expect(container.querySelector("#free-preview")).not.toBeNull();
       expect(container.querySelector("#curriculum")).not.toBeNull();
       expect(screen.getByText("Lessons")).toBeInTheDocument();
@@ -1684,7 +1685,7 @@ describe("CreatorCourseDetail: the server header at the top of the column", () =
 
   it("the header opens the left column, and the purchase card is the column beside it", async () => {
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader lead={lead} />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     const title = screen.getByRole("heading", { level: 1, name: "Deep Focus Systems" });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -1713,7 +1714,7 @@ describe("CreatorCourseDetail: the server header at the top of the column", () =
     const before = screen.getByRole("heading", { level: 1, name: "Deep Focus Systems" });
 
     act(() => fixtures.courseNext?.(fixtures.course));
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     expect(screen.queryByText("Loading course...")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Deep Focus Systems" })).toBe(before);
@@ -1746,7 +1747,7 @@ describe("CreatorCourseDetail: a price that fails and who sells", () => {
 
   it("on the sales page, the seller is one line with 'Learn more'; the full sentence stays on the page", async () => {
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
     const card = container.querySelector("#enroll-card") as HTMLElement;
 
     const details = within(card).getByText("Sold by your instructor, not by SkillsetMind.").closest("details") as HTMLElement;
@@ -1759,7 +1760,7 @@ describe("CreatorCourseDetail: a price that fails and who sells", () => {
 
   it("on the purchase page, right before paying, the seller's sentence stays whole and open", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
 
     expect(screen.getByText(/This course is sold directly by the independent educator/).closest("details")).toBeNull();
     expect(screen.queryByText("Learn more")).not.toBeInTheDocument();
@@ -1827,7 +1828,7 @@ describe("CreatorCourseDetail: a price that fails and who sells", () => {
 
     await act(async () => answerRetry({ ok: true, json: async () => ({ offers: [] }) }));
 
-    expect(await within(bar).findByText("$149.00")).toBeInTheDocument();
+    expect(await within(bar).findByText(amountAlone("$149.00"))).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "Enroll" })).toHaveAttribute("href", "#enroll-card");
     expect(within(bar).queryByRole("button")).toBeNull();
     expect(within(card).queryByRole("alert")).not.toBeInTheDocument();
@@ -1856,7 +1857,7 @@ describe("CreatorCourseDetail: one module per accordion", () => {
       },
     ];
     const { container } = render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText("$149.00");
+    await screen.findAllByText(amountAlone("$149.00"));
 
     // Each module is a heading (navigable by headings, also in VoiceOver)
     // with the open button inside: the accordion pattern.
@@ -2041,7 +2042,7 @@ describe("CreatorCourseDetail: the purchase page recognizes whoever already has 
     enrollmentState.deliverLater = true;
     render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
 
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
     const waiting = screen.getByRole("button", { name: "Enroll" });
     expect(waiting).toBeDisabled();
     expect(waiting).toHaveAttribute("aria-busy", "true");
@@ -2103,7 +2104,7 @@ describe("CreatorCourseDetail: the read that fails has 'Try again'", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("We could not load this course right now.");
     expect(screen.getByRole("link", { name: "Open marketplace" })).toHaveAttribute("href", "/courses");
-    expect(screen.queryByText("$149.00")).not.toBeInTheDocument();
+    expect(screen.queryByText(amountAlone("$149.00"))).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Enroll/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -2112,7 +2113,7 @@ describe("CreatorCourseDetail: the read that fails has 'Try again'", () => {
     expect(screen.getByRole("button", { name: "Trying again..." })).toHaveAttribute("aria-busy", "true");
 
     act(() => fixtures.courseNext?.(fixtures.course));
-    expect((await screen.findAllByText("$149.00")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(amountAlone("$149.00"))).length).toBeGreaterThan(0);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -2142,7 +2143,7 @@ describe("CreatorCourseDetail: the read that fails has 'Try again'", () => {
     });
 
     expect(await within(card).findByRole("alert")).toHaveTextContent("Offers are temporarily unavailable.");
-    expect(within(card).queryByText("$149.00")).not.toBeInTheDocument();
+    expect(within(card).queryByText(amountAlone("$149.00"))).not.toBeInTheDocument();
     expect(within(card).getByRole("button", { name: "Checkout not available yet" })).toBeDisabled();
 
     fireEvent.click(within(card).getByRole("button", { name: "Try again" }));
@@ -2170,7 +2171,7 @@ describe("CreatorCourseDetail: the deadline for reading the enrollment at checko
 
   it("with no response in 4 s, the pay button comes back, as on a failure", async () => {
     render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
     expect(screen.getByRole("button", { name: "Enroll" })).toBeDisabled();
 
     act(() => vi.advanceTimersByTime(3_000));
@@ -2186,7 +2187,7 @@ describe("CreatorCourseDetail: the deadline for reading the enrollment at checko
     const armed = vi.spyOn(window, "setTimeout");
     const disarmed = vi.spyOn(window, "clearTimeout");
     render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
     const index = armed.mock.calls.findIndex(([, delay]) => delay === 4_000);
     expect(index).toBeGreaterThan(-1);
     const deadline = armed.mock.results[index].value;
@@ -2205,7 +2206,7 @@ describe("CreatorCourseDetail: the deadline for reading the enrollment at checko
 
   it("unmounting leaves no pending deadline", async () => {
     const view = render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
     expect(vi.getTimerCount()).toBeGreaterThan(0);
     view.unmount();
     expect(vi.getTimerCount()).toBe(0);
@@ -2218,7 +2219,7 @@ describe("CreatorCourseDetail: the deadline for reading the enrollment at checko
       return Object.assign(() => {}, { reload: async () => {} });
     });
     const view = render(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);
-    await screen.findByText("$149.00");
+    await screen.findByText(amountAlone("$149.00"));
 
     fixtures.auth.user = { uid: "student-2" };
     view.rerender(<CreatorCourseDetail courseIdOverride="course-1" checkoutOnly hideHeader />);

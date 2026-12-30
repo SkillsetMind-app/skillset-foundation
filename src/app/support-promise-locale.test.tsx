@@ -7,6 +7,7 @@ import PromiseChangelogPage, { generateMetadata } from "@/app/promise/changelog/
 import { generateMetadata as loadingMetadata } from "@/app/loading/page";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const mocks = vi.hoisted(() => ({ locale: "en" as "en" | "es" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -84,7 +85,7 @@ describe("support and Promise server pages use the cookie and real dictionaries"
     expect(screen.getByText(t("effectiveExisting").replace("{date}", effective))).toHaveTextContent("90");
     for (const key of ["eyebrow", "description", "whatChanged", "why", "change2WhatChanged", "change2Why", "change5WhatChanged", "change5Why"]) {
       expect(t(key)).not.toBe(`promiseChangelog.${key}`);
-      expect(screen.getByText(t(key))).toBeInTheDocument();
+      expect(screen.getByText(wholeText(t(key)))).toBeInTheDocument();
     }
     // S-25: each change opens with the long-form date in the language, not the raw ISO.
     const entryTitle = (date: string) =>

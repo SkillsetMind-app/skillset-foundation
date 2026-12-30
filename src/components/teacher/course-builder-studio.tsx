@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -626,12 +627,14 @@ export function CourseBuilderStudio() {
   // whatever does not come from Publish or the media library goes to the top.
   const [errorSlot, setErrorSlot] = useState<"hero" | "publish" | "media">("hero");
   const [success, setSuccess] = useState<"lessonAdded" | "draftSaved" | "published" | null>(null);
-  const errorMessage = error
-    ? t(`creatorEditor.builder.errors.${error.code}`)
-      .replace("{module}", () => String(error.moduleIndex ?? ""))
-      .replace("{lesson}", () => String(error.lessonIndex ?? ""))
-      .replace("{zero}", () => formatZeroPrice(currency))
-    : null;
+  const errorMessage = error ? (
+    <Amounts>
+      {t(`creatorEditor.builder.errors.${error.code}`)
+        .replace("{module}", () => String(error.moduleIndex ?? ""))
+        .replace("{lesson}", () => String(error.lessonIndex ?? ""))
+        .replace("{zero}", () => formatZeroPrice(currency))}
+    </Amounts>
+  ) : null;
   const [isLoading, setIsLoading] = useState(true);
   // ?created=1 comes from the create screen (motion catalog, item 7): the strip
   // "Draft saved. Next: ..." appears once, when the course finishes
@@ -3463,7 +3466,7 @@ export function CourseBuilderStudio() {
               {totalDurationMinutes > 0 ? (
                 <span>{t("creatorEditor.builder.summary.duration").replace("{duration}", () => formattedDuration)}</span>
               ) : null}
-              <span>{formattedPrice}</span>
+              <Amounts>{formattedPrice}</Amounts>
             </div>
           </div>
           )}
@@ -3758,9 +3761,11 @@ export function CourseBuilderStudio() {
                   {t("creatorEditor.builder.pricing.question")}
                 </p>
                 <p className="mt-2 text-sm text-[var(--color-ink)]">
-                  {t("creatorEditor.builder.pricing.offerCharges")
-                    .replace("{price}", () => formatMoney(chargedByOffer.amountMinor, chargedByOffer.currency))
-                    .replace("{model}", () => t(`creatorPanel.paymentType.${chargedByOffer.paymentType}`))}{" "}
+                  <Amounts>
+                    {t("creatorEditor.builder.pricing.offerCharges")
+                      .replace("{price}", () => formatMoney(chargedByOffer.amountMinor, chargedByOffer.currency))
+                      .replace("{model}", () => t(`creatorPanel.paymentType.${chargedByOffer.paymentType}`))}
+                  </Amounts>{" "}
                   <Link
                     href={`/teach/courses/${encodeURIComponent(courseId ?? "")}/manage?section=pricing`}
                     className="font-semibold text-[var(--color-primary)] underline"
@@ -3928,7 +3933,7 @@ export function CourseBuilderStudio() {
                         </label>
                         {splitPreview ? (
                           <p aria-live="polite" className="pb-3 text-sm font-semibold text-[var(--color-ink)]">
-                            {splitPreview}
+                            <Amounts>{splitPreview}</Amounts>
                           </p>
                         ) : null}
                       </div>
@@ -3966,12 +3971,14 @@ export function CourseBuilderStudio() {
                         </label>
                         {yearlySaving !== null ? (
                           <p aria-live="polite" className="text-sm font-semibold text-[var(--color-ink)]">
-                            {yearlySaving > 0
-                              ? t("creatorEditor.builder.pricing.yearlySaving").replace(
-                                  "{amount}",
-                                  () => formatMoney(yearlySaving),
-                                )
-                              : t("creatorEditor.builder.pricing.yearlyNoSaving")}
+                            <Amounts>
+                              {yearlySaving > 0
+                                ? t("creatorEditor.builder.pricing.yearlySaving").replace(
+                                    "{amount}",
+                                    () => formatMoney(yearlySaving),
+                                  )
+                                : t("creatorEditor.builder.pricing.yearlyNoSaving")}
+                            </Amounts>
                           </p>
                         ) : null}
                         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">
@@ -4334,7 +4341,7 @@ export function CourseBuilderStudio() {
                     ) : (
                       <Circle aria-hidden="true" size={13} strokeWidth={1.8} className="shrink-0 text-[var(--color-ink-muted)]" />
                     )}
-                    {item.label}
+                    <Amounts>{item.label}</Amounts>
                     {item.optional ? (
                       <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
                         {t("creatorEditor.builder.publish.optional")}
@@ -4343,7 +4350,7 @@ export function CourseBuilderStudio() {
                   </p>
                   {item.done ? null : (
                     <p className="mt-1 text-xs leading-5 text-[var(--color-ink-soft)]">
-                      {item.hint}
+                      <Amounts>{item.hint}</Amounts>
                       {/* Same destination as Manage: without it the person read "finish
                           the setup" and had nowhere to click. */}
                       {item.id === "plan" ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Circle } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -660,7 +661,7 @@ export function CourseManageHub({ courseId }: { courseId: string }) {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <StatusChip status={course.status} />
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                  {modulesLabel} - {lessonsLabel} - {priceLabel(pricing, t)}
+                  <Amounts>{`${modulesLabel} - ${lessonsLabel} - ${priceLabel(pricing, t)}`}</Amounts>
                 </span>
               </div>
               <div className="mt-2">
@@ -890,7 +891,7 @@ export function CourseManageHub({ courseId }: { courseId: string }) {
                       )}
                       <div className="min-w-0 flex-1">
                         <p className={`text-sm font-semibold ${item.done ? "text-[var(--color-success-fg)]" : "text-[var(--color-ink)]"}`}>
-                          {item.label}
+                          <Amounts>{item.label}</Amounts>
                           {item.optional ? (
                             <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
                               {t("creatorPanel.hub.checklist.optional")}
@@ -898,7 +899,7 @@ export function CourseManageHub({ courseId }: { courseId: string }) {
                           ) : null}
                         </p>
                         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">
-                          {item.hint}
+                          <Amounts>{item.hint}</Amounts>
                           {item.id === "verification" ? (
                             <>
                               {" "}

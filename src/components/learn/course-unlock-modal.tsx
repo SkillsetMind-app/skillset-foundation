@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Lock, X } from "lucide-react";
@@ -212,10 +213,12 @@ export function CourseUnlockModal({
             className="button-solid mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm"
           >
             <Lock aria-hidden="true" size={15} />
-            {ctaLabel
-              ?? (price
-                ? `${t(unlockCopyKeys(course.priceAmountMinor).label)} - ${price}`
-                : t(unlockCopyKeys(course.priceAmountMinor).label))}
+            <Amounts>
+              {ctaLabel
+                ?? (price
+                  ? `${t(unlockCopyKeys(course.priceAmountMinor).label)} - ${price}`
+                  : t(unlockCopyKeys(course.priceAmountMinor).label))}
+            </Amounts>
           </Link>
           {secondaryLink ? (
             <Link

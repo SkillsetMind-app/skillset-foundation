@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TeacherStudioDashboard } from "@/components/teacher/teacher-studio-dashboard";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const { mockUser, state, data } = vi.hoisted(() => {
   const state = {
@@ -397,7 +398,7 @@ describe("Teacher home: the steps are the real publish gates", () => {
         within(currentStep()).getByRole("link", { name: /Activate and publish/ }),
       ).toHaveAttribute("href", "/teach/builder?courseId=c1&tab=review"),
     );
-    expect(within(currentStep()).getByText(/one-time US\$25 activation fee/)).toBeInTheDocument();
+    expect(within(currentStep()).getByText(wholeText(/one-time US\$25 activation fee/))).toBeInTheDocument();
   });
 
   it("fee paid or not required: publish without a fee notice", async () => {
@@ -975,7 +976,7 @@ describe("Teacher home: revenue never adds currencies", () => {
     expect(revenueTile()).toHaveTextContent("R$100 · $20");
     // Tie on orders: the chart takes the first in alphabetical order.
     expect(screen.getByText("R$100", { selector: "strong.num" })).toBeInTheDocument();
-    expect(screen.getByText("Other currencies are not in this chart: $20.")).toBeInTheDocument();
+    expect(screen.getByText(wholeText("Other currencies are not in this chart: $20."))).toBeInTheDocument();
     expect(screen.getAllByText("R$0").length).toBeGreaterThan(0);
     // No sum of the two anywhere on the Home.
     expect(document.body.textContent).not.toMatch(/\$120|R\$120/);

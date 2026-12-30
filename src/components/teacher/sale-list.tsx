@@ -318,7 +318,7 @@ export function SaleList() {
                     <span>{formatDate(toDate(order.createdAt), locale, t(`${copy}.datePending`))}</span>
                   </div>
                 </div>
-                <span className="num shrink-0 whitespace-nowrap text-right text-sm font-bold text-[var(--color-primary)]">
+                <span translate="no" className="num shrink-0 whitespace-nowrap text-right text-sm font-bold text-[var(--color-primary)]">
                   {formatMoney(order.amountMinor, order.currency, locale)}
                 </span>
               </li>
@@ -380,7 +380,7 @@ export function SaleList() {
                       {/* The order amount, in ITS currency (nothing adds currencies together
                           here). Partial refund: the amount charged and the badge
                           say what happened; what is left stays on the sale. */}
-                      <td className="num whitespace-nowrap px-4 py-3 text-right font-bold text-[var(--color-primary)]">
+                      <td translate="no" className="num whitespace-nowrap px-4 py-3 text-right font-bold text-[var(--color-primary)]">
                         {formatMoney(order.amountMinor, order.currency, locale)}
                       </td>
                       <td className="px-4 py-3 text-right">

@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { getServerTranslation } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -75,7 +76,7 @@ export default async function FeesAndPayoutsPage() {
               {title}
             </p>
             <p className="mt-3 text-sm leading-7 text-[var(--color-ink-soft)]">
-              {detail}
+              <Amounts>{detail}</Amounts>
             </p>
           </article>
         ))}

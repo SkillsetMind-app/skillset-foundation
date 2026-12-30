@@ -12,6 +12,7 @@ import type { TeacherCourse } from "@/domain/teacher-course";
 import { publishTeacherCourse, subscribeToTeacherCourse, updateTeacherCourseBuilder } from "@/lib/data/teacher-courses";
 import { fetchCourseAssets, subscribeToCourseAssets, uploadCourseAsset } from "@/lib/data/course-assets";
 import { track } from "@/lib/posthog/events";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const mocks = vi.hoisted(() => {
   // Fuse: a render loop does not hit the vitest timeout, it eats memory
@@ -1306,7 +1307,7 @@ describe("what is missing to publish: a single number on every screen", () => {
 
     // The next step shows once, in the stepper; the footer does not repeat the list.
     expect(screen.getAllByText("Add at least one lesson.")).toHaveLength(1);
-    expect(screen.queryByText("Set a price above $0, or choose Free.")).toBeNull();
+    expect(screen.queryByText(wholeText("Set a price above $0, or choose Free."))).toBeNull();
     expect(screen.queryByRole("button", { name: "Publish product" })).toBeNull();
     cleanup();
 
@@ -1317,7 +1318,7 @@ describe("what is missing to publish: a single number on every screen", () => {
     await screen.findByRole("heading", { name: "Clinical performance foundations" });
     const review = document.getElementById("builder-sec-review")!;
     expect(within(review).getByText("Add at least one lesson.")).toBeInTheDocument();
-    expect(within(review).getByText("Set a price above $0, or choose Free.")).toBeInTheDocument();
+    expect(within(review).getByText(wholeText("Set a price above $0, or choose Free."))).toBeInTheDocument();
     const publish = screen.getByRole("button", { name: "Publish product" });
     expect(publish).toBeDisabled();
     expect(publish).toHaveAccessibleDescription("Finish the publication checks to go live.");
@@ -1387,7 +1388,7 @@ describe("what is missing to publish: a single number on every screen", () => {
     ] as const) {
       const row = card.querySelector<HTMLElement>(`[data-readiness-item="${id}"]`)!;
       expect(within(row).getByText(label)).toBeInTheDocument();
-      expect(within(row).getByText(hint)).toBeInTheDocument();
+      expect(within(row).getByText(wholeText(hint))).toBeInTheDocument();
       expect(Boolean(within(row).queryByText("Opcional"))).toBe(optional);
       expect(row.querySelector("[data-drawn-check]") !== null).toBe(done);
       expect(within(row).getByRole("link", {
@@ -1461,7 +1462,7 @@ describe("what is missing to publish: a single number on every screen", () => {
     const list = screen.getByText("Publish checklist").closest("section") ?? document.body;
     expect(within(list).getByText("Add at least one lesson.")).toBeInTheDocument();
     expect(
-      within(list).getByText("Set a price above $0, or choose Free."),
+      within(list).getByText(wholeText("Set a price above $0, or choose Free.")),
     ).toBeInTheDocument();
   });
 
@@ -1665,7 +1666,7 @@ describe("price tab without what does not apply", () => {
     expect(screen.queryByRole("combobox", { name: "Up to how many payments" })).not.toBeInTheDocument();
     fireEvent.click(split);
     fireEvent.change(screen.getByRole("combobox", { name: "Up to how many payments" }), { target: { value: "3" } });
-    expect(screen.getByText(`3x of ${new Intl.NumberFormat("en", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(100)}`)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(`3x of ${new Intl.NumberFormat("en", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(100)}`))).toBeInTheDocument();
     expect(screen.queryByText(/Mexican card|card issuer|not a subscription/)).not.toBeInTheDocument();
 
     // A monthly fee does not split into installments: the option disappears.
@@ -1869,7 +1870,7 @@ describe("publish without surprise", () => {
     const blocked = vi.spyOn(track, "coursePublishBlocked");
     renderBuilder("review");
     const button = await screen.findByRole("button", { name: "Activate and publish" });
-    expect(screen.getAllByText("Activation — US$25, one time").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(wholeText("Activation — US$25, one time")).length).toBeGreaterThan(0);
     await waitFor(() => expect(button).toBeEnabled());
 
     fireEvent.click(button);
@@ -1880,14 +1881,14 @@ describe("publish without surprise", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Switch language" }));
     expect(screen.getByRole("button", { name: "Activar y publicar" })).toBeInTheDocument();
-    expect(screen.getAllByText("Activación — US$25, pago único").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(wholeText("Activación — US$25, pago único")).length).toBeGreaterThan(0);
   });
 
   it("keeps Publish product for a creator who does not owe the fee", async () => {
     renderBuilder("review");
     const button = await screen.findByRole("button", { name: "Publish product" });
     await waitFor(() => expect(button).toBeEnabled());
-    expect(screen.queryByText("Activation — US$25, one time")).toBeNull();
+    expect(screen.queryByText(wholeText("Activation — US$25, one time"))).toBeNull();
   });
 
   it("keeps a complete course blocked until the plan response allows publishing", async () => {

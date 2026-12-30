@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 
@@ -223,18 +224,22 @@ export function PlansPanel() {
         {subscription ? (
           <ul className="mt-4 grid gap-px overflow-hidden rounded-md border fine-rule bg-[var(--color-line)] text-sm text-[var(--color-ink)]">
             <li className="bg-white px-4 py-2.5">
-              {t("planTrial.contractedPrice").replace("{price}", () => subscription.contractedPrice
-                ? t(subscription.contractedPrice.cycle === "yearly" ? "planTrial.pricePerYear" : "planTrial.pricePerMonth")
-                  .replace("{amount}", () => new Intl.NumberFormat(locale, { style: "currency", currency: subscription.contractedPrice!.currency })
-                    .format(subscription.contractedPrice!.amountMinor / 100))
-                : t("accountBilling.unavailable"))}
+              <Amounts>
+                {t("planTrial.contractedPrice").replace("{price}", () => subscription.contractedPrice
+                  ? t(subscription.contractedPrice.cycle === "yearly" ? "planTrial.pricePerYear" : "planTrial.pricePerMonth")
+                    .replace("{amount}", () => new Intl.NumberFormat(locale, { style: "currency", currency: subscription.contractedPrice!.currency })
+                      .format(subscription.contractedPrice!.amountMinor / 100))
+                  : t("accountBilling.unavailable"))}
+              </Amounts>
             </li>
             {!subscription.cancelAtPeriodEnd && ["active", "trialing"].includes(subscription.status) ? (
               <li className="bg-white px-4 py-2.5">
-                {t("planTrial.nextPayment").replace("{amount}", () => subscription.nextPayment
-                  ? new Intl.NumberFormat(locale, { style: "currency", currency: subscription.nextPayment.currency })
-                    .format(subscription.nextPayment.amountMinor / 100)
-                  : t("accountBilling.unavailable"))}
+                <Amounts>
+                  {t("planTrial.nextPayment").replace("{amount}", () => subscription.nextPayment
+                    ? new Intl.NumberFormat(locale, { style: "currency", currency: subscription.nextPayment.currency })
+                      .format(subscription.nextPayment.amountMinor / 100)
+                    : t("accountBilling.unavailable"))}
+                </Amounts>
               </li>
             ) : null}
             {subscription.trialEnd && !subscription.cancelAtPeriodEnd ? (
@@ -345,7 +350,7 @@ export function PlansPanel() {
                 {isCurrent ? <StatusChip status="active" label={t("planTrial.yourTier")} /> : null}
               </div>
               <div className="mt-3 flex items-baseline gap-1">
-                <span className="display-title text-4xl tabular-nums text-[var(--color-primary)]">
+                <span translate="no" className="display-title text-4xl tabular-nums text-[var(--color-primary)]">
                   {formatPrice(Math.round(monthlyFigure))}
                 </span>
                 <span className="text-sm text-[var(--color-ink-soft)]">
@@ -353,14 +358,16 @@ export function PlansPanel() {
                 </span>
               </div>
               <p className="mt-1 text-[11px] font-medium tabular-nums text-[var(--color-ink-muted)]">
-                {isYearly
-                  ? t("accountPlans.billedYearly").replace("{price}", () => formatPrice(plan.yearlyUsd))
-                  : t("accountPlans.billedMonthly")}
+                <Amounts>
+                  {isYearly
+                    ? t("accountPlans.billedYearly").replace("{price}", () => formatPrice(plan.yearlyUsd))
+                    : t("accountPlans.billedMonthly")}
+                </Amounts>
               </p>
               <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-[var(--color-ink-soft)]">
                 <span>{t("accountPlans.commission")}</span>
                 <span className="font-semibold tabular-nums text-[var(--color-ink)]">
-                  {formatPlanCommission(plan)}
+                  <Amounts>{formatPlanCommission(plan)}</Amounts>
                 </span>
               </p>
               <p className="mt-3 text-sm leading-6 text-[var(--color-ink)]">
@@ -378,7 +385,7 @@ export function PlansPanel() {
                         className="text-[var(--color-success-fg)]"
                       />
                     </span>
-                    <span>{t(`publicPages.plans.${plan.id}.highlight${index}`)}</span>
+                    <span><Amounts>{t(`publicPages.plans.${plan.id}.highlight${index}`)}</Amounts></span>
                   </li>
                 ))}
               </ul>
@@ -408,7 +415,7 @@ export function PlansPanel() {
                         card form (US ROSCA): price, interval, trial and date. */}
                     {canPurchase ? (
                       <p className="mb-3 text-[11px] leading-5 text-[var(--color-ink-soft)]">
-                        {planDisclosure({ t, locale, plan, cycle, trial: trialEligible })}
+                        <Amounts>{planDisclosure({ t, locale, plan, cycle, trial: trialEligible })}</Amounts>
                       </p>
                     ) : null}
                     <button

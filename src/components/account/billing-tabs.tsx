@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { RefreshCw, X } from "lucide-react";
@@ -354,7 +355,7 @@ function OverviewTab({
         </p>
         {/* The value in plain type (the serif is for the page title). The phrase "N
             courses purchased" was removed: the number is already on the row right below. */}
-        <p className="mt-2 text-3xl font-bold leading-tight tabular-nums text-[var(--color-primary)]">
+        <p translate="no" className="mt-2 text-3xl font-bold leading-tight tabular-nums text-[var(--color-primary)]">
           {formatMoney(spentMinor, currency, locale)}
         </p>
 
@@ -600,7 +601,7 @@ function PurchasesTab({
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2">
-                <span className="rounded-md bg-white px-3 py-1 text-sm font-bold text-[var(--color-primary)]">
+                <span translate="no" className="rounded-md bg-white px-3 py-1 text-sm font-bold text-[var(--color-primary)]">
                   {formatMoney(order.amountMinor, order.currency, locale)}
                 </span>
                 {/* Receipt: text link with a 44px target. Asking for a refund is
@@ -786,7 +787,7 @@ function RefundModal({
                 >
                   <dt className="text-[var(--color-ink-soft)]">{label}</dt>
                   <dd className="truncate font-semibold text-[var(--color-ink)]">
-                    {value}
+                    <Amounts>{value}</Amounts>
                   </dd>
                 </div>
               ))}

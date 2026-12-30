@@ -17,6 +17,7 @@
  * they will be charged.
  */
 
+import { Amounts } from "@/components/shared/amounts";
 import { ChevronDown } from "lucide-react";
 
 import type { CourseLandingBlock, CourseLandingTemplate } from "@/domain/course-landing";
@@ -272,7 +273,7 @@ export function CourseLandingBlocks({
                   {block.body ? <p className={style.body}>{block.body}</p> : null}
                   {priceLabel ? (
                     <p className="mt-4 text-lg font-bold text-[var(--color-primary)]">
-                      {priceLabel}
+                      <Amounts>{priceLabel}</Amounts>
                     </p>
                   ) : null}
                   {onEnrol ? (

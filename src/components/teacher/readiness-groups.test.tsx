@@ -6,6 +6,7 @@ import { CourseBuilderStudio } from "@/components/teacher/course-builder-studio"
 import { CourseManageHub } from "@/components/teacher/course-manage-hub";
 import type { TeacherCourse } from "@/domain/teacher-course";
 import { publishTeacherCourse, subscribeToTeacherCourse } from "@/lib/data/teacher-courses";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 // Mocks copied from course-readiness-screens.test.tsx: the SAME user and the
 // SAME course on every render. A new object per render resubscribes the
@@ -221,7 +222,7 @@ describe("publishing checklist in three blocks and a draft banner", () => {
     }
     const sale = list.querySelector<HTMLElement>('[data-readiness-group="sale"]')!;
     expect(within(sale).getByRole("link", { name: "Open verification" })).toHaveAttribute("href", "/teach/verification");
-    expect(within(sale).getByText("Set a price above $0, or choose Free.")).toBeInTheDocument();
+    expect(within(sale).getByText(wholeText("Set a price above $0, or choose Free."))).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "67");
   });
 });

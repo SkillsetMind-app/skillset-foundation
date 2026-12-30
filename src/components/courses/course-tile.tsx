@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { getCourseCategoryLabel } from "@/lib/i18n/course-categories";
 
 import { useTranslation } from "@/components/i18n/i18n-provider";
@@ -160,7 +161,7 @@ export function CourseTile({
         ) : null}
         <div className="marketplace-card__footer">
           {displayPrice ? (
-            <span className="marketplace-card__price">{displayPrice}</span>
+            <span className="marketplace-card__price"><Amounts>{displayPrice}</Amounts></span>
           ) : (
             <span />
           )}

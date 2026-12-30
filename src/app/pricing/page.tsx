@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import { getServerTranslation } from "@/lib/i18n/server";
 import Link from "next/link";
 import { Check, ChevronDown, HelpCircle } from "lucide-react";
@@ -113,7 +114,7 @@ export default async function PricingPage() {
                     on); the commission is the small secondary line under it. */}
                 {/* Monthly price — hidden when the yearly radio is checked. */}
                 <p className="mt-3 flex items-baseline gap-1 group-has-[#billing-yearly:checked]:hidden">
-                  <span className="display-title text-4xl text-[var(--color-primary)]">
+                  <span translate="no" className="display-title text-4xl text-[var(--color-primary)]">
                     {formatUsdWhole(plan.monthlyUsd)}
                   </span>
                   <span className="text-sm text-[var(--color-ink-soft)]">
@@ -122,7 +123,7 @@ export default async function PricingPage() {
                 </p>
                 {/* Yearly price — shown only when the yearly radio is checked. */}
                 <p className="mt-3 hidden items-baseline gap-1 group-has-[#billing-yearly:checked]:flex">
-                  <span className="display-title text-4xl text-[var(--color-primary)]">
+                  <span translate="no" className="display-title text-4xl text-[var(--color-primary)]">
                     {formatUsd(yearlyMonthlyEquiv)}
                   </span>
                   <span className="text-sm text-[var(--color-ink-soft)]">
@@ -133,16 +134,18 @@ export default async function PricingPage() {
                     monthly): switching the selector does not change the height
                     of the cards or push the rest of the page. */}
                 <p className="invisible mt-0.5 text-xs text-[var(--color-ink-soft)] group-has-[#billing-yearly:checked]:visible">
-                  {formatUsdWhole(plan.yearlyUsd)} {t("publicPages.pricing.yearly_2")}
+                  <span translate="no">{formatUsdWhole(plan.yearlyUsd)}</span> {t("publicPages.pricing.yearly_2")}
                 </p>
                 <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
                   <span className="font-semibold text-[var(--color-ink)]">
                     {plan.commissionPercent}%
                   </span>{" "}
                   <span>
-                    {plan.commissionPercent === 0
-                      ? t("publicPages.pricing.zero_commission_note")
-                      : t("publicPages.pricing.per_sale_with_fixed").replace("{fixed}", () => formatUsd(PER_SALE_FIXED_FEE_USD))}
+                    <Amounts>
+                      {plan.commissionPercent === 0
+                        ? t("publicPages.pricing.zero_commission_note")
+                        : t("publicPages.pricing.per_sale_with_fixed").replace("{fixed}", () => formatUsd(PER_SALE_FIXED_FEE_USD))}
+                    </Amounts>
                   </span>
                 </p>
                 {/* One sentence per card. The 0% plan's one repeats the fee
@@ -160,7 +163,7 @@ export default async function PricingPage() {
                         strokeWidth={2.4}
                         className="mt-1 shrink-0 text-[var(--color-primary)]"
                       />
-                      <span>{t(`publicPages.plans.${plan.id}.highlight${highlightIndex}`)}</span>
+                      <span><Amounts>{t(`publicPages.plans.${plan.id}.highlight${highlightIndex}`)}</Amounts></span>
                     </li>
                   ))}
                 </ul>
@@ -169,10 +172,10 @@ export default async function PricingPage() {
                     pins this block to the bottom so both cards line up. */}
                 <div className="mt-auto grid gap-3">
                   <p className="text-xs leading-5 text-[var(--color-ink-soft)] group-has-[#billing-yearly:checked]:hidden">
-                    {planDisclosure({ t, locale, plan, cycle: "monthly", trial: true, publicOffer: true })}
+                    <Amounts>{planDisclosure({ t, locale, plan, cycle: "monthly", trial: true, publicOffer: true })}</Amounts>
                   </p>
                   <p className="hidden text-xs leading-5 text-[var(--color-ink-soft)] group-has-[#billing-yearly:checked]:block">
-                    {planDisclosure({ t, locale, plan, cycle: "yearly", trial: true, publicOffer: true })}
+                    <Amounts>{planDisclosure({ t, locale, plan, cycle: "yearly", trial: true, publicOffer: true })}</Amounts>
                   </p>
                   {/* One link per cycle, shown by the same CSS toggle as the
                       prices: the button carries the plan and the cycle to the
@@ -219,7 +222,7 @@ export default async function PricingPage() {
             href="/contact?subject=enterprise"
             className="font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
           >
-            {t("publicPages.pricing.enterprise_talk_to_us")}
+            <Amounts>{t("publicPages.pricing.enterprise_talk_to_us")}</Amounts>
           </Link>
         </p>
       </div>
@@ -228,14 +231,14 @@ export default async function PricingPage() {
           exactly where every cent goes. */}
       <section className="mt-12 rounded-lg border fine-rule bg-white p-6 shadow-[var(--shadow-soft)]">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-accent-fg)]">
-          {t("publicPages.pricing.the_math_on_a_100_usd")}
+          <Amounts>{t("publicPages.pricing.the_math_on_a_100_usd")}</Amounts>
         </p>
         <h2 className="display-title mt-3 text-3xl text-[var(--color-primary)] sm:text-4xl">
           {t("publicPages.pricing.same_gross_different_net")}
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-ink-soft)]">
-          {t("publicPages.pricing.a_learner_pays")}{formatUsd(sampleSaleUsd)} {t("publicPages.pricing.for_a_course_stripe_takes_its")}{formatUsd(sampleStripeFeeUsd)}{" "}
-          {t("publicPages.pricing.2_9_0_30_skillsetmind_takes")}
+          {t("publicPages.pricing.a_learner_pays")}<span translate="no">{formatUsd(sampleSaleUsd)}</span> {t("publicPages.pricing.for_a_course_stripe_takes_its")}<span translate="no">{formatUsd(sampleStripeFeeUsd)}</span>{" "}
+          <Amounts>{t("publicPages.pricing.2_9_0_30_skillsetmind_takes")}</Amounts>
         </p>
 
         <div className="mt-6 overflow-x-auto rounded-lg border fine-rule">
@@ -253,7 +256,7 @@ export default async function PricingPage() {
                 </th>
                 <th scope="col" className="px-4 py-3 text-right font-bold">
                   <span className="inline-flex items-center gap-1">
-                    {t("publicPages.pricing.stripe_fee")}<Tooltip content={t("publicPages.pricing.stripe_s_processing_fee_on_each")}>
+                    {t("publicPages.pricing.stripe_fee")}<Tooltip content={<Amounts>{t("publicPages.pricing.stripe_s_processing_fee_on_each")}</Amounts>}>
                       <button
                         type="button"
                         aria-label={t("publicPages.pricing.what_is_the_stripe_processing_fee")}
@@ -293,19 +296,19 @@ export default async function PricingPage() {
                       {plan.name}
                     </td>
                     <td className="px-4 py-3 text-right text-[var(--color-ink-soft)]">
-                      {formatUsd(sampleSaleUsd)}
+                      <span translate="no">{formatUsd(sampleSaleUsd)}</span>
                     </td>
                     <td className="px-4 py-3 text-right text-[var(--color-ink-soft)]">
-                      −{formatUsd(platformFee)}
+                      <span translate="no">−{formatUsd(platformFee)}</span>
                       <span className="ml-1 text-xs text-[var(--color-ink-muted)]">
-                        ({formatPlanCommission(plan)})
+                        (<Amounts>{formatPlanCommission(plan)}</Amounts>)
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right text-[var(--color-ink-soft)]">
-                      −{formatUsd(sampleStripeFeeUsd)}
+                      <span translate="no">−{formatUsd(sampleStripeFeeUsd)}</span>
                     </td>
                     <td className="sticky right-0 bg-white px-4 py-3 text-right font-bold text-[var(--color-primary)] shadow-[-10px_0_12px_-10px_rgba(15,39,68,0.3)] sm:shadow-none">
-                      {formatUsd(net)}
+                      <span translate="no">{formatUsd(net)}</span>
                     </td>
                   </tr>
                 );
@@ -315,7 +318,7 @@ export default async function PricingPage() {
         </div>
 
         <p className="mt-4 text-xs text-[var(--color-ink-muted)]">
-          {t("publicPages.pricing.international_cards_non_usd_use_stripe")}
+          <Amounts>{t("publicPages.pricing.international_cards_non_usd_use_stripe")}</Amounts>
         </p>
       </section>
 
@@ -391,7 +394,7 @@ export default async function PricingPage() {
                 />
               </summary>
               <p className="px-5 pb-5 text-sm leading-7 text-[var(--color-ink-soft)]">
-                {item.a}
+                <Amounts>{item.a}</Amounts>
               </p>
             </details>
           ))}

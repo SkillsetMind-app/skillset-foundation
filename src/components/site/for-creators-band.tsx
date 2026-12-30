@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
@@ -106,14 +107,18 @@ export async function ForCreatorsBand() {
                     <li key={plan.id}>
                       <span className="block font-bold text-white">{plan.name}</span>
                       <span className="block">
-                        {t("home.creators.planPrice")
-                          .replace("{monthly}", () => formatUsdWhole(plan.monthlyUsd))
-                          .replace("{yearly}", () => formatUsdWhole(plan.yearlyUsd))}
+                        <Amounts>
+                          {t("home.creators.planPrice")
+                            .replace("{monthly}", () => formatUsdWhole(plan.monthlyUsd))
+                            .replace("{yearly}", () => formatUsdWhole(plan.yearlyUsd))}
+                        </Amounts>
                       </span>
                       <span className="block text-white/70">
-                        {plan.commissionPercent === 0
-                          ? t("home.creators.planFeeZero")
-                          : t("home.creators.planFee").replace("{fee}", () => formatPlanCommission(plan))}
+                        <Amounts>
+                          {plan.commissionPercent === 0
+                            ? t("home.creators.planFeeZero")
+                            : t("home.creators.planFee").replace("{fee}", () => formatPlanCommission(plan))}
+                        </Amounts>
                       </span>
                     </li>
                   ))}
