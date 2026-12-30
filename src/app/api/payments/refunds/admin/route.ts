@@ -9,6 +9,7 @@ import {
   requireAdminUserId,
 } from "@/lib/payments/server/auth";
 import { toStripeAmount } from "@/lib/payments/currencies";
+import { refundFeeParams } from "@/lib/payments/server/refund-fee";
 import { getStripeClient } from "@/lib/payments/server/stripe";
 import { isSameOrigin } from "@/lib/security/request-origin";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -19,6 +20,21 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // already refunded) so repeated partials can never exceed the original charge.
 // The order/ledger/enrollment transition flows through the charge.refunded
 // WEBHOOK — NOT duplicated here.
+
+/**
+ * A refusal is an answer the admin can act on (disputed, already refunded, account
+ * disconnected), not an outage. Anything else keeps going up as an error.
+ */
+function throwRefusal(error: unknown): never {
+  const refusal = error as { type?: unknown; code?: unknown; message?: unknown } | null;
+  if (refusal?.type !== "StripeInvalidRequestError" && refusal?.type !== "StripePermissionError") throw error;
+  console.error("admin refund refused by Stripe", { message: refusal.message });
+  throw new PaymentError(
+    "Stripe refused this refund.",
+    409,
+    typeof refusal.code === "string" ? refusal.code : "refund_refused",
+  );
+}
 
 export async function POST(request: Request) {
   try {
@@ -63,6 +79,12 @@ export async function POST(request: Request) {
 
     if (!order) {
       throw new PaymentError("Order not found.", 404);
+    }
+
+    // The first answer can get lost after Stripe accepted it: a retry must not read as
+    // "no money was sent".
+    if (order.status === "refunded") {
+      throw new PaymentError("This order was already refunded.", 409, "charge_already_refunded");
     }
 
     if (order.status !== "paid" && order.status !== "partially_refunded") {
@@ -120,10 +142,11 @@ export async function POST(request: Request) {
       alreadyRefundedMinor,
       String(order.currency || "USD"),
     );
+    const feeParams = await refundFeeParams(stripe, paymentIntentId, connectedAccountId).catch(throwRefusal);
     const refund = await stripe.refunds.create(
       {
         payment_intent: paymentIntentId,
-        refund_application_fee: true,
+        ...feeParams,
         ...(stripeRefundAmount !== null ? { amount: stripeRefundAmount } : {}),
         metadata: {
           orderId,
@@ -149,7 +172,7 @@ export async function POST(request: Request) {
             : `admin_refund_${orderId}_full`,
         stripeAccount: connectedAccountId,
       },
-    );
+    ).catch(throwRefusal);
 
     // ponytail: log, never throw. Stripe already moved the money, so failing
     // here would report a refund that actually happened as an error. But a lost

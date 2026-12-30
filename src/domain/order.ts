@@ -95,6 +95,12 @@ export function isRevenueOrder(order: RevenueFields): boolean {
   return orderRevenueMinor(order) !== null;
 }
 
+/** What an admin can still send back to the buyer, or 0 when there is nothing to refund. */
+export function refundableMinor(order: Order): number {
+  if (!order.paymentIntentId || !order.teacherStripeConnectedAccountId) return 0;
+  return Math.max(orderRevenueMinor(order) ?? 0, 0);
+}
+
 /** Short order code ("#1A2B3C4D"), the same in the list and in the sale. */
 export function formatOrderRef(id: string): string {
   const tail = id.slice(-8).toUpperCase();

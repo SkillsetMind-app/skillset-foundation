@@ -3,11 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PaymentOperationsPanel } from "@/components/admin/payment-operations-panel";
 import { I18nProvider, useTranslation } from "@/components/i18n/i18n-provider";
+import { CONFIRM_GUARD_MS } from "@/components/ui/confirm-dialog";
 import type { Order } from "@/domain/order";
+import { PaymentRequestError } from "@/lib/payments/client-fetch";
 
-const mocks = vi.hoisted(() => ({ subscribe: vi.fn() }));
+const mocks = vi.hoisted(() => ({ subscribe: vi.fn(), post: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/data/orders", () => ({ subscribeToRecentOrders: mocks.subscribe }));
+vi.mock("@/lib/payments/client-fetch", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/payments/client-fetch")>()),
+  postPaymentRoute: mocks.post,
+}));
 vi.mock("@/components/shared/export-table-button", () => ({ ExportTableButton: ({ filename, rows }: { filename: string; rows: unknown[] }) => <div data-testid="export" data-filename={filename}>{JSON.stringify(rows)}</div> }));
 
 const order: Order = { id: "order-$$-$&", userId: "learner-$$-$&", courseId: "course-a", courseSlug: "course-a", courseTitle: 'Curso $$ $& "Álvarez"', amountMinor: 10000, currency: "USD", platformFeeBps: 1000, status: "paid", provider: "stripe", checkoutSessionId: null, paymentIntentId: null };
@@ -20,8 +26,24 @@ function language() { fireEvent.click(screen.getByRole("button", { name: "Change
 function deliver(rows = [order]) { act(() => mocks.subscribe.mock.calls[0][0](rows)); }
 function money(amount: number, currency: string, locale: string) { return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount / 100); }
 
-beforeEach(() => { vi.clearAllMocks(); mocks.subscribe.mockImplementation(() => vi.fn()); });
-afterEach(cleanup);
+// jsdom has no modal dialog.
+const dialogMethods = ["showModal", "close"] as const;
+const originals = dialogMethods.map((name) => Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, name));
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.post.mockReset();
+  mocks.subscribe.mockImplementation(() => vi.fn());
+  Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value() { this.setAttribute("open", ""); } });
+  Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value() { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); } });
+});
+afterEach(() => {
+  cleanup();
+  dialogMethods.forEach((name, index) => {
+    const original = originals[index];
+    if (original) Object.defineProperty(HTMLDialogElement.prototype, name, original);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, name);
+  });
+});
 
 describe("payments presentation and export contract", () => {
   it("keeps currencies separate, preserves fee units and only localizes the screen", () => {
@@ -107,6 +129,94 @@ describe("payments presentation and export contract", () => {
     expect(screen.getByText("Pagados en esta muestra").parentElement).toHaveTextContent(String(count));
     expect(screen.queryAllByRole("article")).toHaveLength(count);
     if (!count) expect(screen.getByText(/Todavía no hay pedidos de Stripe/)).toBeInTheDocument();
+  });
+
+  describe("refund", () => {
+    const paid: Order = { ...order, id: "paid", paymentIntentId: "pi_1", teacherStripeConnectedAccountId: "acct_1" };
+    // The table and the narrow blocks repeat each order; CSS shows one of the two.
+    const inTable = () => within(screen.getByRole("table"));
+    const openDialog = (wait = CONFIRM_GUARD_MS) => {
+      fireEvent.click(inTable().getByRole("button", { name: `Refund: ${order.courseTitle}` }));
+      vi.advanceTimersByTime(wait);
+      return within(screen.getByRole("dialog", { name: "Refund this order?" }));
+    };
+    // Only the clock: the double-tap guard reads Date.now().
+    beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("ignores the second tap of the double tap that opened it", () => {
+      render(panel());
+      deliver([paid]);
+      const dialog = openDialog(CONFIRM_GUARD_MS - 1);
+      fireEvent.click(dialog.getByRole("button", { name: "Refund the buyer" }));
+      expect(mocks.post).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(expect.stringContaining(money(10000, "USD", "en")));
+    });
+
+    it("offers it only while there is money left to send back", () => {
+      render(panel());
+      deliver([
+        paid,
+        { ...paid, id: "part", status: "partially_refunded", refundedAmountMinor: 4000 },
+        { ...paid, id: "gone", status: "refunded", refundedAmountMinor: 10000 },
+        { ...paid, id: "pending", status: "pending" },
+        { ...paid, id: "no-charge", paymentIntentId: null },
+        { ...paid, id: "no-account", teacherStripeConnectedAccountId: null },
+      ]);
+      expect(inTable().getAllByRole("button")).toHaveLength(2);
+      fireEvent.click(inTable().getAllByRole("button")[1]);
+      expect(within(screen.getByRole("dialog")).getByText(money(6000, "USD", "en"))).toHaveAttribute("translate", "no");
+      expect(mocks.post).not.toHaveBeenCalled();
+    });
+
+    it("refunds after the confirmation, once, and marks the order", async () => {
+      let answer: (value: { status: string }) => void = () => {};
+      mocks.post.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+      render(panel());
+      deliver([paid]);
+      const dialog = openDialog();
+      const confirm = dialog.getByRole("button", { name: "Refund the buyer" });
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
+      expect(mocks.post).toHaveBeenCalledTimes(1);
+      expect(mocks.post).toHaveBeenCalledWith("/api/payments/refunds/admin", { orderId: "paid" });
+      await act(async () => answer({ status: "succeeded" }));
+      expect(dialog.getByText(/Stripe accepted the refund\. The buyer's bank/)).toBeInTheDocument();
+      expect(dialog.queryByRole("button", { name: "Refund the buyer" })).toBeNull();
+      fireEvent.click(dialog.getByRole("button", { name: "Done" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(inTable().getByText("Refund sent")).toBeInTheDocument();
+      expect(inTable().queryByRole("button")).toBeNull();
+    });
+
+    it("says when Stripe accepted it but the balance is short", async () => {
+      mocks.post.mockResolvedValue({ status: "pending" });
+      render(panel());
+      deliver([paid]);
+      const dialog = openDialog();
+      await act(async () => { fireEvent.click(dialog.getByRole("button", { name: "Refund the buyer" })); });
+      expect(dialog.getByText(/balance is too low right now/)).toBeInTheDocument();
+    });
+
+    it.each([
+      ["a disputed charge", () => Promise.reject(new PaymentRequestError("x", 409, "charge_disputed")), /disputed this charge/],
+      ["an order already refunded", () => Promise.reject(new PaymentRequestError("x", 409, "charge_already_refunded")), /already refunded/],
+      ["a session without 2FA", () => Promise.reject(new PaymentRequestError("x", 403, "mfa_required")), /two-factor authentication/],
+      ["any other refusal", () => Promise.reject(new PaymentRequestError("x", 409, "refund_refused")), /no money was sent/],
+      ["a refund that Stripe reports as failed", () => Promise.resolve({ status: "failed" }), /no money was sent/],
+      ["an outage", () => Promise.reject(new PaymentRequestError("x", 500)), /could not confirm/],
+      ["a dropped connection", () => Promise.reject(new TypeError("Failed to fetch")), /could not confirm/],
+    ])("explains %s and lets the admin try again", async (_name, answer, message) => {
+      mocks.post.mockImplementation(answer);
+      render(panel());
+      deliver([paid]);
+      const dialog = openDialog();
+      await act(async () => { fireEvent.click(dialog.getByRole("button", { name: "Refund the buyer" })); });
+      expect(dialog.getByRole("alert")).toHaveTextContent(message);
+      expect(dialog.getByRole("button", { name: "Refund the buyer" })).toBeEnabled();
+      fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+      expect(inTable().queryByText("Refund sent")).toBeNull();
+    });
   });
 
   it("distinguishes loading and a read failure from a confirmed empty sample", () => {
