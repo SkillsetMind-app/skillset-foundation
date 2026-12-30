@@ -86,7 +86,7 @@ describe("Button", () => {
       );
       const html = current.innerHTML;
       unmount();
-      // A literal copy of what the Button wrote before busyLabel existed.
+      // A literal copy of what the Button writes without busyLabel.
       const { container: before, unmount: unmountBefore } = render(
         <button
           type="button"
@@ -95,7 +95,7 @@ describe("Button", () => {
           aria-busy={loading || undefined}
         >
           {reference}
-          Publish
+          <span>Publish</span>
         </button>,
       );
       expect(html).toBe(before.innerHTML);
@@ -114,7 +114,8 @@ describe("Button", () => {
     expect(button).toBeEnabled();
     expect(button).not.toHaveAttribute("aria-busy");
     // Both labels always exist, stacked in the same cell.
-    const idle = screen.getByText("Save");
+    // The label has an element of its own inside the resting face.
+    const idle = screen.getByText("Save").parentElement!;
     const busy = screen.getByText("Saving...");
     expect(idle).toHaveClass("[grid-area:1/1]");
     expect(busy).toHaveClass("[grid-area:1/1]");

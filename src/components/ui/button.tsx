@@ -86,6 +86,9 @@ export function Button({
   type = "button",
   ...rest
 }: ButtonProps) {
+  // In an element of its own, the label can change (and the icon can come and go before it) on a
+  // page translated by the browser; as loose text it crashed the page or kept the old label.
+  const label = typeof children === "string" ? <span>{children}</span> : children;
   const spinner = (
     <Loader2 aria-hidden="true" size={16} strokeWidth={2.2} className="shrink-0 motion-safe:animate-spin" />
   );
@@ -101,7 +104,7 @@ export function Button({
       {busyLabel === undefined ? (
         <>
           {loading ? spinner : icon}
-          {children}
+          {label}
         </>
       ) : (
         // The spinner lives on the waiting face: invisible at rest, but already
@@ -111,7 +114,7 @@ export function Button({
           idle={
             <>
               {icon}
-              {children}
+              {label}
             </>
           }
           busyText={

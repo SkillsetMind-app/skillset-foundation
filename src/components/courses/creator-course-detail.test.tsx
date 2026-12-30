@@ -1810,7 +1810,7 @@ describe("CreatorCourseDetail: a price that fails and who sells", () => {
     // Both labels already live in the button (the width is that of the larger); at rest the
     // waiting one is hidden and outside the name.
     expect(within(retry).getByText("Trying again...")).toHaveAttribute("aria-hidden", "true");
-    expect(within(retry).getByText("Try again")).not.toHaveAttribute("aria-hidden");
+    expect(within(retry).getByText("Try again").parentElement).not.toHaveAttribute("aria-hidden");
 
     fireEvent.click(retry);
     fireEvent.click(within(bar).getByRole("button", { name: "Trying again..." }));
@@ -1821,7 +1821,7 @@ describe("CreatorCourseDetail: a price that fails and who sells", () => {
     const waiting = within(bar).getByRole("button", { name: "Trying again..." });
     expect(waiting).toBe(retry);
     expect(waiting).toHaveAttribute("aria-busy", "true");
-    expect(within(waiting).getByText("Try again")).toHaveAttribute("aria-hidden", "true");
+    expect(within(waiting).getByText("Try again").parentElement).toHaveAttribute("aria-hidden", "true");
     expect(within(bar).queryByRole("button", { name: "Try again" })).toBeNull();
     expect(within(bar).getByText("Loading pricing...")).toHaveClass("sr-only");
 

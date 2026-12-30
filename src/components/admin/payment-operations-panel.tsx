@@ -156,7 +156,7 @@ export function PaymentOperationsPanel() {
             <p className="text-xs uppercase tracking-[0.18em] text-[var(--color-ink-soft)]">
               {label}
             </p>
-            <p className="mt-2 break-words text-lg font-bold text-[var(--color-primary)]">
+            <p translate={isLoading || error ? undefined : "no"} className="mt-2 break-words text-lg font-bold text-[var(--color-primary)]">
               {isLoading ? t(`${copy}.loadingValue`) : error ? t(`${copy}.unavailable`) : value}
             </p>
           </div>
@@ -190,7 +190,7 @@ export function PaymentOperationsPanel() {
                     {order.courseTitle}
                   </h4>
                 </div>
-                <span className="rounded-md bg-white px-3 py-1 text-sm font-bold text-[var(--color-primary)]">
+                <span translate="no" className="rounded-md bg-white px-3 py-1 text-sm font-bold text-[var(--color-primary)]">
                   {formatMoney(order.amountMinor, order.currency, locale)}
                 </span>
               </div>
@@ -262,7 +262,8 @@ export function PaymentOperationsPanel() {
                       </th>
                       <td className="px-4 py-3 text-xs text-[var(--color-ink)]">{order.provider}</td>
                       <td className="px-4 py-3"><StatusChip status={order.status} /></td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-[var(--color-primary)]">
+                      {/* Not translated: Chrome turned rupees and dollars into "R$" for a reader in Brazil. */}
+                      <td translate="no" className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-[var(--color-primary)]">
                         {formatMoney(order.amountMinor, order.currency, locale)}
                       </td>
                     </tr>

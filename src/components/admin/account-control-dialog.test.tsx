@@ -22,6 +22,19 @@ function mount(locale: "en" | "es" = "en") {
   return onClose;
 }
 
+/** Chrome's translator: every text node leaves and a <font> with the translation takes its place. */
+function translatePage(root: Node) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  while (walker.nextNode()) texts.push(walker.currentNode as Text);
+  for (const text of texts) {
+    if (!text.data.trim()) continue;
+    const font = document.createElement("font");
+    font.textContent = `[pt] ${text.data}`;
+    text.replaceWith(font);
+  }
+}
+
 beforeEach(() => {
   mocks.get.mockResolvedValue(active);
   mocks.set.mockResolvedValue({ suspended: true, blockedEmail: "person@example.test", isSelf: false });
@@ -61,6 +74,26 @@ describe("AccountControlDialog", () => {
     expect(await screen.findByText(t("saved"))).toBeVisible();
     // After the block the label says "blocked" in red, as in the table and the record.
     expect(screen.getByText(t("blocked"))).toHaveClass("status-chip--danger");
+  });
+
+  it.each([["suspend", "confirmSuspend"], ["block", "confirmBlock"]] as const)("can %s an account on a page translated by the browser", async (action, confirmKey) => {
+    const t = (key: string) => translate(getDictionary("en"), `accountControls.${key}`);
+    mount();
+    await screen.findByText(t("active"));
+    const dialog = screen.getByRole("dialog");
+    translatePage(dialog);
+    fireEvent.click(dialog.querySelector(`input[value="${action}"]`)!);
+    translatePage(dialog);
+    fireEvent.change(dialog.querySelector("textarea")!, { target: { value: "Fake account" } });
+    const confirm = dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    // The button says the chosen action, not the "Choose an action" it had before.
+    expect(confirm).toHaveTextContent(`[pt] ${t(confirmKey)}`);
+    expect(confirm).toBeEnabled();
+    fireEvent.click(confirm);
+    expect(await screen.findByText(t("saved"))).toBeVisible();
+    expect(mocks.set).toHaveBeenCalledWith("user-2", action, "Fake account");
+    expect(screen.getByText(t("blocked"))).toHaveClass("status-chip--danger");
+    expect(dialog).not.toHaveTextContent(t("active"));
   });
 
   it("shows a suspended account without email block as amber suspended", async () => {

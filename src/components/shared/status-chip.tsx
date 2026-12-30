@@ -117,6 +117,9 @@ export function StatusChip({ status, label, className }: StatusChipProps) {
 
   return (
     <span
+      // A new chip when the text changes: on a page translated by the browser, React cannot update
+      // the text in place, and "Access enabled" would stay on screen after a suspension.
+      key={displayLabel}
       className={cn("status-chip", `status-chip--${variant}`, className)}
       data-status={normalizedStatus}
     >
