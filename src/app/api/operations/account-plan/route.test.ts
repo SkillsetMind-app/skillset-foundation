@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase/admin", () => ({
     from: (table: string) => table === "audit_log"
       ? { insert: mocks.insert }
       : {
-          select: () => ({ eq: (_: string, uid: string) => ({ in: () => ({ order: () => mocks.rows(uid) }) }) }),
+          select: () => ({ eq: (_: string, uid: string) => ({ order: () => mocks.rows(uid) }) }),
           update: (values: unknown) => ({ eq: (_: string, id: string) => mocks.update(id, values) }),
         },
   }),
@@ -53,7 +53,7 @@ beforeEach(() => {
     ? { data: true, error: null }
     : { data: { suspended, blocked_email: null }, error: null });
   mocks.rate.mockResolvedValue({ data: null, error: null });
-  mocks.rows.mockResolvedValue({ data: [{ id: "sub_1", plan_id: "pro" }], error: null });
+  mocks.rows.mockResolvedValue({ data: [{ id: "sub_1", plan_id: "pro", status: "active" }], error: null });
   mocks.update.mockResolvedValue({ error: null });
   mocks.insert.mockResolvedValue({ error: null });
   mocks.retrieve.mockResolvedValue({ id: "sub_1", status: "active", metadata: { uid } });
@@ -93,8 +93,10 @@ describe("operations account plan", () => {
 
   it("shows the plan and what is still open, and nothing without a live plan", async () => {
     expect(await (await read()).json()).toEqual({ plan: { name: "Pro", openCharges: [{ amountMinor: 8900, currency: "usd" }] } });
-    mocks.rows.mockResolvedValue({ data: [], error: null });
+    mocks.rows.mockResolvedValue({ data: [{ id: "sub_0", plan_id: "pro", status: "canceled" }], error: null });
     expect(await (await read()).json()).toEqual({ plan: null });
+    mocks.rows.mockResolvedValue({ data: [{ id: "sub_2", plan_id: "pro", status: "incomplete" }], error: null });
+    expect((await (await read()).json()).plan.name).toBe("Pro");
   });
 
   it("does not touch the plan of an account that is not suspended", async () => {
@@ -117,11 +119,25 @@ describe("operations account plan", () => {
   });
 
   it("says which charge could not be stopped instead of failing", async () => {
-    mocks.voidInvoice.mockRejectedValue(new Error("payment is processing"));
+    mocks.voidInvoice.mockRejectedValue(Object.assign(new Error("payment is processing"), { type: "StripeInvalidRequestError" }));
     const response = await post();
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ unstoppable: [{ amountMinor: 8900, currency: "usd" }] });
     expect(mocks.cancel).toHaveBeenCalledOnce();
+  });
+
+  it("asks to try again when the void fails on the way, and the retry finishes the job", async () => {
+    mocks.voidInvoice.mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { type: "StripeConnectionError" }));
+    expect((await post()).status).toBe(500);
+    expect(mocks.insert).toHaveBeenCalledOnce();
+    // By now Stripe and our row say cancelled; the invoice is still open.
+    mocks.rows.mockResolvedValue({ data: [{ id: "sub_1", plan_id: "pro", status: "canceled" }], error: null });
+    mocks.retrieve.mockResolvedValue({ id: "sub_1", status: "canceled", metadata: { uid } });
+    const retry = await post();
+    expect(retry.status).toBe(200);
+    expect(await retry.json()).toEqual({ unstoppable: [] });
+    expect(mocks.cancel).toHaveBeenCalledOnce();
+    expect(mocks.voidInvoice).toHaveBeenCalledTimes(2);
   });
 
   it("reports a failed cancellation and leaves our records alone", async () => {

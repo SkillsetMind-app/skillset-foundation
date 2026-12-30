@@ -152,6 +152,35 @@ describe("AccountControlDialog", () => {
     expect(mocks.cancelPlan).not.toHaveBeenCalled();
   });
 
+  it("keeps the plan when an already suspended account only gets its email blocked", async () => {
+    mocks.get.mockResolvedValue({ suspended: true, blockedEmail: null, isSelf: false });
+    mocks.plan.mockResolvedValue(pro);
+    mount();
+    await screen.findByRole("button", { name: "Cancel the plan" });
+    fireEvent.click(screen.getByRole("radio", { name: "Suspend access and block email registration" }));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Documented reason" } });
+    fireEvent.click(screen.getByRole("button", { name: "Suspend and block email" }));
+    await waitFor(() => expect(mocks.set).toHaveBeenCalledWith("user-2", "block", "Documented reason"));
+    expect(await screen.findByRole("button", { name: "Cancel the plan" })).toBeEnabled();
+    expect(mocks.cancelPlan).not.toHaveBeenCalled();
+  });
+
+  it("holds the way out until the plan answer arrives", async () => {
+    let finish!: (left: typeof pro.openCharges) => void;
+    mocks.plan.mockResolvedValue(pro);
+    mocks.cancelPlan.mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason();
+    await screen.findByRole("checkbox");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByRole("button", { name: "Done" })).toBeDisabled();
+    await act(async () => { finish(pro.openCharges); });
+    expect(screen.getByRole("button", { name: "Done" })).toBeEnabled();
+    expect(screen.getByText(/could not be stopped/)).toBeVisible();
+  });
+
   it("does not cancel the plan when the suspension fails", async () => {
     mocks.plan.mockResolvedValue(pro);
     mocks.set.mockRejectedValue({ message: "private provider details" });

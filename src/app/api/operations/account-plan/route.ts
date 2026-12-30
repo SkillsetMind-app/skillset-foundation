@@ -13,15 +13,25 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 // Suspending an account does not reach Stripe: the plan kept renewing and the card
 // kept being charged. The "Account access" window reads and cancels the plan here.
 
-async function livePlans(uid: string) {
+// Plus a first payment still pending, which can turn into a live plan on its own.
+const canCharge = (status: string | null) => [...LIVE_PLAN_STATUSES, "incomplete"].includes(status ?? "");
+const hasEnded = (status: string) => status === "canceled" || status === "incomplete_expired";
+
+async function planRows(uid: string) {
   const { data, error } = await getSupabaseAdminClient()
     .from("subscriptions")
-    .select("id,plan_id")
+    .select("id,plan_id,status")
     .eq("user_id", uid)
-    .in("status", [...LIVE_PLAN_STATUSES])
     .order("updated_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+function failed(error: unknown) {
+  if (!(error instanceof PaymentError)) {
+    console.error("[operations/account-plan] failed", error instanceof Error ? error.message : "unknown");
+  }
+  return caughtFailure(error);
 }
 
 async function openInvoices(stripe: Stripe, subscriptionId: string) {
@@ -35,14 +45,14 @@ export async function GET(request: Request) {
     await requireAdminUserId();
     const uid = new URL(request.url).searchParams.get("uid") ?? "";
     if (!uuidPattern.test(uid)) return failure(400, "Choose an account.");
-    const rows = await livePlans(uid);
+    const rows = (await planRows(uid)).filter((row) => canCharge(row.status));
     const headers = { "Cache-Control": "no-store" };
     if (!rows.length) return NextResponse.json({ plan: null }, { headers });
     const stripe = getStripeClient();
     const invoices = (await Promise.all(rows.map((row) => openInvoices(stripe, row.id)))).flat();
     const name = plans.find((plan) => plan.id === rows[0].plan_id)?.name ?? rows[0].plan_id ?? "";
     return NextResponse.json({ plan: { name, openCharges: invoices.map(toCharge) } }, { headers });
-  } catch (error) { return caughtFailure(error); }
+  } catch (error) { return failed(error); }
 }
 
 /** Cancels every live plan of a suspended account now and voids what is still open. */
@@ -65,9 +75,10 @@ export async function POST(request: Request) {
 
     const admin = getSupabaseAdminClient();
     const stripe = getStripeClient();
-    const rows = await livePlans(uid);
     const unstoppable: ReturnType<typeof toCharge>[] = [];
-    for (const row of rows) {
+    // Every row, ended ones included: a retry after a half-done cancellation finds the
+    // plan already off in Stripe and still has the open invoice to void.
+    for (const row of await planRows(uid)) {
       const subscription = await stripe.subscriptions.retrieve(row.id);
       if (subscription.metadata?.uid && subscription.metadata.uid !== uid) {
         throw new PaymentError("This plan belongs to another account.", 409);
@@ -75,36 +86,41 @@ export async function POST(request: Request) {
       // Read before cancelling, void after: with the plan cancelled Stripe stops
       // collecting, so a void that fails cannot be followed by a new attempt.
       const invoices = await openInvoices(stripe, row.id);
-      if (subscription.status !== "canceled") await stripe.subscriptions.cancel(row.id);
+      const cancels = !hasEnded(subscription.status);
+      if (cancels) {
+        await stripe.subscriptions.cancel(row.id);
+        const { error } = await admin.from("subscriptions")
+          .update({ status: "canceled", updated_at: new Date().toISOString() }).eq("id", row.id);
+        // Stripe has the cancellation and the webhook re-syncs the row and the plan.
+        if (error) console.error("[operations/account-plan] mirror failed", error.message);
+      }
+      if (cancels || invoices.length) {
+        // Before the voids, so a failure there does not lose the record. Best effort,
+        // as in the admin refund: Stripe already did it.
+        const { error } = await admin.from("audit_log").insert({
+          id: randomUUID(),
+          action: "user.plan_cancelled",
+          actor_id: adminId,
+          target_type: "user",
+          target_id: uid,
+          summary: "Admin cancelled the plan of a suspended account",
+          metadata: { subscriptionId: row.id, openInvoiceIds: invoices.map((invoice) => invoice.id) },
+        });
+        if (error) console.error("[operations/account-plan] audit_log insert failed", error.message);
+      }
       for (const invoice of invoices) {
         try {
           await stripe.invoices.voidInvoice(invoice.id);
         } catch (error) {
-          // A charge already sent to the bank cannot be withdrawn (cards issued in India
-          // wait 26 hours in "processing"). The plan is off either way: say so, do not fail.
-          console.error("[operations/account-plan] void failed", invoice.id, error instanceof Error ? error.message : "unknown");
+          // Only a refusal is final: a charge already with the bank cannot be withdrawn (cards
+          // issued in India wait 26 hours in "processing"). A network failure goes back as an
+          // error, and trying again picks up from here.
+          if ((error as { type?: unknown } | null)?.type !== "StripeInvalidRequestError") throw error;
+          console.error("[operations/account-plan] void refused", invoice.id, (error as Error).message);
           unstoppable.push(toCharge(invoice));
         }
       }
-      const { error } = await admin.from("subscriptions")
-        .update({ status: "canceled", updated_at: new Date().toISOString() }).eq("id", row.id);
-      // Stripe has the cancellation and the webhook re-syncs the row and the plan.
-      if (error) console.error("[operations/account-plan] mirror failed", error.message);
-    }
-
-    if (rows.length) {
-      // Best effort, as in the admin refund: Stripe already did it.
-      const { error } = await admin.from("audit_log").insert({
-        id: randomUUID(),
-        action: "user.plan_cancelled",
-        actor_id: adminId,
-        target_type: "user",
-        target_id: uid,
-        summary: "Admin cancelled the plan of a suspended account",
-        metadata: { subscriptionIds: rows.map((row) => row.id), unstoppable },
-      });
-      if (error) console.error("[operations/account-plan] audit_log insert failed", error.message);
     }
     return NextResponse.json({ unstoppable });
-  } catch (error) { return caughtFailure(error); }
+  } catch (error) { return failed(error); }
 }

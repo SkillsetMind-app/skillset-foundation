@@ -100,7 +100,8 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
       setControl(await setAccountControl(uid, action, reason));
       setSaved(true);
       // Access first: if the plan fails, the person is already out and the button below retries.
-      if (plan && withPlan && action !== "restore") await cancelPlan();
+      // Only where the box was on screen: blocking the email of someone already suspended is not it.
+      if (plan && withPlan && action !== "restore" && !control.suspended) await cancelPlan();
     } catch (caught) {
       const message = caught && typeof caught === "object" && "message" in caught ? caught.message : null;
       setError(typeof message === "string" ? errors[message] ?? "saveError" : "saveError");
@@ -152,7 +153,7 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
       </InlineAlert> : null}
       {saved ? <div className="mt-5 grid gap-4">
         <InlineAlert tone="success">{t("accountControls.saved")}</InlineAlert>
-        <Button className="justify-self-end" onClick={close}>{t("accountControls.done")}</Button>
+        <Button className="justify-self-end" loading={busy} onClick={close}>{t("accountControls.done")}</Button>
       </div> : <form onSubmit={submit} className="mt-5 space-y-4">
         <fieldset disabled={busy || control.isSelf} className="grid gap-2">
           <legend className="mb-2 text-sm font-semibold">{t("accountControls.action")}</legend>
