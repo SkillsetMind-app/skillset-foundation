@@ -368,11 +368,9 @@ export function LearnDashboard({ seed = null }: { seed?: EnrollmentSeed | null }
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-ink-soft)]">
               {t("learn.dashboard.emptyBody")}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <MarketplaceLink className="button-solid px-4 py-2.5 text-sm">
-                {t("learn.dashboard.explorePrograms")}
-              </MarketplaceLink>
-            </div>
+            <MarketplaceLink className="button-solid mt-6 px-4 py-2.5 text-sm">
+              {t("learn.dashboard.explorePrograms")}
+            </MarketplaceLink>
           </div>
           <LearningPathsRows enrollments={enrollments} enrolledCourses={realCourses} />
         </div>

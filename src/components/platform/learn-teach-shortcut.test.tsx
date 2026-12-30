@@ -5,6 +5,7 @@ import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { MobileSidebarDrawer } from "@/components/platform/mobile-sidebar-drawer";
 import { PlatformHeader } from "@/components/platform/platform-header";
 import { PlatformNav } from "@/components/platform/platform-nav";
+import { RealCoursesProvider } from "@/components/site/real-courses";
 
 // Switching sides (learner <-> teacher). Before: a link at the bottom of the sidebar,
 // "Switch view" hidden in the avatar menu, and the public site shortcut opened a
@@ -180,5 +181,19 @@ describe("phone bottom bar: the shortcut is always the OTHER side", () => {
     const link = within(bar).getByRole("link", { name: label });
     expect(link).toHaveAttribute("href", href);
     expect(link).not.toHaveAttribute("target");
+  });
+});
+
+describe("phone bar", () => {
+  it("has the store only while it is open", () => {
+    const drawer = <I18nProvider initialLocale="en"><MobileSidebarDrawer open={false} onClose={vi.fn()} onOpen={vi.fn()} /></I18nProvider>;
+    const store = () => screen.queryAllByRole("link").filter((link) => link.getAttribute("href") === "/courses");
+
+    const { unmount } = render(drawer);
+    expect(store()).toHaveLength(0);
+    unmount();
+
+    render(<RealCoursesProvider value>{drawer}</RealCoursesProvider>);
+    expect(store()).toHaveLength(1);
   });
 });

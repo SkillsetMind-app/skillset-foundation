@@ -138,11 +138,9 @@ export function LearnCommunityHub() {
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-ink-soft)]">
           {t("learnWave2.communityHub.emptyDetail")}
         </p>
-        <div className="mt-6">
-          <MarketplaceLink className="button-solid px-4 py-2.5 text-sm">
-            {t("learnWave2.communityHub.explore")}
-          </MarketplaceLink>
-        </div>
+        <MarketplaceLink className="button-solid mt-6 px-4 py-2.5 text-sm">
+          {t("learnWave2.communityHub.explore")}
+        </MarketplaceLink>
       </section>
     );
   }

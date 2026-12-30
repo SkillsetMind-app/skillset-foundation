@@ -27,6 +27,7 @@ import { primaryRoleKey, type SkillsetUser } from "@/domain/auth";
 import { getPrimaryWorkspaceHref } from "@/lib/auth/routing";
 import { hasPermission } from "@/lib/permissions";
 import { subscribeToUserProfile } from "@/lib/data/user-profiles";
+import { useHasRealCourses } from "@/components/site/real-courses";
 
 type AccountMenuProps = {
   user: SkillsetUser;
@@ -80,6 +81,7 @@ function useDismissableLayer(
 
 export function AccountMenu({ onSignOut, user, branded = false, topBarSwitchHref }: AccountMenuProps) {
   const { t } = useTranslation();
+  const storeOpen = useHasRealCourses();
   const [isOpen, setIsOpen] = useState(false);
   const [currentPlanId, setCurrentPlanId] = useState<PlanId>("free");
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -344,7 +346,8 @@ export function AccountMenu({ onSignOut, user, branded = false, topBarSwitchHref
               label={t("account.myCredentials")}
               onNavigate={() => setIsOpen(false)}
             />
-            {!user.roles.includes("teacher") ? (
+            {/* Courses are saved from the store: closed, there is nothing to save. */}
+            {storeOpen && !user.roles.includes("teacher") ? (
               <MenuLink
                 href="/learn/wishlist"
                 icon={Heart}

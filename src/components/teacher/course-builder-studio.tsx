@@ -4312,7 +4312,7 @@ export function CourseBuilderStudio() {
             id="builder-sec-review"
             className={`${panelIn} mt-6 scroll-mt-24 rounded-lg border fine-rule bg-[var(--color-surface-soft)] p-5`}
           >
-            {/* The panel title already says "Publish to the marketplace.": a
+            {/* The panel title already says "Publish your product.": a
                 second 30 px title right below repeated the same thing. */}
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-accent-fg)]">
               {t("creatorEditor.builder.publish.title")}

@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe("the store", () => {
   it.each([["/courses", CoursesPage], ["/instructors", InstructorsPage]])("closed, %s leads to the home", async (_path, Page) => {
-    await expect(Page()).rejects.toThrow("redirect /");
+    await expect(Page()).rejects.toThrow(/^redirect \/$/);
   });
 
   it("open, shows the courses and the instructors", async () => {

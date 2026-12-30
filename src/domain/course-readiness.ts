@@ -219,8 +219,8 @@ export function getCourseReadiness(
     {
       id: "category",
       group: "page",
-      label: "Marketplace category",
-      hint: "Choose at least one marketplace category.",
+      label: "Category",
+      hint: "Choose at least one category.",
       done:
         normalizeCourseCategories([...(course.categories ?? []), course.category])
           .length > 0,
@@ -230,7 +230,7 @@ export function getCourseReadiness(
       id: "cover",
       group: "page",
       label: "Cover image",
-      hint: "Upload a cover — it fronts the product page and marketplace cards.",
+      hint: "Upload a cover — it fronts the product page.",
       done: Boolean(course.coverImageUrl),
       optional: true,
     },

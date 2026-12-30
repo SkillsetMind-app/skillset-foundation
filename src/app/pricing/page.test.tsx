@@ -91,6 +91,8 @@ describe("pricing page", () => {
     const pro = within(region).getByText("Pro").closest("article")!;
     expect(pro).toHaveTextContent("Creators with an established catalog.");
     expect(pro).toHaveTextContent("5 custom domains");
+    // The highlight only existed inside the store.
+    expect(region).not.toHaveTextContent(/marketplace/i);
     expect(pro).toHaveTextContent("Remove the SkillsetMind mark");
     expect(within(region).getByText("1 custom domain")).toBeInTheDocument();
     expect(within(region).getByText("Publish once your course passes the launch checks")).toBeInTheDocument();

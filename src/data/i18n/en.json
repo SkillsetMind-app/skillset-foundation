@@ -452,7 +452,7 @@
     },
     "hero": {
       "trust1Title": "Verified",
-      "trust1Desc": "Where required, professionals are verified before they can publish, and courses that break marketplace standards can be paused or removed.",
+      "trust1Desc": "Where required, professionals are verified before they can publish, and courses that break platform standards can be paused or removed.",
       "trust2Title": "Global",
       "trust2Desc": "Multi-currency checkout in 30 currencies via Stripe.",
       "trust3Title": "Verifiable",
@@ -2783,7 +2783,7 @@
         "storefront": "Storefront"
       },
       "basic": {
-        "description": "Identity shown across the marketplace and product page. Edit these fields in the Builder.",
+        "description": "Identity shown on the product page. Edit these fields in the Builder.",
         "title": "Title",
         "category": "Category",
         "allCategories": "All categories",
@@ -2852,7 +2852,7 @@
         "marketingDetail": "Pages, media, buyer messages, and promotions",
         "mediaDetail": "Course covers and delivery assets",
         "verification": "Professional verification",
-        "verificationDetail": "Credentials and marketplace admission"
+        "verificationDetail": "Credentials and admission"
       }
     },
     "overview": {
@@ -3072,7 +3072,7 @@
     "courseLoadError": "We could not load this course right now.",
     "offersUnavailable": "Offers are temporarily unavailable.",
     "notSelected": "Course not selected.",
-    "chooseCourse": "Open the marketplace and choose a creator-published course.",
+    "chooseCourse": "Open the link of the course you want to see.",
     "detailsUnavailable": "Course details are unavailable right now.",
     "connectionError": "We could not connect to the course catalog. Refresh the page or try again shortly.",
     "loadingCourse": "Loading course...",
@@ -3169,9 +3169,9 @@
     "loading": "Loading...",
     "createAccount": "Create account to enroll",
     "signInContinue": "Sign in to continue",
-    "sampleGuest": "“{title}” is a sample program and is not for sale.",
+    "sampleGuest": "“{title}” is a sample program, shown as an example of a course page.",
     "browseLive": "Browse live courses to enroll",
-    "sampleMember": "“{title}” is a sample program and is not for sale.",
+    "sampleMember": "“{title}” is a sample program, shown as an example of a course page.",
     "browseTitle": "Browse courses",
     "browseDescription": "Browse professional courses on SkillsetMind, with course communities, live sessions, and SkillsetMind Verified certificates.",
     "marketplace": "Marketplace",
@@ -3357,7 +3357,7 @@
       "creator_path": "Creator path",
       "create_account": "Create account",
       "draft_then_publish": "Draft, then publish when your launch checks pass.",
-      "creators_can_draft_after_verification": "Drafting courses in the studio is open. Publishing needs your professional verification approved (where required), and deterministic launch checks then protect marketplace quality without making every course wait for manual approval."
+      "creators_can_draft_after_verification": "Drafting courses in the studio is open. Publishing needs your professional verification approved (where required), and deterministic launch checks then protect course quality without making every course wait for manual approval."
     },
     "promise": {
       "fee_lock_for_24_months": "Fee-lock for 24 months",
@@ -3536,7 +3536,7 @@
       "trust_and_safety": "Trust and safety",
       "skillsetmind_is_built_around_controlled_course": "SkillsetMind is built around controlled course publication, protected student access, course payments that go straight to the creator's own Stripe account, moderation, and verifiable learning outcomes.",
       "verified_professionals": "Professional verification",
-      "skillsetmind_verifies_professional_eligibility_before_publication": "Where required, SkillsetMind reviews professional evidence before a creator publishes. Otherwise it is optional: a \"Verified professional\" badge means our team checked a license, or reviewed professional evidence, on the date shown. It does not cover course results or claims. Courses that break marketplace standards can be paused or removed.",
+      "skillsetmind_verifies_professional_eligibility_before_publication": "Where required, SkillsetMind reviews professional evidence before a creator publishes. Otherwise it is optional: a \"Verified professional\" badge means our team checked a license, or reviewed professional evidence, on the date shown. It does not cover course results or claims. Courses that break platform standards can be paused or removed.",
       "protected_access": "Protected access",
       "learning_workspaces_open_only_after_enrollment": "Learning workspaces open only after enrollment — no public links bypass paid access.",
       "refund_controls": "Refund controls",
@@ -3547,7 +3547,7 @@
       "skillsetmind_verified_certificates_carry_a_public": "SkillsetMind Verified certificates carry a public verification URL employers can check.",
       "no_platform_hold_on_creator_money": "No platform hold on creator money",
       "buyers_are_charged_on_the_creator": "Buyers are charged on the creator's own Stripe account, so SkillsetMind never holds or remits creator money and there is no platform clearing period. Stripe's own settlement and payout timing still applies — it depends on the creator's country and the payment method, and a new account waits on verification before its first payout. Orders, payments, refunds, and earnings stay tracked as distinct records.",
-      "a_marketplace_needs_rules_before_scale": "A marketplace needs rules before scale."
+      "a_marketplace_needs_rules_before_scale": "A platform needs rules before scale."
     },
     "fees": {
       "you_get_paid_directly": "You get paid directly",
@@ -3563,7 +3563,7 @@
       "payout_account": "Payout account",
       "creators_connect_stripe_before_selling_any": "Creators connect Stripe before selling any paid course. Checkout stays closed until your account can accept charges.",
       "currency": "Currency",
-      "marketplace_shows_usd_by_default_stripe": "Marketplace shows USD by default. Stripe Checkout presents local payment methods and currency where supported.",
+      "marketplace_shows_usd_by_default_stripe": "Prices show in USD by default. Stripe Checkout presents local payment methods and currency where supported.",
       "taxes": "Taxes",
       "stripe_tax_can_be_enabled_per": "Stripe Tax can be enabled per market when international volume justifies activation. Creators see the breakdown per sale in their earnings ledger — our record of the charge, our commission, and the Stripe fee as we compute it, not a balance we hold. Your Stripe dashboard remains the authority on the exact fee and on settlement.",
       "disputes_and_chargebacks": "Disputes and chargebacks",
@@ -3627,7 +3627,7 @@
           },
           "1": {
             "q": "How should I choose course categories?",
-            "a": "Choose the most specific category that matches the professional outcome first; it becomes the product's primary marketplace category. Add only genuinely relevant secondary categories so learners can discover the course without weakening its positioning."
+            "a": "Choose the most specific category that matches the professional outcome first; it becomes the product's primary category. Add only genuinely relevant secondary categories so learners can discover the course without weakening its positioning."
           },
           "2": {
             "q": "How do I set pricing for my course?",
@@ -3639,7 +3639,7 @@
           },
           "4": {
             "q": "How does publishing work?",
-            "a": "SkillsetMind verifies the professional, where required, rather than manually approving every course. Creators publish directly after the builder checks the course structure, price, payout setup, and public preview reference. After publication, SkillsetMind can pause or remove a course that breaks marketplace standards."
+            "a": "SkillsetMind verifies the professional, where required, rather than manually approving every course. Creators publish directly after the builder checks the course structure, price, payout setup, and public preview reference. After publication, SkillsetMind can pause or remove a course that breaks platform standards."
           }
         }
       },
@@ -4165,7 +4165,7 @@
           "tab": "Publish",
           "tabHelp": "Readiness and launch",
           "stageHelp": "Final checks",
-          "heading": "Publish to the marketplace.",
+          "heading": "Publish your product.",
           "help": "Your professional credential is the gate. Once the product checks pass, publishing opens sales and the public link immediately."
         }
       },
@@ -4201,7 +4201,7 @@
         "lessonTitleMissing": "Lesson {lesson} in module {module} needs a title before saving.",
         "price": "Use a valid non-negative price, or leave the field empty.",
         "installmentsSave": "Set a valid installment limit before saving.",
-        "category": "Choose at least one marketplace category before publishing.",
+        "category": "Choose at least one category before publishing.",
         "paidPrice": "Set a price above {zero}, or choose Free, before publishing.",
         "livePrice": "This product is live. Set a price above {zero}, or choose Free.",
         "installmentsPublish": "Set a valid installment limit before publishing.",
@@ -4358,9 +4358,9 @@
         "ready": "Course is ready to publish.",
         "title": "Publish readiness",
         "helpTopic": "Course publishing",
-        "help": "SkillsetMind verifies the professional, where required, rather than manually approving every course. Once these product checks pass (and your professional verification is approved, where required), you publish directly and the marketplace link opens right away.",
+        "help": "SkillsetMind verifies the professional, where required, rather than manually approving every course. Once these product checks pass (and your professional verification is approved, where required), you publish directly and the link of your page opens right away.",
         "optional": "Optional",
-        "checksHelp": "SkillsetMind gates the professional, not each course. Product, pricing, and payout checks run before the marketplace link opens.",
+        "checksHelp": "SkillsetMind gates the professional, not each course. Product, pricing, and payout checks run before the link of your page opens.",
         "finish": "Finish the publication checks to go live.",
         "fixPrice": "Fix the price in Pricing to publish.",
         "ownerOnly": "Only the course owner can publish it.",
@@ -4377,19 +4377,19 @@
       "details": {
         "title": "Course title",
         "categories": "Categories",
-        "categoriesHelp": "Required. Select up to five. The first selected category becomes the primary marketplace category.",
+        "categoriesHelp": "Required. Select up to five. The first selected category becomes the primary category.",
         "summary": "Description",
         "characters": "{count} characters",
         "minimumCharacters": "{count}/20 characters minimum for publication",
         "outcomes": "What learners will learn",
-        "outcomesHelp": "Concrete outcomes shown as the “What you’ll learn” list on the marketplace page. Aim for 4–6.",
+        "outcomesHelp": "Concrete outcomes shown as the “What you’ll learn” list on the course page. Aim for 4–6.",
         "outcomeLabel": "Learning outcome {index}",
         "removeOutcome": "Remove learning outcome {index}",
         "outcomePlaceholder": "Example: Launch a paid cohort course end to end",
         "noOutcomes": "No outcomes yet. Add the concrete results a student walks away with.",
         "addOutcome": "Add learning outcome",
         "outcomesMax": "You can list up to {max} outcomes.",
-        "help": "Keep the title specific, the category clear, and the description focused on learner outcomes. This copy will influence the marketplace page."
+        "help": "Keep the title specific, the category clear, and the description focused on learner outcomes. This copy will influence the course page."
       },
       "community": {
         "title": "Course community",
@@ -4468,10 +4468,10 @@
         "saved": "All changes saved"
       },
       "cover": {
-        "help": "Public artwork for the marketplace, the course page, and the student classroom hero. Recommended 16:9, under {limit}.",
+        "help": "Public artwork for the course page and the student classroom hero. Recommended 16:9, under {limit}.",
         "alt": "{title} cover",
         "course": "Course",
-        "emptyHelp": "Add a cover — it appears on the marketplace card, the course page, and the classroom."
+        "emptyHelp": "Add a cover — it appears on the course page and in the classroom."
       },
       "productTypes": {
         "communityOptional": "Optional: add lessons or files.",
@@ -4489,7 +4489,7 @@
     "assets": {
       "presets": {
         "module": "Vertical module cover (2:3). JPG, PNG or WebP.",
-        "course": "Public artwork for marketplace, course detail, and previews."
+        "course": "Public artwork for the course page and previews."
       },
       "errors": {
         "load": "We could not load course assets.",
@@ -4545,12 +4545,12 @@
           "hint": "Write a description with at least 20 characters."
         },
         "category": {
-          "label": "Marketplace category",
-          "hint": "Choose at least one marketplace category."
+          "label": "Category",
+          "hint": "Choose at least one category."
         },
         "cover": {
           "label": "Cover image",
-          "hint": "Upload a cover — it fronts the product page and marketplace cards."
+          "hint": "Upload a cover — it fronts the product page."
         },
         "module": {
           "label": "Module",
@@ -5471,9 +5471,9 @@
     "continues": "{detail} · continues in the builder",
     "titleRequired": "Give it a name (3+ characters).",
     "summaryRequired": "Write a description with at least 20 characters.",
-    "categoryRequired": "Choose a marketplace category.",
+    "categoryRequired": "Choose a category.",
     "creating": "Creating...",
-    "categoryError": "Choose at least one marketplace category.",
+    "categoryError": "Choose at least one category.",
     "duplicateError": "A product with this name already exists. Choose a more specific name.",
     "permissionError": "Course creation is blocked until creator setup is complete. Verify your email and accept Teacher Terms first.",
     "summaryError": "Add a description with at least 20 characters.",
@@ -5481,13 +5481,13 @@
     "activationError": "Activate your storefront to unlock publishing: a one-time activation fee, charged once per creator account, never per course.",
     "intro": "Choose what you deliver and give it a name. Price, content and publishing continue in the builder.",
     "privateDraft": "This creates a private draft. Nothing becomes visible or sellable before you publish, and publishing needs professional verification where required.",
-    "categoryHelp": "Categories decide where the product is listed in the marketplace and how SkillsetMind groups related expertise. Choose the most specific fit first; that first selection becomes the primary marketplace category.",
+    "categoryHelp": "Categories tell how SkillsetMind groups related expertise. Choose the most specific fit first; that first selection becomes the primary category.",
     "products": "My products",
     "newProduct": "New product",
     "title": "Create a product.",
     "productTitle": "Name",
     "promise": "Description",
-    "primaryCategory": "The first selection is the primary marketplace category.",
+    "primaryCategory": "The first selection is the primary category.",
     "activate": "Activate storefront",
     "beforeContinue": "Before you continue:",
     "categories": "Categories",
