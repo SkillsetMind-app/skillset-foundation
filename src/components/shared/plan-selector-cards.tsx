@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -77,7 +78,7 @@ export function PlanSelectorCards<TValue extends string>({
                     {option.title}
                   </span>
                   <span className="mt-2 block text-sm leading-6 text-[var(--color-ink-soft)]">
-                    {option.description}
+                    <Amounts>{option.description}</Amounts>
                   </span>
                 </span>
                 <span

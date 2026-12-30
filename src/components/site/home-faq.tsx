@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 
@@ -55,7 +56,7 @@ export async function HomeFaq() {
               </summary>
               <div className="px-5 pb-6">
                 <p className="text-[1.0625rem] leading-[1.6] text-[var(--color-ink)] md:text-lg">
-                  {t(`${key}.a`)}
+                  <Amounts>{t(`${key}.a`)}</Amounts>
                 </p>
                 {/* The same text on all six links: the question is used as the
                     description, for the screen reader's list of links. */}

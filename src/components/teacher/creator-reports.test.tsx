@@ -77,6 +77,7 @@ import { CreatorOpsHub } from "@/components/teacher/creator-ops-hub";
 import { TeacherStudioInsights } from "@/components/teacher/teacher-studio-insights";
 import type { Order } from "@/domain/order";
 import type { TeacherCourse } from "@/domain/teacher-course";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 // On the home the data arrives through props (Home reads once and passes it down).
 function HomeInsights() {
@@ -266,7 +267,7 @@ describe("Teacher reports", () => {
     // BRL has more orders in the period: it is the chart's currency.
     const chart = (await screen.findByRole("img", { name: "Teacher revenue chart" })).closest<HTMLElement>(".studio-chart-card")!;
     expect(within(chart).getByText("R$200", { selector: "strong" })).toBeInTheDocument();
-    expect(within(chart).getByText("Other currencies are not in this chart: $20.")).toBeInTheDocument();
+    expect(within(chart).getByText(wholeText("Other currencies are not in this chart: $20."))).toBeInTheDocument();
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
     expect(rows.map((row) => within(row).getAllByRole("cell")[2].textContent)).toEqual(["R$200", "$20"]);
     expect(document.body.textContent).not.toMatch(/\$220|R\$220|BRL 220|USD 220/);

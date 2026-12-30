@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import {
   ArrowRight,
   Banknote,
@@ -329,7 +330,7 @@ export function TeacherWalletPanel() {
             {t("teach.earnings.netEstimate")}
           </p>
           <p className="num mt-3 break-words text-3xl font-bold leading-tight text-white sm:text-4xl">
-            {money(financials.teacherNetByCurrency)}
+            <Amounts>{money(financials.teacherNetByCurrency)}</Amounts>
           </p>
           {/* One line beside the big number. The rest (charge on the teacher's
               account, Stripe's payout timing) is in "Learn more". */}
@@ -659,7 +660,7 @@ function BalanceRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg bg-white/10 px-4 py-3 text-sm text-white">
       <span className="text-[rgba(255,255,255,0.72)]">{label}</span>
-      <strong>{value}</strong>
+      <strong><Amounts>{value}</Amounts></strong>
     </div>
   );
 }
@@ -728,7 +729,7 @@ function LedgerRow({
         status={mapLedgerStatus(entry.status)}
         label={t(ledgerStatusKey(entry.status))}
       />
-      <span className="text-right text-sm font-black text-[var(--color-primary)] md:text-left">
+      <span translate="no" className="text-right text-sm font-black text-[var(--color-primary)] md:text-left">
         {formatMoney(entry.netAmountMinor, entry.currency, locale)}
       </span>
       <ArrowRight aria-hidden="true" size={15} strokeWidth={2} className="hidden text-[var(--color-ink-muted)] md:block" />

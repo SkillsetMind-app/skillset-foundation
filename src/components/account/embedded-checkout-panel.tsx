@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import {
   EmbeddedCheckout,
@@ -243,7 +244,7 @@ export function EmbeddedCheckoutPanel({
             {t(isYearly ? "billingCheckout.yearly" : "billingCheckout.monthly")}
           </p>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="display-title text-3xl tabular-nums text-[var(--color-primary)]">
+            <span translate="no" className="display-title text-3xl tabular-nums text-[var(--color-primary)]">
               {formatUsdWhole(Math.round(monthlyFigure), locale)}
             </span>
             <span className="text-xs font-semibold text-[var(--color-ink-soft)]">
@@ -251,8 +252,10 @@ export function EmbeddedCheckoutPanel({
             </span>
           </div>
           <p className="mt-1 text-xs tabular-nums text-[var(--color-ink-soft)]">
-            {t(isYearly ? "billingCheckout.billedYearly" : "billingCheckout.billedMonthly")
-              .replace("{amount}", () => formatUsdWhole(isYearly ? plan.yearlyUsd : plan.monthlyUsd, locale))}
+            <Amounts>
+              {t(isYearly ? "billingCheckout.billedYearly" : "billingCheckout.billedMonthly")
+                .replace("{amount}", () => formatUsdWhole(isYearly ? plan.yearlyUsd : plan.monthlyUsd, locale))}
+            </Amounts>
           </p>
         </div>
         {/* Small print in the summary at 12px (was 11px; the Stripe badge, 10px):
@@ -260,9 +263,9 @@ export function EmbeddedCheckoutPanel({
         <p className="mt-4 text-xs leading-5 text-[var(--color-ink-muted)]">
           {t("billingCheckout.commission").replace("{plan}", () => plan.name)}{" "}
           <strong className="text-[var(--color-ink)]">
-            {formatPlanCommission(plan)}
+            <Amounts>{formatPlanCommission(plan)}</Amounts>
           </strong>
-          {t("billingCheckout.processing")}
+          <Amounts>{t("billingCheckout.processing")}</Amounts>
         </p>
         {/* The renewal sentence arrives together with the server response: its
             place is reserved (four lines) in the meantime, so the summary does
@@ -272,7 +275,7 @@ export function EmbeddedCheckoutPanel({
         {error ? null : (
           <p className="mt-2 min-h-[5rem] text-xs font-semibold leading-5 text-[var(--color-ink)]">
             {trialDays !== null ? (
-              planDisclosure({ t, locale, plan, cycle, trial: trialDays > 0 })
+              <Amounts>{planDisclosure({ t, locale, plan, cycle, trial: trialDays > 0 })}</Amounts>
             ) : (
               <span aria-hidden="true" className="block animate-pulse space-y-2 pt-1">
                 <span className="block h-3 rounded-sm bg-[var(--color-surface-strong)]" />

@@ -7,6 +7,7 @@ import type { CourseAsset } from "@/domain/course-asset";
 import type { CourseEvent } from "@/domain/course-event";
 import type { TeacherCourse, TeacherCourseProductFormat } from "@/domain/teacher-course";
 import { updateTeacherCourseBuilder } from "@/lib/data/teacher-courses";
+import { amountAlone, wholeText } from "@/components/shared/amounts-test-helpers";
 
 // The builder adapts to the type saved at creation (courses.product_format):
 // community with optional lesson, event with the session in place of the lesson, e-book
@@ -357,7 +358,7 @@ describe("how will people pay", () => {
     expect(screen.queryByRole("textbox", { name: "Price per year" })).toBeNull();
     fireEvent.click(yearly);
     fireEvent.change(screen.getByRole("textbox", { name: "Price per year" }), { target: { value: "290" } });
-    expect(screen.getByText("They save $58 compared to 12 monthly payments.")).toBeInTheDocument();
+    expect(screen.getByText(wholeText("They save $58 compared to 12 monthly payments."))).toBeInTheDocument();
     // Manage reads the saved course: the link only appears with the monthly plan saved.
     expect(screen.queryByRole("link", { name: "Add the yearly plan" })).toBeNull();
     expect(await screen.findByRole("link", { name: "Add the yearly plan" }, { timeout: 4000 })).toHaveAttribute(
@@ -455,7 +456,7 @@ describe("how will people pay", () => {
       mocks.course = paid("course", paymentType, price, { status: "published" });
       renderBuilder("pricing");
 
-      expect(await screen.findByText(/^Your page charges \$97 \(One payment\)\./)).toBeInTheDocument();
+      expect(await screen.findByText(wholeText(/^Your page charges \$97 \(One payment\)\./))).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Change it in Other prices." })).toHaveAttribute(
         "href",
         "/teach/courses/course-1/manage?section=pricing",
@@ -471,7 +472,7 @@ describe("how will people pay", () => {
       renderBuilder("pricing");
 
       expect(await screen.findByRole("group", { name: /How will people pay\?/ })).toBeInTheDocument();
-      expect(screen.queryByText(/^Your page charges/)).toBeNull();
+      expect(screen.queryByText(wholeText(/^Your page charges/))).toBeNull();
     });
 
     // Without the list, the main price is unknown: the cards would only change the
@@ -487,7 +488,7 @@ describe("how will people pay", () => {
       expect(await screen.findByText("Couldn't load your prices.")).toHaveAttribute("role", "alert");
       expect(screen.queryByRole("group", { name: /How will people pay\?/ })).toBeNull();
       expect(screen.queryByRole("textbox", { name: /Price/ })).toBeNull();
-      expect(screen.queryByText("$97")).toBeNull();
+      expect(screen.queryByText(amountAlone("$97"))).toBeNull();
 
       // The same read, again, without reloading the page.
       stubOffers([]);
@@ -534,16 +535,16 @@ describe("how will people pay", () => {
       mocks.course = paid("course", "subscription_monthly", 2900);
       renderBuilder("pricing");
       await screen.findByRole("group", { name: /How will people pay\?/ });
-      expect(screen.getByText("$29 / month")).toBeInTheDocument();
+      expect(screen.getByText(wholeText("$29 / month"))).toBeInTheDocument();
 
       stubOffers([main]);
       fireEvent.focus(window);
 
-      expect(await screen.findByText(/^Your page charges \$97 \(One payment\)\./)).toBeInTheDocument();
+      expect(await screen.findByText(wholeText(/^Your page charges \$97 \(One payment\)\./))).toBeInTheDocument();
       expect(screen.queryByRole("group", { name: /How will people pay\?/ })).toBeNull();
       // The summary beside it also says what the page charges.
-      expect(screen.queryByText("$29 / month")).toBeNull();
-      expect(screen.getByText("$97")).toBeInTheDocument();
+      expect(screen.queryByText(wholeText("$29 / month"))).toBeNull();
+      expect(screen.getByText(amountAlone("$97"))).toBeInTheDocument();
     });
 
     // A re-read on focus that fails does not erase the good list from the screen: the notice with
@@ -552,14 +553,14 @@ describe("how will people pay", () => {
       stubOffers([main]);
       mocks.course = paid("course", "one_time", 9700, { status: "published" });
       renderBuilder("pricing");
-      expect(await screen.findByText(/^Your page charges \$97 \(One payment\)\./)).toBeInTheDocument();
+      expect(await screen.findByText(wholeText(/^Your page charges \$97 \(One payment\)\./))).toBeInTheDocument();
 
       vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) })));
       fireEvent.focus(window);
 
       expect(await screen.findByText("Couldn't refresh your prices. These are the last ones loaded.")).toHaveAttribute("role", "alert");
-      expect(screen.getByText(/^Your page charges \$97 \(One payment\)\./)).toBeInTheDocument();
-      expect(screen.getByText("$97")).toBeInTheDocument();
+      expect(screen.getByText(wholeText(/^Your page charges \$97 \(One payment\)\./))).toBeInTheDocument();
+      expect(screen.getByText(amountAlone("$97"))).toBeInTheDocument();
 
       // While it tries again, the notice stays, with the button waiting.
       let answer!: (value: unknown) => void;
@@ -571,7 +572,7 @@ describe("how will people pay", () => {
       expect(screen.getByRole("button", { name: "Try again" }).querySelectorAll('[class*="grid-area"]')).toHaveLength(2);
       await act(async () => answer({ ok: true, json: async () => ({ offers: [main] }) }));
       await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-      expect(screen.getByText(/^Your page charges \$97 \(One payment\)\./)).toBeInTheDocument();
+      expect(screen.getByText(wholeText(/^Your page charges \$97 \(One payment\)\./))).toBeInTheDocument();
     });
 
     // The kept list also feeds the Save rule: live product, charged
@@ -582,7 +583,7 @@ describe("how will people pay", () => {
       stubOffers([main]);
       mocks.course = paid("course", "one_time", 0, { status: "published" });
       renderBuilder("pricing");
-      expect(await screen.findByText(/^Your page charges \$97 \(One payment\)\./)).toBeInTheDocument();
+      expect(await screen.findByText(wholeText(/^Your page charges \$97 \(One payment\)\./))).toBeInTheDocument();
 
       vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) })));
       fireEvent.focus(window);

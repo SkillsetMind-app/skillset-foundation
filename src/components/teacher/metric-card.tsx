@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -66,12 +67,12 @@ export function MetricCard({
               : "num mt-3 break-words text-2xl font-bold leading-8 text-[var(--color-primary)]"
           }
         >
-          {value}
+          <Amounts>{value}</Amounts>
         </Item>
       )}
       {!loading && trend ? <div className="mt-2">{trend}</div> : null}
       {hint ? (
-        <Item className={srOnlyHint ? "sr-only" : "mt-2 text-xs leading-5 text-[var(--color-ink-soft)]"}>{hint}</Item>
+        <Item className={srOnlyHint ? "sr-only" : "mt-2 text-xs leading-5 text-[var(--color-ink-soft)]"}><Amounts>{hint}</Amounts></Item>
       ) : null}
     </Card>
   );

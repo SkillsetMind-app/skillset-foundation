@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import { getCourseCategoryLabel } from "@/lib/i18n/course-categories";
 import { getServerTranslation } from "@/lib/i18n/server";
 import type { Metadata } from "next";
@@ -370,7 +371,7 @@ export default async function CourseDetailPage({
                 did not say that the number below is the price. */}
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-accent-fg)]">{t("publicCourses.priceEyebrow")}</p>
             <p className="display-title mt-1 text-4xl leading-none text-[var(--color-primary)]">
-              {priceLabel}
+              <Amounts>{priceLabel}</Amounts>
             </p>
             <p className="mt-2 text-xs leading-5 text-[var(--color-ink-soft)]">
               {t(`publicCourses.demoMetadata.${course.id}.preview`)}
@@ -420,7 +421,7 @@ export default async function CourseDetailPage({
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-accent-fg)]">{t("publicCourses.priceEyebrow")}</p>
             <p className="display-title truncate text-xl leading-none text-[var(--color-primary)]">
-              {priceLabel}
+              <Amounts>{priceLabel}</Amounts>
             </p>
           </div>
           <Link

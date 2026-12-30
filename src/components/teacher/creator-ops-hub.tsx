@@ -332,7 +332,7 @@ export function CreatorOpsHub() {
                     <td className="py-2 pr-4 text-right tabular-nums">
                       {row.orders}
                     </td>
-                    <td className="py-2 pr-4 text-right font-semibold tabular-nums">
+                    <td translate="no" className="py-2 pr-4 text-right font-semibold tabular-nums">
                       {formatMoney(row.grossMinor, row.currency, locale, WHOLE)}
                     </td>
                     <td className="py-2 text-right tabular-nums">{row.refunds}</td>

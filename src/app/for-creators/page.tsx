@@ -1,3 +1,4 @@
+import { Amounts } from "@/components/shared/amounts";
 import { getServerTranslation } from "@/lib/i18n/server";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -66,7 +67,7 @@ export default async function ForCreatorsPage() {
           </div>
           <div className="sm:text-right">
             <p className="text-sm leading-6 text-[var(--color-ink-soft)]">
-              {t("publicPages.creators.buyers_are_charged_on_your_own")}
+              <Amounts>{t("publicPages.creators.buyers_are_charged_on_your_own")}</Amounts>
             </p>
             <Link
               href="/pricing"

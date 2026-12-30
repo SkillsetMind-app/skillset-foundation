@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { getCourseCategoryLabel } from "@/lib/i18n/course-categories";
 
 import { useTranslation } from "@/components/i18n/i18n-provider";
@@ -1216,7 +1217,7 @@ export function CreatorCourseDetail({
             // a discreet dash, instead of "Pricing unavailable" repeated at 36px.
             <span aria-hidden="true" className="text-[var(--color-ink-muted)]">—</span>
           ) : (
-            <span>{priceLabel}</span>
+            <span><Amounts>{priceLabel}</Amounts></span>
           )}
           {billingSuffix ? (
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-ink-soft)] [font-family:var(--font-sans)]">
@@ -1254,14 +1255,16 @@ export function CreatorCourseDetail({
                         {offer.name}
                       </span>
                       <span className="block text-xs text-[var(--color-ink-soft)]">
-                        {price
-                          ? price.amountMinor === 0
-                            ? t("publicCourses.free")
-                            : `${new Intl.NumberFormat(locale, {
-                                style: "currency",
-                                currency: price.currency,
-                              }).format(price.amountMinor / 100)}${interval}`
-                          : t("publicCourses.unavailableShort")}
+                        <Amounts>
+                          {price
+                            ? price.amountMinor === 0
+                              ? t("publicCourses.free")
+                              : `${new Intl.NumberFormat(locale, {
+                                  style: "currency",
+                                  currency: price.currency,
+                                }).format(price.amountMinor / 100)}${interval}`
+                            : t("publicCourses.unavailableShort")}
+                        </Amounts>
                       </span>
                     </span>
                   </label>
@@ -1303,7 +1306,7 @@ export function CreatorCourseDetail({
             course is not buying, so they do not read the notice. */}
         {subscriptionDisclosure && !viewerIsLearner ? (
           <p data-subscription-disclosure className="mt-6 text-sm leading-6 text-[var(--color-ink)]">
-            {subscriptionDisclosure}
+            <Amounts>{subscriptionDisclosure}</Amounts>
           </p>
         ) : null}
 
@@ -1343,7 +1346,7 @@ export function CreatorCourseDetail({
               data-cta-focus
               className="button-solid w-full justify-center px-5 py-2.5 text-sm"
             >
-              {enrollLabel}
+              <Amounts>{enrollLabel}</Amounts>
             </Link>
             <Link
               href={`/auth?mode=signin&returnTo=${encodeURIComponent(returnTo)}`}
@@ -1368,7 +1371,7 @@ export function CreatorCourseDetail({
                 disabled={isEnrollingFree}
                 className="button-solid mt-6 w-full px-5 py-2.5 text-sm"
               >
-                {cardActionLabel}
+                <Amounts>{cardActionLabel}</Amounts>
               </button>
             ) : (
               <>
@@ -1394,7 +1397,7 @@ export function CreatorCourseDetail({
                   aria-busy={accessPending || (checkoutEnabled && pricePending) || undefined}
                   className={`button-solid ${withdrawalConsentRequired && canCheckout && hasPaidPrice ? "mt-3" : "mt-6"} min-h-12 w-full px-5 py-3 text-base font-semibold`}
                 >
-                  {cardActionLabel}
+                  <Amounts>{cardActionLabel}</Amounts>
                 </button>
               </>
             )}
@@ -1538,7 +1541,7 @@ export function CreatorCourseDetail({
                 <span aria-hidden="true" className="text-[var(--color-ink-muted)]">—</span>
                 <span className="sr-only">{priceLabel}</span>
               </>
-            ) : priceLabel}
+            ) : <Amounts>{priceLabel}</Amounts>}
           </p>
         </div>
         {viewerIsLearner ? (

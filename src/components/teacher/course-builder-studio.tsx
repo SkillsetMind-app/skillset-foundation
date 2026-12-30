@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -3463,7 +3464,7 @@ export function CourseBuilderStudio() {
               {totalDurationMinutes > 0 ? (
                 <span>{t("creatorEditor.builder.summary.duration").replace("{duration}", () => formattedDuration)}</span>
               ) : null}
-              <span>{formattedPrice}</span>
+              <span><Amounts>{formattedPrice}</Amounts></span>
             </div>
           </div>
           )}
@@ -3758,9 +3759,11 @@ export function CourseBuilderStudio() {
                   {t("creatorEditor.builder.pricing.question")}
                 </p>
                 <p className="mt-2 text-sm text-[var(--color-ink)]">
-                  {t("creatorEditor.builder.pricing.offerCharges")
-                    .replace("{price}", () => formatMoney(chargedByOffer.amountMinor, chargedByOffer.currency))
-                    .replace("{model}", () => t(`creatorPanel.paymentType.${chargedByOffer.paymentType}`))}{" "}
+                  <Amounts>
+                    {t("creatorEditor.builder.pricing.offerCharges")
+                      .replace("{price}", () => formatMoney(chargedByOffer.amountMinor, chargedByOffer.currency))
+                      .replace("{model}", () => t(`creatorPanel.paymentType.${chargedByOffer.paymentType}`))}
+                  </Amounts>{" "}
                   <Link
                     href={`/teach/courses/${encodeURIComponent(courseId ?? "")}/manage?section=pricing`}
                     className="font-semibold text-[var(--color-primary)] underline"
@@ -3928,7 +3931,7 @@ export function CourseBuilderStudio() {
                         </label>
                         {splitPreview ? (
                           <p aria-live="polite" className="pb-3 text-sm font-semibold text-[var(--color-ink)]">
-                            {splitPreview}
+                            <Amounts>{splitPreview}</Amounts>
                           </p>
                         ) : null}
                       </div>
@@ -3966,12 +3969,14 @@ export function CourseBuilderStudio() {
                         </label>
                         {yearlySaving !== null ? (
                           <p aria-live="polite" className="text-sm font-semibold text-[var(--color-ink)]">
-                            {yearlySaving > 0
-                              ? t("creatorEditor.builder.pricing.yearlySaving").replace(
-                                  "{amount}",
-                                  () => formatMoney(yearlySaving),
-                                )
-                              : t("creatorEditor.builder.pricing.yearlyNoSaving")}
+                            <Amounts>
+                              {yearlySaving > 0
+                                ? t("creatorEditor.builder.pricing.yearlySaving").replace(
+                                    "{amount}",
+                                    () => formatMoney(yearlySaving),
+                                  )
+                                : t("creatorEditor.builder.pricing.yearlyNoSaving")}
+                            </Amounts>
                           </p>
                         ) : null}
                         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">
@@ -4334,7 +4339,7 @@ export function CourseBuilderStudio() {
                     ) : (
                       <Circle aria-hidden="true" size={13} strokeWidth={1.8} className="shrink-0 text-[var(--color-ink-muted)]" />
                     )}
-                    {item.label}
+                    <Amounts>{item.label}</Amounts>
                     {item.optional ? (
                       <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
                         {t("creatorEditor.builder.publish.optional")}

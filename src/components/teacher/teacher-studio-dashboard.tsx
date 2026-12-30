@@ -39,6 +39,7 @@ import { rowToTeacherCourse } from "@/lib/data/published-courses";
 import type { StudioSeed } from "@/lib/data/server/studio-home";
 import { subscribeToTeacherCourses } from "@/lib/data/teacher-courses";
 import { logSubscriptionError } from "@/lib/data/subscription-error";
+import { Amounts } from "@/components/shared/amounts";
 
 type ProductFilter = "all" | "draft" | "published" | "in_review" | "other";
 
@@ -515,7 +516,7 @@ function StudioNextSteps({
                   </span>
                   <strong className="mt-2 text-sm text-[var(--color-ink)]">{step.label}</strong>
                   <small className="mt-1 text-xs leading-5 text-[var(--color-ink-soft)]">
-                    {step.detail}
+                    <Amounts>{step.detail}</Amounts>
                   </small>
                 </>
               );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { ArrowLeft, Shield } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
@@ -192,10 +193,15 @@ export function OpsUserDossierPanel({ uid }: { uid: string }) {
     <ul className="grid gap-1">
       {groups.map((group) => (
         <li key={`${group.status}-${group.currency}`} className="flex flex-wrap items-center gap-2">
-          <StatusChip status={group.status ?? "unknown"} /> {group.n} · {formatMinor(group.amount_minor, group.currency, locale)}
-          {group.refunded_minor > 0
-            ? ` · ${t(`${copy}.refunded`).replace("{amount}", () => formatMinor(group.refunded_minor, group.currency, locale))}`
-            : ""}
+          <StatusChip status={group.status ?? "unknown"} />
+          <Amounts>
+            {joined(
+              String(group.n),
+              formatMinor(group.amount_minor, group.currency, locale),
+              group.refunded_minor > 0
+                && t(`${copy}.refunded`).replace("{amount}", () => formatMinor(group.refunded_minor, group.currency, locale)),
+            )}
+          </Amounts>
         </li>
       ))}
     </ul>
@@ -273,7 +279,7 @@ export function OpsUserDossierPanel({ uid }: { uid: string }) {
                 <li key={order.id} className={rowClass}>
                   {order.course_title ?? order.id}
                   {order.status ? <StatusChip status={order.status} /> : null}
-                  <span className="tabular-nums">{joined(formatMinor(order.amount_minor ?? 0, order.currency, locale), date(order.created_at))}</span>
+                  <span className="tabular-nums"><Amounts>{joined(formatMinor(order.amount_minor ?? 0, order.currency, locale), date(order.created_at))}</Amounts></span>
                 </li>
               ))}
             </ul>

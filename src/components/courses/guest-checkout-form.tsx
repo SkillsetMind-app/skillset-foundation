@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 
@@ -231,7 +232,7 @@ export function GuestCheckoutForm({
           disabled={disabled || isSubmitting || isGoogleLoading}
           className="button-solid min-h-12 w-full justify-center px-5 py-3 text-base font-semibold"
         >
-          {isSubmitting ? t("publicCourses.openingCheckout") : submitLabel}
+          {isSubmitting ? t("publicCourses.openingCheckout") : <Amounts>{submitLabel}</Amounts>}
         </button>
         {showCoupon ? <CouponField value={couponCode} onChange={setCouponCode} /> : null}
         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">{t("guestCheckout.form.accessByEmail")}</p>

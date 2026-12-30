@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import {
   EmbeddedCheckout,
@@ -199,7 +200,7 @@ export function ActivationCheckoutPanel({ courseId = null }: { courseId?: string
             {t("activationCheckout.oneTimeFee")}
           </p>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="num text-3xl font-bold text-[var(--color-primary)]">
+            <span translate="no" className="num text-3xl font-bold text-[var(--color-primary)]">
               {formatUsdWhole(activationFeeUsd, locale)}
             </span>
             <span className="text-xs font-semibold text-[var(--color-ink-soft)]">
@@ -212,8 +213,8 @@ export function ActivationCheckoutPanel({ courseId = null }: { courseId?: string
         </Card>
         <p className="mt-4 text-[11px] leading-5 text-[var(--color-ink-muted)]">
           {t("activationCheckout.commissionBefore")}{" "}
-          <strong className="text-[var(--color-ink)]">{basicCommission}</strong>{" "}
-          {t("activationCheckout.commissionAfter")}
+          <strong className="text-[var(--color-ink)]"><Amounts>{basicCommission}</Amounts></strong>{" "}
+          <Amounts>{t("activationCheckout.commissionAfter")}</Amounts>
         </p>
         <p className="mt-3 text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
           {t("activationCheckout.poweredBy")}

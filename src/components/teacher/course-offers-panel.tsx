@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -319,9 +320,11 @@ export function CourseOffersPanel({
                   ) : null}
                 </p>
                 <p className="text-xs text-[var(--color-ink-muted)]">
-                  {price
-                    ? `${money(price.amountMinor, price.currency)} · ${paymentTypeLabel(price.paymentType)}`
-                    : t("creatorPanel.offers.noPrice")}
+                  <Amounts>
+                    {price
+                      ? `${money(price.amountMinor, price.currency)} · ${paymentTypeLabel(price.paymentType)}`
+                      : t("creatorPanel.offers.noPrice")}
+                  </Amounts>
                   {offer.publicCode
                     ? ` · ${t("creatorPanel.offers.code").replace("{code}", offer.publicCode)}`
                     : ""}
@@ -442,9 +445,11 @@ export function CourseOffersPanel({
           </label>
           {mainPriceFirst && coursePricing && !loading ? (
             <p className="text-xs leading-5 text-[var(--color-ink-soft)] sm:col-span-2">
-              {t("creatorPanel.offers.firstIsMain")
-                .replace("{price}", () => money(coursePricing.amountMinor, coursePricing.currency))
-                .replace("{model}", () => paymentTypeLabel(coursePricing.paymentType ?? "one_time"))}
+              <Amounts>
+                {t("creatorPanel.offers.firstIsMain")
+                  .replace("{price}", () => money(coursePricing.amountMinor, coursePricing.currency))
+                  .replace("{model}", () => paymentTypeLabel(coursePricing.paymentType ?? "one_time"))}
+              </Amounts>
             </p>
           ) : null}
           <div className="sm:col-span-2">

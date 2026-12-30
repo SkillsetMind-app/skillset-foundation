@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PricingPage from "@/app/pricing/page";
 import { publicPlans } from "@/data/plans";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { amountAlone, wholeText } from "@/components/shared/amounts-test-helpers";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 
@@ -57,15 +58,15 @@ describe("pricing page", () => {
 
     const grid = within(screen.getByRole("region", { name: "Plan comparison" }));
     for (const plan of publicPlans) {
-      expect(grid.getByText(`$${plan.monthlyUsd}`).className).toContain("text-4xl");
+      expect(grid.getByText(amountAlone(`$${plan.monthlyUsd}`)).className).toContain("text-4xl");
       expect(grid.getByText(`${plan.commissionPercent}%`).className).not.toContain("text-4xl");
     }
-    expect(grid.getByText("$89")).toBeInTheDocument();
+    expect(grid.getByText(amountAlone("$89"))).toBeInTheDocument();
     // Only the three plans on offer: no Free card, no Enterprise.
     expect(grid.queryByText("Free")).not.toBeInTheDocument();
     expect(grid.queryByText("Enterprise")).not.toBeInTheDocument();
     // Pro is 0%: no fixed part, and the Stripe caveat instead.
-    expect(grid.getAllByText("+ $0.30 per sale")).toHaveLength(2);
+    expect(grid.getAllByText(wholeText("+ $0.30 per sale"))).toHaveLength(2);
     expect(grid.getByText("commission. Card processing by Stripe still applies.").closest("article")).toHaveTextContent("Pro");
     expect(grid.queryByText(/no subscription/i)).not.toBeInTheDocument();
     expect(grid.getByText("Recommended").closest("article")).toHaveTextContent("Starter");

@@ -5,6 +5,7 @@ import { OpsUserDossierPanel } from "@/components/admin/ops-user-dossier";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import type { OpsUserDossier } from "@/lib/data/ops-users";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("@/lib/data/ops-users", () => ({ getOpsUserDossier: mocks.get }));
@@ -80,7 +81,7 @@ describe("OpsUserDossierPanel", () => {
     expect(mocks.get).toHaveBeenCalledWith("u-2");
     expect(screen.getAllByText("Blocked").length).toBeGreaterThan(0);
     expect(screen.getByText(/\$97\.00/)).toBeInTheDocument();
-    expect(screen.getByText(/\$48\.50 refunded/)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(/\$48\.50 refunded/))).toBeInTheDocument();
     expect(screen.getByText(/Mass spam/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to users" })).toHaveAttribute("href", "/ops?tab=users");
   });

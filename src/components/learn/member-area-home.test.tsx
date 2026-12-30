@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { MemberAreaHomeView } from "@/components/learn/member-area-home";
 import type { MemberAreaHome } from "@/lib/data/member-areas";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 const mocks = vi.hoisted(() => {
   const replace = vi.fn();
@@ -181,8 +182,8 @@ describe("MemberAreaHomeView", () => {
       ],
     });
     renderView();
-    expect(await screen.findByText("$19.00 / month")).toBeTruthy();
-    expect(screen.getByText("$190.00 / year")).toBeTruthy();
+    expect(await screen.findByText(wholeText("$19.00 / month"))).toBeTruthy();
+    expect(screen.getByText(wholeText("$190.00 / year"))).toBeTruthy();
   });
 
   it("a read error asks for another try", async () => {

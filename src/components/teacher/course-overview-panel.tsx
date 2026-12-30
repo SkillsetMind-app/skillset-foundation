@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import Link from "next/link";
 import { AlertTriangle, ExternalLink, Eye } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -56,7 +57,7 @@ export function StatCard({
         {label}
       </p>
       <p className={compact ? "mt-2 break-words text-xl font-semibold text-[var(--color-ink)]" : "mt-2 text-3xl font-bold tracking-[-0.04em] text-[var(--color-primary)]"}>
-        {value}
+        <Amounts>{value}</Amounts>
       </p>
       <p className="mt-2 text-xs leading-5 text-[var(--color-ink-soft)]">{hint}</p>
     </Card>

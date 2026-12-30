@@ -241,7 +241,7 @@ export function SaleDetail({ orderId }: SaleDetailProps) {
                 <p className="text-xs uppercase tracking-[0.18em] text-[var(--color-ink-soft)]">
                   {t(refundedMinor > 0 ? "saleDetail.netAfterRefund" : "saleDetail.net")}
                 </p>
-                <p className="num mt-1 text-3xl font-bold text-[var(--color-primary)]">
+                <p translate="no" className="num mt-1 text-3xl font-bold text-[var(--color-primary)]">
                   {money(headlineMinor)}
                 </p>
               </div>
@@ -250,7 +250,7 @@ export function SaleDetail({ orderId }: SaleDetailProps) {
               {figures.map(([label, value]) => (
                 <div key={label} className="flex flex-wrap gap-x-2">
                   <p className="text-[var(--color-ink-soft)]">{label}</p>
-                  <p className="num font-semibold text-[var(--color-ink)]">{value}</p>
+                  <p translate="no" className="num font-semibold text-[var(--color-ink)]">{value}</p>
                 </div>
               ))}
             </div>

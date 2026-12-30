@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 
 import { Search } from "lucide-react";
@@ -131,7 +132,7 @@ export function HelpCenter({ categories }: HelpCenterProps) {
                       {item.q}
                     </h3>
                     <p className="mt-3 text-sm leading-7 text-[var(--color-ink-soft)]">
-                      {item.a}
+                      <Amounts>{item.a}</Amounts>
                     </p>
                   </article>
                 ))}

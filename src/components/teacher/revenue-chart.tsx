@@ -1,5 +1,6 @@
 "use client";
 
+import { Amounts } from "@/components/shared/amounts";
 import type { ReactNode } from "react";
 
 import { useTranslation } from "@/components/i18n/i18n-provider";
@@ -79,7 +80,7 @@ export function RevenueChart({
           {/* The total is the aggregate, not the value of the last point. Outside the SVG,
               it can wrap to a new line without being cut off. */}
           {points.length > 0 && totalMinor ? (
-            <strong className="num mt-1 block max-w-full break-all text-3xl font-bold text-[var(--color-primary)]">
+            <strong translate="no" className="num mt-1 block max-w-full break-all text-3xl font-bold text-[var(--color-primary)]">
               {totalLabel}
             </strong>
           ) : null}
@@ -100,6 +101,7 @@ export function RevenueChart({
             {chart.yLabels.map((label, index) => (
               <span
                 key={index}
+                translate="no"
                 className="absolute right-0 -translate-y-1/2 whitespace-nowrap text-xs font-semibold tabular-nums text-[var(--color-ink-muted)]"
                 style={{ top: percent(label.y, chart.height) }}
               >
@@ -188,7 +190,7 @@ export function RevenueChart({
           )}
         </div>
         {note ? (
-          <p className="mt-3 text-xs leading-5 text-[var(--color-ink-soft)]">{note}</p>
+          <p className="mt-3 text-xs leading-5 text-[var(--color-ink-soft)]"><Amounts>{note}</Amounts></p>
         ) : null}
 
         {unavailableLabel ? (
