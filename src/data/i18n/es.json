@@ -1692,7 +1692,7 @@
       "contactSupport": "Contactar con soporte",
       "myLearning": "Mi aprendizaje",
       "emptyTitle": "Tu panel de aprendizaje está listo.",
-      "emptyBody": "Inscríbete en tu primer curso para empezar. Cuando te inscribes desde el marketplace, el curso aparece aquí con su espacio de aprendizaje privado.",
+      "emptyBody": "Inscríbete en tu primer curso para empezar. Aparece aquí con su espacio de aprendizaje privado.",
       "explorePrograms": "Explorar programas",
       "viewPlatformOverview": "Ver resumen de la plataforma",
       "percentComplete": "{percent}% completado",
@@ -2713,8 +2713,8 @@
         "draft": "Borrador privado: solo tú puedes ver este curso. Completa la lista y publícalo cuando esté listo.",
         "in_review": "Estado de revisión heredado: abre el creador para completar las verificaciones y publicar directamente.",
         "needs_changes": "Se pidieron cambios anteriormente. Atiende la nota, actualiza el curso y publícalo cuando esté listo.",
-        "published": "Publicado en el marketplace. Los alumnos ya pueden inscribirse.",
-        "inactive": "Oculto del marketplace. Un profesional aprobado puede volver a publicarlo directamente."
+        "published": "Publicado. Los alumnos ya pueden inscribirse.",
+        "inactive": "No publicado. Un profesional aprobado puede volver a publicarlo directamente."
       },
       "price": {
         "perMonth": "{amount} / mes",
@@ -3078,7 +3078,7 @@
     "loadingCourse": "Cargando curso...",
     "unavailable": "Curso no disponible.",
     "notFound": "Curso no encontrado.",
-    "notListed": "Este curso puede no estar disponible o haber salido del catálogo.",
+    "notListed": "Este curso puede no estar disponible o ya no estar publicado.",
     "pricingUnavailable": "Precio no disponible",
     "loadingPricing": "Cargando precio...",
     "offerUnavailable": "Oferta no disponible",
@@ -3169,9 +3169,9 @@
     "loading": "Cargando...",
     "createAccount": "Crea una cuenta para inscribirte",
     "signInContinue": "Inicia sesión para continuar",
-    "sampleGuest": "“{title}” es un programa de muestra. Explora el catálogo para inscribirte en un curso publicado por un experto independiente.",
+    "sampleGuest": "“{title}” es un programa de muestra y no está a la venta.",
     "browseLive": "Explora cursos disponibles para inscribirte",
-    "sampleMember": "“{title}” es un programa de muestra del catálogo de SkillsetMind. Abre el catálogo para inscribirte en cursos publicados por expertos independientes.",
+    "sampleMember": "“{title}” es un programa de muestra y no está a la venta.",
     "browseTitle": "Explorar cursos",
     "browseDescription": "Explora cursos profesionales en SkillsetMind, con comunidades, sesiones en vivo y certificados SkillsetMind Verified.",
     "marketplace": "Catálogo",
@@ -3264,7 +3264,7 @@
     },
     "previewInside": "Mira lo que incluye.",
     "paymentErrors": {
-      "invalidCourse": "Abre este curso desde el catálogo y vuelve a intentarlo.",
+      "invalidCourse": "Abre la página de este curso y vuelve a intentarlo.",
       "courseUnavailable": "Este curso no está disponible para comprar en este momento.",
       "ownCourse": "No puedes comprar tu propio curso.",
       "priceUnavailable": "Este curso todavía no tiene un precio de compra.",
@@ -3490,14 +3490,14 @@
         "tagline": "Una comisión más baja cuando vendes todos los meses.",
         "audience": "Creadores que venden todos los meses.",
         "highlight0": "4.9% + $0.30 por venta",
-        "highlight1": "1 dominio propio y 1 destacado en el marketplace",
+        "highlight1": "1 dominio propio",
         "highlight2": "La facturación anual ahorra aproximadamente un 17%"
       },
       "pro": {
         "tagline": "0% de comisión en Pro. El procesamiento de tarjetas de Stripe se sigue aplicando.",
         "audience": "Creadores con un catálogo consolidado.",
         "highlight0": "0% de comisión (el procesamiento de tarjetas de Stripe se sigue aplicando)",
-        "highlight1": "5 dominios propios y 5 destacados en el marketplace",
+        "highlight1": "5 dominios propios",
         "highlight2": "Quita la marca SkillsetMind"
       },
       "plus": {
@@ -3521,7 +3521,7 @@
     },
     "how": {
       "discover": "Descubre",
-      "learners_browse_the_marketplace_by_category": "Los alumnos exploran el catálogo por categoría, ven lecciones de muestra y leen los perfiles de los creadores.",
+      "learners_browse_the_marketplace_by_category": "Los alumnos abren la página de tu curso, ven lecciones de muestra y leen tu perfil de creador.",
       "enroll": "Inscríbete",
       "multi_currency_checkout_charged_straight_to": "Pagos en varias monedas que se cobran directamente en la cuenta de Stripe del creador: SkillsetMind nunca intermedia el dinero. El acceso se activa solo después de confirmarse el pago.",
       "learn": "Aprende",
@@ -3768,8 +3768,8 @@
       "pathLead": "Podrás hacer ambas cosas después. Esto define tu primer panel.",
       "studentPath": "Quiero aprender",
       "teacherPath": "Quiero enseñar",
-      "studentPathDescription": "Explora programas, inscríbete, únete a comunidades y obtén credenciales.",
-      "teacherPathDescription": "Crea cursos, publícalos en el catálogo y vende en todo el mundo.",
+      "studentPathDescription": "Inscríbete en programas, únete a comunidades y obtén credenciales.",
+      "teacherPathDescription": "Crea cursos, publícalos en tu propia página y vende en todo el mundo.",
       "professionTitle": "¿Qué describe mejor tu trabajo?",
       "professionLead": "Esto le indica a SkillsetMind a qué te dedicas.",
       "discoveryTitle": "¿Dónde conociste SkillsetMind?",
@@ -5771,7 +5771,7 @@
       "enrollmentError": "No pudimos confirmar tu matrícula en este curso.",
       "courseError": "No pudimos cargar el espacio de este curso.",
       "notSelected": "No has seleccionado un curso.",
-      "notSelectedDetail": "Abre Mi aprendizaje desde una tarjeta de matrícula o vuelve al catálogo.",
+      "notSelectedDetail": "Abre Mi aprendizaje desde una tarjeta de matrícula.",
       "disconnected": "El acceso a los cursos no está conectado.",
       "disconnectedDetail": "No se pueden cargar tus cursos en este momento. Actualiza la página o contacta con soporte si el problema continúa.",
       "unavailable": "Curso no disponible.",
@@ -5900,7 +5900,7 @@
     "wishlist": {
       "eyebrow": "Cursos guardados",
       "title": "Tu lista de cursos favoritos.",
-      "description": "Guarda programas del catálogo y vuelve aquí antes de matricularte."
+      "description": "Guarda programas y vuelve aquí antes de matricularte."
     },
     "onboarding": {
       "metadataTitle": "Configura tu cuenta | SkillsetMind"
@@ -5928,7 +5928,7 @@
       "loading": "Cargando cursos guardados...",
       "eyebrow": "Cursos guardados",
       "emptyTitle": "Elige tus favoritos antes de matricularte.",
-      "emptyDetail": "Guarda cursos del catálogo y vuelve aquí cuando quieras comparar opciones o empezar a aprender.",
+      "emptyDetail": "Guarda cursos y vuelve aquí cuando quieras comparar opciones o empezar a aprender.",
       "explore": "Explorar cursos",
       "view": "Ver curso",
       "removing": "Quitando...",

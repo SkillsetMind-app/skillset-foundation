@@ -241,43 +241,9 @@ export function anonymousReadClient({ timeoutMs, revalidate }: { timeoutMs: numb
   });
 }
 
-/**
- * Is there at least ONE real published course? Decides the home's course strip and
- * the sitemap's /courses.
- *
- * - Anonymous client, no cookie: a visitor's expired token does not become a 401
- *   and does not make their section disappear. `courses_select_public` allows published.
- * - Internal test courses are filtered out in the SQL, by the same prefixes as the
- *   store predicate, and one row is enough.
- * - The response stays 5 min in Next's data cache and the read gives up at
- *   1.5 s: the home does not wait for the database on every visit.
- * - No retry: postgrest-js repeats GET 3 times (1 s, 2 s, 4 s) and only
- *   gives up right away on AbortError — the deadline blows up with TimeoutError, so
- *   a silent database held each route ~13 s.
- * - React `cache`: layout, page and footer ask in the same request and the
- *   database answers once (fetch with `signal` is not deduplicated by Next).
- * - A failure counts as "no" (the section disappears, the page does not break) and goes to the log.
- */
-export const hasRealPublishedCourse = cache(async (): Promise<boolean> => {
-  try {
-    const { data, error } = await anonymousReadClient({ timeoutMs: 1_500, revalidate: 300 })
-      .from("courses")
-      .select("id")
-      .eq("status", "published")
-      .not("id", "like", `${INTERNAL_COURSE_ID_PREFIX}%`)
-      .not("title", "like", `${INTERNAL_COURSE_TITLE_PREFIX}%`)
-      .limit(1);
-    if (error) throw error;
-    return (data?.length ?? 0) > 0;
-  } catch (error) {
-    console.error("[public-course] hasRealPublishedCourse failed", error);
-    return false;
-  }
-});
-
-// Open storefront (the owner's decision, Nov 13, 2026): the "The marketplace" section of the
-// home and the doors to the store (menu, footer, shortcuts) only show up with a
-// real storefront. Below that, they disappear by themselves; /courses stays up.
+// The store is closed (the owner's decision, Dec 30, 2026): no page, no door, and nothing that tells
+// how many courses exist. Opening it takes MARKETPLACE_ENABLED=true on the server; from there the
+// Nov 13 rule below still decides. Each product page stays up: that is where creators sell.
 export const MARKETPLACE_MIN_COURSES = 12;
 export const MARKETPLACE_MIN_TEACHERS = 5;
 
@@ -286,11 +252,20 @@ export function marketplaceIsOpen(ownerIds: ReadonlyArray<string | null>): boole
 }
 
 /**
- * Does the store have enough real published courses to become a storefront? Same
- * anonymous, cached read as hasRealPublishedCourse; a failure counts as
- * closed — the home never breaks because of it.
+ * Is the store open? Every door reads this answer (RealCoursesProvider in the root layout).
+ *
+ * - Anonymous client, no cookie: a visitor's expired token does not become a 401.
+ *   `courses_select_public` allows published.
+ * - Internal test courses are filtered out in the SQL, by the same prefixes as the
+ *   store predicate.
+ * - The response stays 5 min in Next's data cache and the read gives up at
+ *   1.5 s, without retry: no page waits for the database on every visit.
+ * - React `cache`: layout, page and footer ask in the same request and the
+ *   database answers once (fetch with `signal` is not deduplicated by Next).
+ * - A failure counts as closed and goes to the log.
  */
 export const isMarketplaceOpen = cache(async (): Promise<boolean> => {
+  if (process.env.MARKETPLACE_ENABLED !== "true") return false;
   try {
     const { data, error } = await anonymousReadClient({ timeoutMs: 1_500, revalidate: 300 })
       .from("courses")

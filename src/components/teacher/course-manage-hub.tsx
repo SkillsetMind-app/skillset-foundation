@@ -69,6 +69,7 @@ import {
 } from "@/lib/data/teacher-courses";
 import { fetchCourseAssets } from "@/lib/data/course-assets";
 import { subscribeToTeacherCourseEvents } from "@/lib/data/course-events";
+import { useHasRealCourses } from "@/components/site/real-courses";
 
 // Per-course management central (Hotmart-style "product hub"): one place with
 // the publish checklist, the course's real settings, and the commerce surfaces.
@@ -339,6 +340,7 @@ function MarketplaceHighlightPanel({
 
 export function CourseManageHub({ courseId }: { courseId: string }) {
   const { user } = useAuth();
+  const storeOpen = useHasRealCourses();
   const { t, locale } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -957,7 +959,7 @@ export function CourseManageHub({ courseId }: { courseId: string }) {
             <CourseOverviewPanel course={course} />
           ) : null}
 
-          {section === "overview" ? (
+          {section === "overview" && storeOpen ? (
             <MarketplaceHighlightPanel
               course={course}
               planId={planId}

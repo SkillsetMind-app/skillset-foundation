@@ -10,6 +10,7 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 import type { Enrollment, EnrollmentCommunityCard } from "@/domain/enrollment";
 import { communityEnrollmentCourseIds, createEnrollmentCommunityCards } from "@/domain/enrollment";
 import { getCommunityCourseIds, subscribeToUserEnrollments } from "@/lib/data/enrollments";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 const NO_COURSES: ReadonlySet<string> = new Set();
 // The search only shows from 3 communities up: with one or two it was a whole
@@ -138,9 +139,9 @@ export function LearnCommunityHub() {
           {t("learnWave2.communityHub.emptyDetail")}
         </p>
         <div className="mt-6">
-          <Link href="/courses" className="button-solid px-4 py-2.5 text-sm">
+          <MarketplaceLink className="button-solid px-4 py-2.5 text-sm">
             {t("learnWave2.communityHub.explore")}
-          </Link>
+          </MarketplaceLink>
         </div>
       </section>
     );

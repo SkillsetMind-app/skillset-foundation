@@ -13,6 +13,11 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: st
 vi.mock("@/components/site/site-nav", () => ({ SiteNav: () => null }));
 vi.mock("@/components/site/site-footer", () => ({ SiteFooter: () => null }));
 vi.mock("@/components/instructors/instructors-directory", () => ({ InstructorsDirectory: () => null }));
+// The directory only exists while the store is open.
+vi.mock("@/lib/data/server/public-course", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/data/server/public-course")>(),
+  isMarketplaceOpen: async () => true,
+}));
 // A profile that is not found: the metadata falls back to the translated generic label.
 vi.mock("@/lib/data/server/public-profile", () => ({ getPublicProfileByRef: async () => null, listCreatorCourses: async () => [] }));
 afterEach(() => { cleanup(); state.locale = "es"; });

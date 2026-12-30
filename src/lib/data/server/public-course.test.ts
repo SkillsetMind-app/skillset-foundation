@@ -1,5 +1,5 @@
 import { AuthError, AuthSessionMissingError } from "@supabase/supabase-js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The fake client returns what RLS would let THIS visitor read: the rows
 // passed in `rows` are already the result of the policies for them.
@@ -12,7 +12,7 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-// ANONYMOUS client of hasRealPublishedCourse: no cookie. Keeps the options it
+// ANONYMOUS client of isMarketplaceOpen: no cookie. Keeps the options it
 // was created with and returns the fake client of the moment; without a fake client, it creates the
 // real one (to see what postgrest-js does with the network).
 const anon = vi.hoisted(() => ({ client: null as unknown, options: null as unknown }));
@@ -30,7 +30,7 @@ vi.mock("@/lib/supabase/config", () => ({
   assertSupabaseClientConfig: () => ({ url: "https://example.supabase.co", anonKey: "anon" }),
 }));
 
-const { getCourseRefAccess, getShowcaseCourseCover, hasRealPublishedCourse, listPublishedCourses, marketplaceIsOpen } =
+const { getCourseRefAccess, getShowcaseCourseCover, isMarketplaceOpen, listPublishedCourses, marketplaceIsOpen } =
   await import("@/lib/data/server/public-course");
 
 type Row = { id: string; title_key: string | null; status: string; owner_id: string };
@@ -211,7 +211,11 @@ describe("listPublishedCourses", () => {
   });
 });
 
-describe("hasRealPublishedCourse", () => {
+describe("isMarketplaceOpen", () => {
+  const openStore = Array.from({ length: 12 }, (_, index) => ({ owner_id: `teacher-${index % 5}` }));
+  beforeEach(() => vi.stubEnv("MARKETPLACE_ENABLED", "true"));
+  afterEach(() => vi.unstubAllEnvs());
+
   // Fake client that records each filter of the chained query.
   function anonClient(result: { data: unknown[] | null; error: unknown }) {
     const calls: unknown[][] = [];
@@ -225,32 +229,41 @@ describe("hasRealPublishedCourse", () => {
     return calls;
   }
 
-  // ONE row is enough: internal courses are filtered out in the SQL itself, by the same
-  // prefixes as the store predicate, instead of fetching a thousand rows to count.
-  it("asks the database for a single published course that is not internal", async () => {
-    const calls = anonClient({ data: [{ id: "c-real" }], error: null });
+  // Closed by decision: with any number of courses, and without asking the database.
+  it("stays closed until the server switch is on", async () => {
+    vi.stubEnv("MARKETPLACE_ENABLED", "");
+    const calls = anonClient({ data: openStore, error: null });
 
-    expect(await hasRealPublishedCourse()).toBe(true);
+    expect(await isMarketplaceOpen()).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  // Internal courses are filtered out in the SQL itself, by the same prefixes as the
+  // store predicate.
+  it("switched on, asks the database who owns the published courses that are not internal", async () => {
+    const calls = anonClient({ data: openStore, error: null });
+
+    expect(await isMarketplaceOpen()).toBe(true);
     expect(calls).toEqual([
       ["from", "courses"],
-      ["select", "id"],
+      ["select", "owner_id"],
       ["eq", "status", "published"],
       ["not", "id", "like", "smoke-%"],
       ["not", "title", "like", "[QA]%"],
-      ["limit", 1],
+      ["limit", 1000],
     ]);
   });
 
   it("a store with only internal courses (or empty) answers no", async () => {
     anonClient({ data: [], error: null });
-    expect(await hasRealPublishedCourse()).toBe(false);
+    expect(await isMarketplaceOpen()).toBe(false);
   });
 
   // No visitor cookie (an expired token does not become a 401), response cached
   // for 5 min and giving up after 1.5 s: the home does not wait for the database.
   it("uses an anonymous client, with a 5-minute cache and a short deadline", async () => {
     anonClient({ data: [], error: null });
-    await hasRealPublishedCourse();
+    await isMarketplaceOpen();
 
     const options = anon.options as {
       auth: { persistSession: boolean };
@@ -284,7 +297,7 @@ describe("hasRealPublishedCourse", () => {
     vi.stubGlobal("fetch", timedOut);
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      expect(await hasRealPublishedCourse()).toBe(false);
+      expect(await isMarketplaceOpen()).toBe(false);
       expect(timedOut).toHaveBeenCalledTimes(1);
     } finally {
       log.mockRestore();
@@ -296,8 +309,8 @@ describe("hasRealPublishedCourse", () => {
     anonClient({ data: null, error: { message: "database down" } });
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      expect(await hasRealPublishedCourse()).toBe(false);
-      expect(log).toHaveBeenCalledWith(expect.stringContaining("hasRealPublishedCourse"), expect.anything());
+      expect(await isMarketplaceOpen()).toBe(false);
+      expect(log).toHaveBeenCalledWith(expect.stringContaining("isMarketplaceOpen"), expect.anything());
     } finally {
       log.mockRestore();
     }
@@ -305,7 +318,7 @@ describe("hasRealPublishedCourse", () => {
 });
 
 // The "See a real course" card on the home: a course's title and cover, through the same
-// anonymous, cached read of hasRealPublishedCourse.
+// anonymous, cached read of isMarketplaceOpen.
 describe("getShowcaseCourseCover", () => {
   function anonClient(result: { data: unknown; error: unknown }) {
     const calls: unknown[][] = [];

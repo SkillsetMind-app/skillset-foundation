@@ -90,9 +90,9 @@ describe("pricing page", () => {
     // The list keeps only what changes from one plan to the next.
     const pro = within(region).getByText("Pro").closest("article")!;
     expect(pro).toHaveTextContent("Creators with an established catalog.");
-    expect(pro).toHaveTextContent("5 custom domains and 5 marketplace highlights");
+    expect(pro).toHaveTextContent("5 custom domains");
     expect(pro).toHaveTextContent("Remove the SkillsetMind mark");
-    expect(within(region).getByText("1 custom domain and 1 marketplace highlight")).toBeInTheDocument();
+    expect(within(region).getByText("1 custom domain")).toBeInTheDocument();
     expect(within(region).getByText("Publish once your course passes the launch checks")).toBeInTheDocument();
     expect(screen.getByLabelText(/Yearly/).closest("label")).toHaveTextContent("~17% off");
     // The app cards read the same plans.ts: the filter is only for this page.

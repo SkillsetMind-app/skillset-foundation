@@ -62,14 +62,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   //
   // A read failure returns an empty list (see public-course.ts): the sitemap loses
   // the courses in that revalidation instead of taking down the whole route.
-  const [courses, storeOpen] = await Promise.all([
-    listPublishedCourses(),
-    isMarketplaceOpen(),
-  ]);
+  //
+  // Closed store: no course at all. One URL per course is a public count of the platform.
+  const storeOpen = await isMarketplaceOpen();
+  const courses = storeOpen ? await listPublishedCourses() : [];
 
   // While the store is too small to be in the menu and on the home, it is not a
   // page to send people to from a search either. Same check as the menu
-  // (anonymous, cached), not the size of the list above. Each course stays listed.
+  // (anonymous, cached), not the size of the list above.
   // The instructor directory follows the store (#471): without a real course, it would only
   // list profiles with nothing for sale.
   const storeEntry = storeOpen

@@ -1692,7 +1692,7 @@
       "contactSupport": "Contact support",
       "myLearning": "My learning",
       "emptyTitle": "Your learning dashboard is ready.",
-      "emptyBody": "Enroll in your first course to get started. When you enroll from the marketplace, the course appears here with its private learning workspace.",
+      "emptyBody": "Enroll in your first course to get started. It appears here with its private learning workspace.",
       "explorePrograms": "Explore programs",
       "viewPlatformOverview": "View platform overview",
       "percentComplete": "{percent}% complete",
@@ -2713,8 +2713,8 @@
         "draft": "Private draft — only you can see this course. Complete the checklist, then publish when ready.",
         "in_review": "Legacy review status — open the builder to complete the checks and publish directly.",
         "needs_changes": "Changes were previously requested. Address the note, update the course, and publish when ready.",
-        "published": "Live on the marketplace. Students can enroll right now.",
-        "inactive": "Hidden from the marketplace. An approved professional can republish it directly."
+        "published": "Live. Students can enroll right now.",
+        "inactive": "Not live. An approved professional can republish it directly."
       },
       "price": {
         "perMonth": "{amount} / month",
@@ -3078,7 +3078,7 @@
     "loadingCourse": "Loading course...",
     "unavailable": "Course unavailable.",
     "notFound": "Course not found.",
-    "notListed": "This course may be unavailable or no longer listed in the marketplace.",
+    "notListed": "This course may be unavailable or no longer published.",
     "pricingUnavailable": "Pricing unavailable",
     "loadingPricing": "Loading pricing...",
     "offerUnavailable": "Offer unavailable",
@@ -3169,9 +3169,9 @@
     "loading": "Loading...",
     "createAccount": "Create account to enroll",
     "signInContinue": "Sign in to continue",
-    "sampleGuest": "“{title}” is a sample program. Browse the live marketplace to enroll in a course published by an independent expert.",
+    "sampleGuest": "“{title}” is a sample program and is not for sale.",
     "browseLive": "Browse live courses to enroll",
-    "sampleMember": "“{title}” is a sample program from the SkillsetMind catalog. Open the live marketplace to enroll in courses published by independent experts.",
+    "sampleMember": "“{title}” is a sample program and is not for sale.",
     "browseTitle": "Browse courses",
     "browseDescription": "Browse professional courses on SkillsetMind, with course communities, live sessions, and SkillsetMind Verified certificates.",
     "marketplace": "Marketplace",
@@ -3264,7 +3264,7 @@
     },
     "previewInside": "Preview what's inside.",
     "paymentErrors": {
-      "invalidCourse": "Open this course from the marketplace and try again.",
+      "invalidCourse": "Open this course's page and try again.",
       "courseUnavailable": "This course is not available for purchase right now.",
       "ownCourse": "You cannot purchase your own course.",
       "priceUnavailable": "This course does not have a checkout price yet.",
@@ -3490,14 +3490,14 @@
         "tagline": "A lower commission once you sell every month.",
         "audience": "Creators who sell every month.",
         "highlight0": "4.9% + $0.30 per sale",
-        "highlight1": "1 custom domain and 1 marketplace highlight",
+        "highlight1": "1 custom domain",
         "highlight2": "Annual billing saves ~17%"
       },
       "pro": {
         "tagline": "0% commission on Pro. Card processing by Stripe still applies.",
         "audience": "Creators with an established catalog.",
         "highlight0": "0% commission (card processing by Stripe still applies)",
-        "highlight1": "5 custom domains and 5 marketplace highlights",
+        "highlight1": "5 custom domains",
         "highlight2": "Remove the SkillsetMind mark"
       },
       "plus": {
@@ -3521,7 +3521,7 @@
     },
     "how": {
       "discover": "Discover",
-      "learners_browse_the_marketplace_by_category": "Learners browse the marketplace by category, preview lessons, and read creator profiles.",
+      "learners_browse_the_marketplace_by_category": "Learners open your course page, preview lessons, and read your creator profile.",
       "enroll": "Enroll",
       "multi_currency_checkout_charged_straight_to": "Multi-currency checkout, charged straight to the creator's own Stripe account — SkillsetMind is never in the middle of the money. Access activates only after the payment confirms.",
       "learn": "Learn",
@@ -3768,8 +3768,8 @@
       "pathLead": "You can do both later. This shapes your first dashboard.",
       "studentPath": "I want to learn",
       "teacherPath": "I want to teach",
-      "studentPathDescription": "Browse programs, enroll, join communities, earn credentials.",
-      "teacherPathDescription": "Build courses, publish to the marketplace, and sell worldwide.",
+      "studentPathDescription": "Enroll in programs, join communities, earn credentials.",
+      "teacherPathDescription": "Build courses, publish them on your own page, and sell worldwide.",
       "professionTitle": "What best describes your work?",
       "professionLead": "This tells SkillsetMind what kind of work you do.",
       "discoveryTitle": "Where did you hear about SkillsetMind?",
@@ -5771,7 +5771,7 @@
       "enrollmentError": "We could not confirm your enrollment for this creator course.",
       "courseError": "We could not load this creator course workspace.",
       "notSelected": "Course not selected.",
-      "notSelectedDetail": "Open My Learning from an enrollment card or return to the marketplace.",
+      "notSelectedDetail": "Open My Learning from an enrollment card.",
       "disconnected": "Creator course access is not connected.",
       "disconnectedDetail": "Your enrolled courses cannot load right now. Refresh the page, or contact support if the problem continues.",
       "unavailable": "Course unavailable.",
@@ -5900,7 +5900,7 @@
     "wishlist": {
       "eyebrow": "Saved courses",
       "title": "Your course wishlist.",
-      "description": "Save programs from the marketplace and return here before you enroll."
+      "description": "Save programs and return here before you enroll."
     },
     "onboarding": {
       "metadataTitle": "Set up your account | SkillsetMind"
@@ -5928,7 +5928,7 @@
       "loading": "Loading saved courses...",
       "eyebrow": "Saved courses",
       "emptyTitle": "Build your shortlist before you enroll.",
-      "emptyDetail": "Save courses from the marketplace and return here when you are ready to compare options or start learning.",
+      "emptyDetail": "Save courses and return here when you are ready to compare options or start learning.",
       "explore": "Explore courses",
       "view": "View course",
       "removing": "Removing...",

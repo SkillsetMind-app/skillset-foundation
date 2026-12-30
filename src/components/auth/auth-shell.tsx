@@ -26,7 +26,7 @@ export async function AuthShell({ title, description, children, footer }: AuthSh
           <PageHeadingText part="description" fallback={description} />
         </p>
         {children}
-        <div className="auth-footer">{footer}</div>
+        {footer ? <div className="auth-footer">{footer}</div> : null}
       </PageHeadingProvider>
     </AuthFrame>
   );

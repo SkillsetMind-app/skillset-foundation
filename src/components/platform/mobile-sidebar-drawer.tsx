@@ -22,6 +22,7 @@ import type { PlatformNavCounts } from "@/data/site";
 import { useModalFocus } from "@/lib/a11y/use-modal-focus";
 import { getWorkspaceHomeHref, getWorkspaceSide } from "@/lib/auth/routing";
 import { hasPermission } from "@/lib/permissions";
+import { useHasRealCourses } from "@/components/site/real-courses";
 
 type MobileSidebarDrawerProps = {
   open: boolean;
@@ -54,6 +55,7 @@ export function MobileSidebarDrawer({
   const drawerRef = useRef<HTMLElement>(null);
 
   useModalFocus(drawerRef, open, visibleNavigationControl);
+  const storeOpen = useHasRealCourses();
   const homeHref = getWorkspaceHomeHref(pathname, user);
   // The shortcut is always the OTHER side: on the teacher side, "Learn"; on the
   // learner side, "Teach" (only for those who teach). It used to always be "Teach", and in the
@@ -68,7 +70,7 @@ export function MobileSidebarDrawer({
   }, [user, side, t]);
   const primaryItems = [
     { href: homeHref, label: t("platform.mobile.home"), icon: Home },
-    { href: "/courses", label: t("platform.mobile.market"), icon: ShoppingBag },
+    ...(storeOpen ? [{ href: "/courses", label: t("platform.mobile.market"), icon: ShoppingBag }] : []),
     workspaceItem,
     { href: "/account", label: t("platform.mobile.profile"), icon: User },
   ].filter(

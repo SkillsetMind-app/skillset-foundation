@@ -17,6 +17,7 @@ import { teacherCourseToLearningCourse } from "@/lib/data/published-courses";
 import { CourseViewedTracker, PurchaseCompletedTracker } from "@/lib/posthog/page-trackers";
 import { subscribeToTeacherCourse } from "@/lib/data/teacher-courses";
 import { getSupabaseClientConfig } from "@/lib/supabase/config";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 export function CreatorCourseWorkspace({
   initialCourseId,
@@ -407,9 +408,9 @@ function CreatorWorkspaceState({
           {t("learnWave2.workspace.back")}
         </Link>
         {whitelabel ? null : (
-          <Link href="/courses" className="button-outline px-4 py-2.5 text-sm">
+          <MarketplaceLink className="button-outline px-4 py-2.5 text-sm">
             {t("learnWave2.workspace.marketplace")}
-          </Link>
+          </MarketplaceLink>
         )}
       </div>
       {onSignOut ? (
