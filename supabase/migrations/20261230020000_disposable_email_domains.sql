@@ -28,6 +28,7 @@ insert into public.disposable_email_domains (domain, source) values
   ('devaza.id', 'team'), ('bocah.team', 'team'), ('wirethings.net', 'team'), ('goodpostman.com', 'team'), ('yatdew.com', 'team');
 
 -- The domain itself or any parent of it: user@any.mailinator.com is mailinator.com.
+-- Anyone can call it, so a text longer than an address can be is not looked at.
 create function public.is_disposable_email(p_email text)
 returns boolean
 language sql
@@ -37,6 +38,7 @@ set search_path = ''
 as $$
   with labels as (
     select string_to_array(lower(substring(btrim(p_email) from '@([^@]+)$')), '.') as parts
+    where length(p_email) <= 320
   )
   select exists (
     select 1

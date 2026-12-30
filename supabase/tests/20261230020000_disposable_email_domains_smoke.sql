@@ -13,7 +13,8 @@ begin
   -- A name that only ends alike, everyday mailboxes, and nothing at all.
   if public.is_disposable_email('a@notmailinator.com') or public.is_disposable_email('a@gmail.com')
     or public.is_disposable_email('mailinator.com@gmail.com') or public.is_disposable_email('')
-    or coalesce(public.is_disposable_email(null), false) then
+    or coalesce(public.is_disposable_email(null), false)
+    or public.is_disposable_email('a@' || repeat('a.', 5000) || 'mailinator.com') then
     raise exception 'DISPOSABLE_REGRESSION: a good address is refused';
   end if;
 
