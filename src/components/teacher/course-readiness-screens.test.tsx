@@ -1388,7 +1388,7 @@ describe("what is missing to publish: a single number on every screen", () => {
     ] as const) {
       const row = card.querySelector<HTMLElement>(`[data-readiness-item="${id}"]`)!;
       expect(within(row).getByText(label)).toBeInTheDocument();
-      expect(within(row).getByText(hint)).toBeInTheDocument();
+      expect(within(row).getByText(wholeText(hint))).toBeInTheDocument();
       expect(Boolean(within(row).queryByText("Opcional"))).toBe(optional);
       expect(row.querySelector("[data-drawn-check]") !== null).toBe(done);
       expect(within(row).getByRole("link", {

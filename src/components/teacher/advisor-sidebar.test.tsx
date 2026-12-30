@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AdvisorSidebar } from "@/components/teacher/advisor-sidebar";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 // Mutable so a test can sign a different teacher in without remounting — which
 // is the whole point: the panel is layout-mounted and never unmounts.
@@ -305,7 +306,7 @@ describe("AdvisorSidebar", () => {
 
     // Stored raw, so without a strip on this path the reply reads "**Raise**"
     // after a reload and plain "Raise" before one — same message, two looks.
-    expect(await screen.findByText("Raise it to $49.")).toBeInTheDocument();
+    expect(await screen.findByText(wholeText("Raise it to $49."))).toBeInTheDocument();
     expect(screen.getByText("Is **this** the right split?")).toBeInTheDocument();
   });
 

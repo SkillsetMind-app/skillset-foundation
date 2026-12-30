@@ -899,7 +899,7 @@ export function CourseManageHub({ courseId }: { courseId: string }) {
                           ) : null}
                         </p>
                         <p className="text-xs leading-5 text-[var(--color-ink-soft)]">
-                          {item.hint}
+                          <Amounts>{item.hint}</Amounts>
                           {item.id === "verification" ? (
                             <>
                               {" "}

@@ -4350,7 +4350,7 @@ export function CourseBuilderStudio() {
                   </p>
                   {item.done ? null : (
                     <p className="mt-1 text-xs leading-5 text-[var(--color-ink-soft)]">
-                      {item.hint}
+                      <Amounts>{item.hint}</Amounts>
                       {/* Same destination as Manage: without it the person read "finish
                           the setup" and had nowhere to click. */}
                       {item.id === "plan" ? (

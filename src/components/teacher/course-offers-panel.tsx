@@ -321,14 +321,14 @@ export function CourseOffersPanel({
                 </p>
                 <p className="text-xs text-[var(--color-ink-muted)]">
                   <Amounts>
-                    {price
-                      ? `${money(price.amountMinor, price.currency)} · ${paymentTypeLabel(price.paymentType)}`
-                      : t("creatorPanel.offers.noPrice")}
+                    {[
+                      price
+                        ? `${money(price.amountMinor, price.currency)} · ${paymentTypeLabel(price.paymentType)}`
+                        : t("creatorPanel.offers.noPrice"),
+                      offer.publicCode && t("creatorPanel.offers.code").replace("{code}", () => offer.publicCode ?? ""),
+                      !offer.active && t("creatorPanel.offers.inactive"),
+                    ].filter(Boolean).join(" · ")}
                   </Amounts>
-                  {offer.publicCode
-                    ? ` · ${t("creatorPanel.offers.code").replace("{code}", offer.publicCode)}`
-                    : ""}
-                  {offer.active ? "" : ` · ${t("creatorPanel.offers.inactive")}`}
                 </p>
                 {offer.active && price ? (
                   <CourseShareLink
