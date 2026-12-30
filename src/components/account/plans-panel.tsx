@@ -210,7 +210,8 @@ export function PlansPanel() {
         <p className="text-sm text-[var(--color-ink-soft)]">
           <span>
             {t("accountPlans.currentPlan")}{" "}
-            <strong className="text-lg font-bold text-[var(--color-primary)]">
+            {/* Keyed: a translator still working on "Loading..." wrote it beside the plan name. */}
+            <strong key={`${currentPlanId}-${planLoadFailed}`} className="text-lg font-bold text-[var(--color-primary)]">
               {currentPlanId === null
                 ? planLoadFailed
                   ? t("accountBilling.unavailable")

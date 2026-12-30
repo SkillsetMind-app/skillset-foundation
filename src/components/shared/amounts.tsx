@@ -10,6 +10,12 @@ const AMOUNT = new RegExp(
 );
 
 /**
+ * The spaces at the ends as text nodes of their own. The translator trims the text it replaces, so
+ * "then $9/month" came out as "depois$9/mês"; a node with nothing but a space is left alone.
+ */
+const withLooseSpaces = (words: string) => words.split(/^(\s+)|(\s+)$/).filter(Boolean);
+
+/**
  * Text with money in it. Browser translators swap the currency symbol (₹547.00 was shown as
  * R$ 547,00), so every amount is marked as not translatable and the words around it still
  * translate.
@@ -28,7 +34,7 @@ export function Amounts({ children }: { children: ReactNode }) {
   }
   return (
     <span key={children}>
-      {pieces.map((piece, index) => (index % 2 ? <span key={index} translate="no">{piece}</span> : piece))}
+      {pieces.map((piece, index) => (index % 2 ? <span key={index} translate="no">{piece}</span> : withLooseSpaces(piece)))}
     </span>
   );
 }

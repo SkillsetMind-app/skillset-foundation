@@ -18,15 +18,15 @@ function show(text: string) {
   return result;
 }
 
-/** What Chrome does: swaps every text node it may translate for a <font> of its own. */
+/** What Chrome does: swaps every text node it may translate, trimmed, for a <font> of its own. */
 function translatePage(root: Element) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) nodes.push(walker.currentNode as Text);
   for (const node of nodes) {
-    if (node.parentElement?.closest('[translate="no"]')) continue;
+    if (!node.data.trim() || node.parentElement?.closest('[translate="no"]')) continue;
     const font = document.createElement("font");
-    font.textContent = `[${node.data}]`;
+    font.textContent = `[${node.data.trim()}]`;
     node.replaceWith(font);
   }
 }
@@ -53,6 +53,13 @@ describe("Amounts", () => {
   it("leaves the words around an amount to the translator", () => {
     const text = "Basic is $9/month with 10% + $0.30 per sale; over US$10,000, talk to us.";
     expect(show(text)).toMatchObject({ text, kept: ["$9", "$0.30", "US$10,000"] });
+  });
+
+  it("keeps the space between a translated word and the amount", () => {
+    const { container } = render(<button type="button"><Amounts>Then $9/month, or pay $97.00 today.</Amounts></button>);
+    expect(container.querySelector("button")).toHaveAccessibleName("Then $9/month, or pay $97.00 today.");
+    translatePage(container);
+    expect(container.textContent).toBe("[Then] $9[/month, or pay] $97.00 [today.]");
   });
 
   it("uses one element when there is nothing to translate", () => {
