@@ -16,6 +16,7 @@ export async function refundFeeParams(
     { stripeAccount },
   );
   const charge = intent.latest_charge;
-  const fee = charge && typeof charge !== "string" ? charge.application_fee_amount : null;
+  // The amount asked for, or the fee object itself where only that one is filled in.
+  const fee = charge && typeof charge !== "string" ? charge.application_fee_amount || charge.application_fee : null;
   return fee ? { refund_application_fee: true } : {};
 }

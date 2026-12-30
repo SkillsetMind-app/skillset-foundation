@@ -246,6 +246,32 @@ describe("POST /api/payments/refunds/admin", () => {
     expect(mocks.createRefund.mock.calls[0][0]).not.toHaveProperty("refund_application_fee");
   });
 
+  // The admin's first click worked but the answer got lost; the webhook already closed the
+  // order. "Refused, no money was sent" would be false.
+  it("tells a retry that the order was already refunded", async () => {
+    mocks.getAdmin.mockReturnValue(adminWithOrder({ ...ORDER, status: "refunded", refunded_amount_minor: 30_000 }));
+
+    const response = await POST(request({ orderId: "order-1" }));
+
+    expect(response.status).toBe(409);
+    expect((await response.json()).code).toBe("charge_already_refunded");
+    expect(mocks.createRefund).not.toHaveBeenCalled();
+  });
+
+  it("treats a teacher account we can no longer reach as a refusal", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.getAdmin.mockReturnValue(adminWithOrder(ORDER));
+    mocks.retrieveIntent.mockRejectedValueOnce(
+      Object.assign(new Error("no access"), { type: "StripePermissionError", code: "account_invalid" }),
+    );
+
+    const response = await POST(request({ orderId: "order-1" }));
+
+    expect(response.status).toBe(409);
+    expect(mocks.createRefund).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it("answers with Stripe's reason when it refuses, and stays an error when Stripe is down", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.getAdmin.mockReturnValue(adminWithOrder(ORDER));

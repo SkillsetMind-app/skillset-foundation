@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PaymentOperationsPanel } from "@/components/admin/payment-operations-panel";
 import { I18nProvider, useTranslation } from "@/components/i18n/i18n-provider";
+import { CONFIRM_GUARD_MS } from "@/components/ui/confirm-dialog";
 import type { Order } from "@/domain/order";
 import { PaymentRequestError } from "@/lib/payments/client-fetch";
 
@@ -134,10 +135,23 @@ describe("payments presentation and export contract", () => {
     const paid: Order = { ...order, id: "paid", paymentIntentId: "pi_1", teacherStripeConnectedAccountId: "acct_1" };
     // The table and the narrow blocks repeat each order; CSS shows one of the two.
     const inTable = () => within(screen.getByRole("table"));
-    const openDialog = () => {
+    const openDialog = (wait = CONFIRM_GUARD_MS) => {
       fireEvent.click(inTable().getByRole("button", { name: `Refund: ${order.courseTitle}` }));
+      vi.advanceTimersByTime(wait);
       return within(screen.getByRole("dialog", { name: "Refund this order?" }));
     };
+    // Only the clock: the double-tap guard reads Date.now().
+    beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("ignores the second tap of the double tap that opened it", () => {
+      render(panel());
+      deliver([paid]);
+      const dialog = openDialog(CONFIRM_GUARD_MS - 1);
+      fireEvent.click(dialog.getByRole("button", { name: "Refund the buyer" }));
+      expect(mocks.post).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(expect.stringContaining(money(10000, "USD", "en")));
+    });
 
     it("offers it only while there is money left to send back", () => {
       render(panel());
