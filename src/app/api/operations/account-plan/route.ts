@@ -13,8 +13,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 // Suspending an account does not reach Stripe: the plan kept renewing and the card
 // kept being charged. The "Account access" window reads and cancels the plan here.
 
-// Plus a first payment still pending, which can turn into a live plan on its own.
-const canCharge = (status: string | null) => [...LIVE_PLAN_STATUSES, "incomplete"].includes(status ?? "");
+const isLive = (status: string | null) => (LIVE_PLAN_STATUSES as ReadonlyArray<string>).includes(status ?? "");
 const hasEnded = (status: string) => status === "canceled" || status === "incomplete_expired";
 
 async function planRows(uid: string) {
@@ -45,7 +44,7 @@ export async function GET(request: Request) {
     await requireAdminUserId();
     const uid = new URL(request.url).searchParams.get("uid") ?? "";
     if (!uuidPattern.test(uid)) return failure(400, "Choose an account.");
-    const rows = (await planRows(uid)).filter((row) => canCharge(row.status));
+    const rows = (await planRows(uid)).filter((row) => isLive(row.status));
     const headers = { "Cache-Control": "no-store" };
     if (!rows.length) return NextResponse.json({ plan: null }, { headers });
     const stripe = getStripeClient();
@@ -79,7 +78,14 @@ export async function POST(request: Request) {
     // Every row, ended ones included: a retry after a half-done cancellation finds the
     // plan already off in Stripe and still has the open invoice to void.
     for (const row of await planRows(uid)) {
-      const subscription = await stripe.subscriptions.retrieve(row.id);
+      const subscription = await stripe.subscriptions.retrieve(row.id).catch((error: { code?: unknown }) => {
+        // An ended row from another Stripe key or mode must not hold back the live one.
+        if (!isLive(row.status) && error?.code === "resource_missing") return null;
+        throw error;
+      });
+      // "incomplete": a checkout never paid. It charges nothing, expires on its own, and
+      // Stripe refuses to cancel it from here.
+      if (!subscription || subscription.status === "incomplete") continue;
       if (subscription.metadata?.uid && subscription.metadata.uid !== uid) {
         throw new PaymentError("This plan belongs to another account.", 409);
       }
@@ -87,14 +93,16 @@ export async function POST(request: Request) {
       // collecting, so a void that fails cannot be followed by a new attempt.
       const invoices = await openInvoices(stripe, row.id);
       const cancels = !hasEnded(subscription.status);
-      if (cancels) {
-        await stripe.subscriptions.cancel(row.id);
+      if (cancels) await stripe.subscriptions.cancel(row.id);
+      // Also when Stripe had already ended it and our row missed the news.
+      const changed = cancels || isLive(row.status);
+      if (changed) {
         const { error } = await admin.from("subscriptions")
-          .update({ status: "canceled", updated_at: new Date().toISOString() }).eq("id", row.id);
+          .update({ status: cancels ? "canceled" : subscription.status, updated_at: new Date().toISOString() }).eq("id", row.id);
         // Stripe has the cancellation and the webhook re-syncs the row and the plan.
         if (error) console.error("[operations/account-plan] mirror failed", error.message);
       }
-      if (cancels || invoices.length) {
+      if (changed || invoices.length) {
         // Before the voids, so a failure there does not lose the record. Best effort,
         // as in the admin refund: Stripe already did it.
         const { error } = await admin.from("audit_log").insert({

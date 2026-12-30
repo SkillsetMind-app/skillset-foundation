@@ -95,8 +95,6 @@ describe("operations account plan", () => {
     expect(await (await read()).json()).toEqual({ plan: { name: "Pro", openCharges: [{ amountMinor: 8900, currency: "usd" }] } });
     mocks.rows.mockResolvedValue({ data: [{ id: "sub_0", plan_id: "pro", status: "canceled" }], error: null });
     expect(await (await read()).json()).toEqual({ plan: null });
-    mocks.rows.mockResolvedValue({ data: [{ id: "sub_2", plan_id: "pro", status: "incomplete" }], error: null });
-    expect((await (await read()).json()).plan.name).toBe("Pro");
   });
 
   it("does not touch the plan of an account that is not suspended", async () => {
@@ -138,6 +136,36 @@ describe("operations account plan", () => {
     expect(await retry.json()).toEqual({ unstoppable: [] });
     expect(mocks.cancel).toHaveBeenCalledOnce();
     expect(mocks.voidInvoice).toHaveBeenCalledTimes(2);
+  });
+
+  it("is not held back by old rows: one Stripe no longer has, one never paid", async () => {
+    mocks.rows.mockResolvedValue({ data: [
+      { id: "sub_1", plan_id: "pro", status: "active" },
+      { id: "sub_gone", plan_id: "pro", status: "canceled" },
+      { id: "sub_unpaid", plan_id: "pro", status: "incomplete" },
+    ], error: null });
+    mocks.retrieve.mockImplementation(async (id: string) => {
+      if (id === "sub_gone") throw Object.assign(new Error("No such subscription"), { code: "resource_missing" });
+      return { id, status: id === "sub_1" ? "active" : "incomplete", metadata: { uid } };
+    });
+    expect((await post()).status).toBe(200);
+    expect(mocks.cancel).toHaveBeenCalledExactlyOnceWith("sub_1");
+    expect(mocks.insert).toHaveBeenCalledOnce();
+  });
+
+  it("does not hide a live plan that Stripe cannot find", async () => {
+    mocks.retrieve.mockRejectedValue(Object.assign(new Error("No such subscription"), { code: "resource_missing" }));
+    expect((await post()).status).toBe(500);
+    expectNothingCancelled();
+  });
+
+  it("corrects our row when Stripe had already ended the plan", async () => {
+    mocks.retrieve.mockResolvedValue({ id: "sub_1", status: "canceled", metadata: { uid } });
+    mocks.list.mockResolvedValue({ data: [] });
+    expect((await post()).status).toBe(200);
+    expect(mocks.cancel).not.toHaveBeenCalled();
+    expect(mocks.update).toHaveBeenCalledWith("sub_1", expect.objectContaining({ status: "canceled" }));
+    expect(mocks.insert).toHaveBeenCalledOnce();
   });
 
   it("reports a failed cancellation and leaves our records alone", async () => {
