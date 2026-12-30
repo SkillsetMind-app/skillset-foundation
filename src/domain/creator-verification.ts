@@ -1,3 +1,5 @@
+import type { CreatorAccess } from "@/domain/access-signal";
+
 export type CreatorVerificationStatus =
   | "none"
   | "pending"
@@ -25,6 +27,8 @@ export type CreatorVerificationCase = {
   /** Joined from users in the ops queue; absent on the creator's own view. */
   applicantName?: string;
   applicantEmail?: string;
+  /** Where the request came from; only in the ops queue, never shown to the creator. */
+  access?: CreatorAccess;
 };
 
 export type SubmitCreatorVerificationInput = {

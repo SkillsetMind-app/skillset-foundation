@@ -4,6 +4,7 @@ import type {
   CreatorVerificationCase,
   SubmitCreatorVerificationInput,
 } from "@/domain/creator-verification";
+import { accessWarnings, type AccessSignal } from "@/domain/access-signal";
 import { isPlatformFlagOn } from "@/domain/platform-settings";
 import { validateProfessionalEvidence } from "@/domain/creator-verification";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -44,6 +45,9 @@ export async function submitCreatorVerification(
   input: SubmitCreatorVerificationInput,
 ) {
   validateProfessionalEvidence(input);
+  // Notes country and network for the reviewer. Never holds the request back: without
+  // it the queue says that the origin is unknown.
+  await fetch("/api/teach/verification-access", { method: "POST", signal: AbortSignal.timeout(4000) }).catch(() => undefined);
   const supabase = getSupabaseBrowserClient();
   const { error } = await supabase.rpc("submit_professional_badge", {
     p_kind: input.verificationKind,
@@ -231,12 +235,20 @@ export function subscribeToVerificationQueue(
 
     const rows = data ?? [];
     const creatorIds = [...new Set(rows.map((row) => row.creator_id))];
-    let applicants: Record<string, { name?: string; email?: string }> = {};
+    let applicants: Record<string, { name?: string; email?: string; stripeCountry?: string | null }> = {};
+    let signals: Record<string, AccessSignal> = {};
     if (creatorIds.length > 0) {
-      const { data: users, error: usersError } = await supabase
-        .from("users")
-        .select("uid, display_name, email")
-        .in("uid", creatorIds);
+      const [{ data: users, error: usersError }, { data: signalRows }] = await Promise.all([
+        supabase
+          .from("users")
+          .select("uid, display_name, email, stripe_connect_country")
+          .in("uid", creatorIds),
+        // A failed read counts as "origin unknown", which already asks for a second look.
+        supabase
+          .from("creator_access_signals")
+          .select("creator_id, country, network_asn")
+          .in("creator_id", creatorIds),
+      ]);
 
       // An approval refresh may finish while this older lookup is pending.
       if (!active || currentGeneration !== generation) return;
@@ -255,17 +267,31 @@ export function subscribeToVerificationQueue(
           {
             name: user.display_name ?? undefined,
             email: user.email ?? undefined,
+            stripeCountry: user.stripe_connect_country,
           },
         ]),
+      );
+      signals = Object.fromEntries(
+        (signalRows ?? []).map((row) => [row.creator_id, { country: row.country, networkAsn: row.network_asn }]),
       );
     }
 
     callback(
-      rows.map((row) => ({
-        ...rowToCase(row),
-        applicantName: applicants[row.creator_id]?.name,
-        applicantEmail: applicants[row.creator_id]?.email,
-      })),
+      rows.map((row) => {
+        const signal = signals[row.creator_id] ?? null;
+        const stripeCountry = applicants[row.creator_id]?.stripeCountry ?? null;
+        return {
+          ...rowToCase(row),
+          applicantName: applicants[row.creator_id]?.name,
+          applicantEmail: applicants[row.creator_id]?.email,
+          access: {
+            country: signal?.country ?? null,
+            networkAsn: signal?.networkAsn ?? null,
+            stripeCountry,
+            warnings: accessWarnings(signal, stripeCountry),
+          },
+        };
+      }),
     );
   };
 

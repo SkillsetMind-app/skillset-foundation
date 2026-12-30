@@ -43,6 +43,15 @@ describe("private verification documents", () => {
     expect(await getVerificationEvidenceDownload("owner/file.pdf")).toBe("https://storage.example/signed");
     expect(mocks.sign).toHaveBeenCalledWith("owner/file.pdf", 60, { download: true });
   });
+  it("notes the origin before submitting, and submits even when that fails", async () => {
+    const send = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", send);
+    await submitCreatorVerification({ verificationKind: "coach", profession: "Coach", evidenceLinks: ["https://example.com/profile"] });
+    expect(send).toHaveBeenCalledExactlyOnceWith("/api/teach/verification-access", expect.objectContaining({ method: "POST" }));
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+    expect(send.mock.invocationCallOrder[0]).toBeLessThan(mocks.rpc.mock.invocationCallOrder[0]);
+    vi.unstubAllGlobals();
+  });
   it("submits a coach without fabricating registry details or approval", async () => {
     await submitCreatorVerification({ verificationKind: "coach", profession: "Coach", evidenceLinks: ["https://example.com/profile"] });
     expect(mocks.rpc).toHaveBeenCalledWith("submit_professional_badge", {

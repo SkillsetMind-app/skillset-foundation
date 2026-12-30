@@ -6,6 +6,7 @@ import { Download } from "lucide-react";
 import { ConfirmActionDialog } from "@/components/admin/confirm-action-dialog";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 import { BusyLabel, Button, Field, InlineAlert } from "@/components/ui";
+import type { CreatorAccess } from "@/domain/access-signal";
 import type { CreatorVerificationCase } from "@/domain/creator-verification";
 import {
   reviewCreatorVerification,
@@ -44,6 +45,34 @@ function EvidenceDocument({ path }: { path: string }) {
       <BusyLabel busy={busy} idle={t(`${copy}.document`)} busyText={t(`${copy}.openingDocument`)} />
     </button>
     {failed ? <InlineAlert tone="error">{t(`${copy}.documentError`)}</InlineAlert> : null}
+  </div>;
+}
+
+const warningKeys = { unknown: "accessUnknown", hosting: "accessHosting", country: "accessCountry" } as const;
+
+/** Where the request came from. Shown always; the notice only with something to check. */
+function AccessOrigin({ access }: { access: CreatorAccess }) {
+  const { locale, t } = useTranslation();
+  const names = new Intl.DisplayNames(locale, { type: "region" });
+  const country = (code: string | null) => (code ? names.of(code) ?? code : "");
+  return <div className="mt-4 grid gap-2">
+    {access.warnings.length ? <InlineAlert tone="warning" title={t(`${copy}.accessTitle`)}>
+      <ul className="mt-1 list-disc pl-4">
+        {access.warnings.map((warning) => <li key={warning}>
+          {t(`${copy}.${warningKeys[warning]}`)
+            .replace("{country}", () => country(access.country))
+            .replace("{stripeCountry}", () => country(access.stripeCountry))}
+        </li>)}
+      </ul>
+      <p className="mt-2">{t(`${copy}.accessAdvice`)}</p>
+    </InlineAlert> : null}
+    {access.country || access.networkAsn ? <p className="flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-ink-soft)]">
+      {access.country ? <span>{t(`${copy}.accessFrom`).replace("{country}", () => country(access.country))}</span> : null}
+      {access.networkAsn ? <a href={`https://stat.ripe.net/AS${access.networkAsn}`} target="_blank" rel="noopener noreferrer"
+        className="inline-flex min-h-6 items-center font-semibold text-[var(--color-primary)] underline">
+        {t(`${copy}.accessNetwork`).replace("{network}", () => `AS${access.networkAsn}`)}
+      </a> : null}
+    </p> : null}
   </div>;
 }
 
@@ -245,6 +274,8 @@ export function CreatorVerificationQueue({ query = "" }: { query?: string }) {
                   </p>
                 ) : null}
               </div>
+
+              {verificationCase.access ? <AccessOrigin access={verificationCase.access} /> : null}
 
               <Field
                 id={`verification-note-${verificationCase.id}`}
