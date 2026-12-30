@@ -208,7 +208,8 @@ select pg_temp.assert_true(not exists (
 -- exposed definers fail the smoke instead of silently bypassing suspension.
 -- Exceptions do not authorize private data: certificate public verification,
 -- available public slug selection, and the activation predicate (denies access;
--- its server callers and course writes have independent account guards).
+-- its server callers and course writes have independent account guards), and
+-- whether an address is on the public list of throwaway domains.
 do $$
 declare missing text;
 begin
@@ -216,7 +217,7 @@ begin
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and p.prorettype <> 'trigger'::regtype
     and has_function_privilege('authenticated', p.oid, 'EXECUTE')
-    and p.proname not in ('account_session_allowed','verify_skillset_certificate','course_title_key_available','creator_activation_blocked')
+    and p.proname not in ('account_session_allowed','verify_skillset_certificate','course_title_key_available','creator_activation_blocked','is_disposable_email')
     and p.prosrc !~* '(account_session_allowed|privileged_session_allowed|session_is_strong|require_strong_session|assert_course_owner|is_admin|is_teacher|is_support|is_moderator|is_ops|is_target_author)';
   if missing is not null then raise exception 'ACCOUNT_CONTROL_REGRESSION: unguarded authenticated definers: %', missing; end if;
 end $$;

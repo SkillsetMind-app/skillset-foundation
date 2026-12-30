@@ -23,6 +23,21 @@ function authCallbackUrl(path: string): string | undefined {
   return `${window.location.origin}${path}`;
 }
 
+/**
+ * Says up front that a throwaway address cannot open an account. The database refuses it
+ * anyway, but its refusal reaches the form as a generic error. A check that fails lets
+ * the form go on: the database still has the last word.
+ */
+async function assertPermanentEmail(supabase: SupabaseClient<Database>, email: string): Promise<void> {
+  let disposable = false;
+  try {
+    disposable = (await supabase.rpc("is_disposable_email", { p_email: email })).data === true;
+  } catch {
+    // Offline or refused: not a reason to stop here.
+  }
+  if (disposable) throw Object.assign(new Error("Temporary email addresses cannot be used."), { code: "disposable_email" });
+}
+
 // A failed claim must not break sign-in. The next auth event/snapshot retries;
 // the RPC reads confirmed Auth email and is idempotent, including after MFA.
 async function claimCourseAccess(supabase: SupabaseClient<Database>): Promise<void> {
@@ -297,6 +312,7 @@ export async function signUpWithEmail(
   // Reject passwords known to be compromised in a breach corpus (HIBP) — the
   // guard Supabase reserves for its Pro plan, done here on the free tier.
   await assertPasswordNotBreached(password);
+  await assertPermanentEmail(supabase, email);
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -516,6 +532,7 @@ export async function requestSkillsetEmailChange(
   if (!normalizedEmail || normalizedEmail === user.email?.toLowerCase()) {
     throw new Error("Use a different valid email address.");
   }
+  await assertPermanentEmail(supabase, normalizedEmail);
 
   const { error } = await supabase.auth.updateUser(
     { email: normalizedEmail },
@@ -640,6 +657,10 @@ export function getAuthErrorMessage(error: unknown, t?: (key: string) => string)
 
   if (isAccountExistsError(error)) {
     return t?.("authFlow.errors.accountExists") ?? "An account already exists with this email.";
+  }
+
+  if (matches("disposable_email")) {
+    return t?.("authFlow.errors.disposableEmail") ?? "Use a permanent email address. Temporary ones cannot be used here.";
   }
 
   if (matches("pwned_password")) {

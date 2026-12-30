@@ -126,11 +126,13 @@ export function GuestCheckoutForm({
           ? "guestCheckout.form.captchaFailed"
           : code === "invalid_request"
             ? "guestCheckout.form.invalid"
-            : code === "checkout_pending"
-              ? "guestCheckout.form.checkoutPending"
-              : code === "send_failed"
-                ? "guestCheckout.form.sendFailed"
-                : errorKeyFor(error),
+            : code === "disposable_email"
+              ? "guestCheckout.form.disposableEmail"
+              : code === "checkout_pending"
+                ? "guestCheckout.form.checkoutPending"
+                : code === "send_failed"
+                  ? "guestCheckout.form.sendFailed"
+                  : errorKeyFor(error),
       );
     }
     // A Turnstile token works once.
