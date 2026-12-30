@@ -10,9 +10,10 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 // Approval covers the person, not what they publish later, so somebody should look at a
 // new product soon after it goes live. Nothing is held back.
 //
-// Reads the publication records (audit_log), which the publish function writes itself: a
-// teacher cannot publish without one. The place it stopped at is saved only after the
-// alert was delivered, so a failed run is repeated and nothing is lost or told twice.
+// Reads the publication records (audit_log), which the publish function writes itself, not
+// the teacher's browser. (That write is best effort: if it fails, the product goes live
+// without an alert.) The place it stopped at is saved only after the alert was delivered,
+// so a failed run is repeated.
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,7 @@ async function run(request: Request) {
     const course = byId.get(id);
     if (!course) return "A product already deleted";
     const place = course.status === "published" ? `${getAppUrl()}/courses/${encodeURIComponent(course.slug ?? "")}` : "no longer on sale";
-    return `"${plainTitle(course.title)}" (${course.product_format ?? "course"}): ${place}`;
+    return `"${plainTitle(course.title)}" (${plainTitle(course.product_format ?? "course")}): ${place}`;
   });
 
   const delivered = await sendOpsAlert({

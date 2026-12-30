@@ -41,7 +41,7 @@ beforeEach(() => {
   mocks.records.mockResolvedValue({ data: [record("a", "2026-12-30T10:05:00.5+00:00"), record("b", "2026-12-30T10:06:00.654321+00:00")], error: null });
   mocks.courses.mockResolvedValue({ data: [
     { id: "a", slug: "calm-focus", title: "Calm *focus*\n<b>now</b>", status: "published", product_format: "ebook" },
-    { id: "b", slug: "gone", title: "Paused", status: "inactive", product_format: "course" },
+    { id: "b", slug: "gone", title: "Paused", status: "inactive", product_format: "live_event" },
   ], error: null });
   mocks.alert.mockResolvedValue(true);
 });
@@ -60,7 +60,7 @@ describe("new products alert", () => {
     expect(event).toBe("product.published");
     // A stranger's title: one line and no markup.
     expect(summary).toContain('"Calm focus b now /b" (ebook): https://app.example.test/courses/calm-focus');
-    expect(summary).toContain('"Paused" (course): no longer on sale');
+    expect(summary).toContain('"Paused" (live event): no longer on sale');
     expect(mocks.save).toHaveBeenCalledExactlyOnceWith("platform_settings", expect.objectContaining({
       key: "product_alert_cursor", value: "2026-12-30T10:06:00.654321+00:00",
     }));
