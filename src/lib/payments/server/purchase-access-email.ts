@@ -214,8 +214,10 @@ export function buildCreatorSaleEmail({ courseTitle, amountMinor, currency, sale
  * a network error so the caller can log and alert. Also used by the signup
  * confirmation reminder (src/app/api/cron/confirmation-reminder).
  */
-export async function sendResendEmail({ to, subject, html, text, idempotencyKey }: {
+export async function sendResendEmail({ to, subject, html, text, idempotencyKey, replyTo }: {
   to: string; subject: string; html: string; text: string; idempotencyKey: string;
+  /** Where an answer goes, for the emails that invite one. */
+  replyTo?: string;
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -232,7 +234,7 @@ export async function sendResendEmail({ to, subject, html, text, idempotencyKey 
       // window), so even a double queue for one email delivers it once.
       "Idempotency-Key": idempotencyKey,
     },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html, text }),
+    body: JSON.stringify({ from: FROM, to: [to], subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     signal: AbortSignal.timeout(10_000),
   });
   // Status only: the response body is not worth echoing into logs.
