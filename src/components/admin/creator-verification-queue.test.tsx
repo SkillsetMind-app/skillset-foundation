@@ -79,6 +79,8 @@ describe("verification queue search, states and language", () => {
     deliver([{ ...cases[0], access: { country: null, networkAsn: null, stripeCountry: null, warnings: ["unknown"] } }]);
     expect(screen.getByText("We could not see where it was sent from.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /network/ })).toBeNull();
+    deliver([{ ...cases[0], access: { country: "GB", networkAsn: null, stripeCountry: "GB", warnings: ["networkUnknown"] } }]);
+    expect(screen.getByText(/could not see which network it came through/)).toBeInTheDocument();
   });
 
   it("writes the submitted date as text and the registration without empty parts (I-17)", () => {

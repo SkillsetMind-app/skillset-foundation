@@ -48,7 +48,9 @@ function EvidenceDocument({ path }: { path: string }) {
   </div>;
 }
 
-const warningKeys = { unknown: "accessUnknown", hosting: "accessHosting", country: "accessCountry" } as const;
+const warningKeys = {
+  unknown: "accessUnknown", networkUnknown: "accessNetworkUnknown", hosting: "accessHosting", country: "accessCountry",
+} as const;
 
 /** Where the request came from. Shown always; the notice only with something to check. */
 function AccessOrigin({ access }: { access: CreatorAccess }) {

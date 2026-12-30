@@ -33,6 +33,9 @@ describe("where an approval request came from", () => {
   it("does not take a missing record for a clean one", () => {
     expect(accessWarnings(null, "GB")).toEqual(["unknown"]);
     expect(accessWarnings({ country: null, networkAsn: null }, "GB")).toEqual(["unknown"]);
+    // The country alone says nothing about a rented server.
+    expect(accessWarnings({ country: "GB", networkAsn: null }, "GB")).toEqual(["networkUnknown"]);
+    expect(accessWarnings({ country: "FR", networkAsn: null }, "GB")).toEqual(["networkUnknown", "country"]);
   });
 
   it.each([13335, 54113, 36183, 20940])("does not flag Apple's Private Relay (%i)", (networkAsn) => {

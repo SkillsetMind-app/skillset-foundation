@@ -1256,6 +1256,7 @@
         "submitted": "Submitted {date}",
         "accessTitle": "Check where this request came from",
         "accessUnknown": "We could not see where it was sent from.",
+        "accessNetworkUnknown": "We could not see which network it came through, so a VPN or rented server was not checked.",
         "accessHosting": "It came through a hosting or VPN company, which can hide where the person really is.",
         "accessCountry": "It was sent from {country}, but the Stripe account is in {stripeCountry}.",
         "accessAdvice": "This proves nothing on its own: people travel and use VPNs. Before approving, ask for more evidence with Request changes.",

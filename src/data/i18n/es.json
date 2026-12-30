@@ -1256,6 +1256,7 @@
         "submitted": "Enviada el {date}",
         "accessTitle": "Comprueba desde dónde se envió esta solicitud",
         "accessUnknown": "No pudimos ver desde dónde se envió.",
+        "accessNetworkUnknown": "No pudimos ver por qué red pasó, así que no se comprobó si era una VPN o un servidor alquilado.",
         "accessHosting": "Pasó por una empresa de servidores o VPN, lo que puede ocultar dónde está realmente la persona.",
         "accessCountry": "Se envió desde {country}, pero la cuenta de Stripe está en {stripeCountry}.",
         "accessAdvice": "Por sí solo no prueba nada: la gente viaja y usa VPN. Antes de aprobar, pide más pruebas con Solicitar cambios.",
