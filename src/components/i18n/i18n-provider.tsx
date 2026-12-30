@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { installTranslationGuard } from "@/lib/dom/translation-guard";
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
@@ -26,6 +27,9 @@ import {
   translate,
   type Dictionary,
 } from "@/lib/i18n/translate";
+
+// At module load, before React touches the page: the browser may translate it at any moment.
+installTranslationGuard();
 
 type I18nContextValue = {
   locale: Locale;
