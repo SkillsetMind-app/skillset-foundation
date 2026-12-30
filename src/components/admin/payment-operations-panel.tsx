@@ -156,7 +156,7 @@ export function PaymentOperationsPanel() {
             <p className="text-xs uppercase tracking-[0.18em] text-[var(--color-ink-soft)]">
               {label}
             </p>
-            <p translate="no" className="mt-2 break-words text-lg font-bold text-[var(--color-primary)]">
+            <p translate={isLoading || error ? undefined : "no"} className="mt-2 break-words text-lg font-bold text-[var(--color-primary)]">
               {isLoading ? t(`${copy}.loadingValue`) : error ? t(`${copy}.unavailable`) : value}
             </p>
           </div>

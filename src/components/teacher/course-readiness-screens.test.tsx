@@ -551,7 +551,7 @@ describe("what is missing to publish: a single number on every screen", () => {
     expect(busy).toBe(idle);
     expect(busy).toBeDisabled();
     expect(busy).toHaveAttribute("aria-busy", "true");
-    expect(within(busy).getByText("Publish product")).toHaveAttribute("aria-hidden", "true");
+    expect(within(busy).getByText("Publish product").parentElement).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("button", { name: "Publish product" })).toBeNull();
 
     await act(async () => { failPublish(new Error("network")); });

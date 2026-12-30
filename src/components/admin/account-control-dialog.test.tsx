@@ -93,7 +93,7 @@ describe("AccountControlDialog", () => {
     expect(await screen.findByText(t("saved"))).toBeVisible();
     expect(mocks.set).toHaveBeenCalledWith("user-2", action, "Fake account");
     expect(screen.getByText(t("blocked"))).toHaveClass("status-chip--danger");
-    expect(screen.queryByText(`[pt] ${t("active")}`)).not.toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent(t("active"));
   });
 
   it("shows a suspended account without email block as amber suspended", async () => {
