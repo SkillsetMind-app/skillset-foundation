@@ -116,6 +116,26 @@ describe("Overview de /ops", () => {
     expect(tile("Refunds")).toHaveTextContent("$100.00 refunded");
   });
 
+  it("keeps every amount out of the browser's translator, which swaps the currency symbol", async () => {
+    mocks.activations.mockResolvedValue([]);
+    mocks.orders.mockResolvedValue([
+      order({ currency: "INR", amount_minor: 34_800 }),
+      order({ currency: "INR", amount_minor: 19_900, paid_at: lastWeek(), updated_at: lastWeek() }),
+      order({ currency: "INR", status: "refunded", amount_minor: 5_000, refunded_amount_minor: 5_000 }),
+    ]);
+    render(<OpsOverviewPanel counts={counts} />);
+    await settle();
+
+    expect(tile("Gross sales")).toHaveTextContent("₹398.00");
+    expect(tile("Gross sales")).toHaveTextContent("+₹199.00 vs previous 7 days");
+    expect(tile("Refunds")).toHaveTextContent("₹50.00 refunded");
+    for (const label of ["Gross sales", "Platform revenue", "Refunds"]) {
+      const translatable = tile(label).cloneNode(true) as HTMLElement;
+      translatable.querySelectorAll('[translate="no"]').forEach((node) => node.remove());
+      expect(translatable.textContent).not.toContain("₹");
+    }
+  });
+
   it("does not show a failed-payments number that expired checkouts would always reset to zero", async () => {
     render(<OpsOverviewPanel counts={counts} />);
     await settle();
