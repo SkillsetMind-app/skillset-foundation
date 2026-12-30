@@ -5,7 +5,9 @@ const mocks = vi.hoisted(() => ({
   client: vi.fn(), getUser: vi.fn(), getAssurance: vi.fn(), rpc: vi.fn(), rate: vi.fn(), notify: vi.fn(),
   rows: vi.fn(), update: vi.fn(), insert: vi.fn(),
   retrieve: vi.fn(), cancel: vi.fn(), list: vi.fn(), voidInvoice: vi.fn(),
+  retrieveInvoice: vi.fn(), refundLate: vi.fn(),
 }));
+vi.mock("@/lib/payments/server/cancelled-plan-refund", () => ({ refundChargeOfCancelledPlan: mocks.refundLate }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: mocks.client }));
 vi.mock("@/lib/supabase/rate-limit", () => ({ runRateLimit: mocks.rate }));
 vi.mock("@/lib/ops/alert", () => ({ notifyOps: mocks.notify }));
@@ -23,7 +25,7 @@ vi.mock("@/lib/payments/server/stripe", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/payments/server/stripe")>()),
   getStripeClient: () => ({
     subscriptions: { retrieve: mocks.retrieve, cancel: mocks.cancel },
-    invoices: { list: mocks.list, voidInvoice: mocks.voidInvoice },
+    invoices: { list: mocks.list, voidInvoice: mocks.voidInvoice, retrieve: mocks.retrieveInvoice },
   }),
 }));
 
@@ -60,6 +62,7 @@ beforeEach(() => {
   mocks.cancel.mockResolvedValue({ id: "sub_1", status: "canceled" });
   mocks.list.mockResolvedValue({ data: [invoice] });
   mocks.voidInvoice.mockResolvedValue({ id: "in_1", status: "void" });
+  mocks.retrieveInvoice.mockResolvedValue({ ...invoice, status: "open" });
 });
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -122,6 +125,35 @@ describe("operations account plan", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ unstoppable: [{ amountMinor: 8900, currency: "usd" }] });
     expect(mocks.cancel).toHaveBeenCalledOnce();
+    // Still with the bank: the paid-invoice notice deals with it later.
+    expect(mocks.refundLate).not.toHaveBeenCalled();
+  });
+
+  it("refunds right here a charge that was paid while the plan was being cancelled", async () => {
+    mocks.voidInvoice.mockRejectedValue(Object.assign(new Error("already paid"), { type: "StripeInvalidRequestError" }));
+    const paid = { ...invoice, status: "paid" };
+    mocks.retrieveInvoice.mockResolvedValue(paid);
+    expect((await post()).status).toBe(200);
+    expect(mocks.refundLate).toHaveBeenCalledExactlyOnceWith(expect.anything(), paid);
+    expect(mocks.insert.mock.invocationCallOrder[0]).toBeLessThan(mocks.refundLate.mock.invocationCallOrder[0]);
+  });
+
+  // That record is what refunds the charge if it still goes through.
+  it("asks to try again when an open charge could not be recorded, and only then", async () => {
+    mocks.insert.mockResolvedValueOnce({ error: { message: "timeout" } });
+    expect((await post()).status).toBe(500);
+    expect(mocks.voidInvoice).not.toHaveBeenCalled();
+    expect(mocks.notify).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      event: "plan.cancelled.record_failed", severity: "critical", context: { subscriptionId: "sub_1" },
+    }));
+    expect((await post()).status).toBe(200);
+    expect(mocks.insert).toHaveBeenLastCalledWith(expect.objectContaining({
+      metadata: { subscriptionId: "sub_1", openInvoiceIds: ["in_1"] },
+    }));
+
+    mocks.list.mockResolvedValue({ data: [] });
+    mocks.insert.mockResolvedValueOnce({ error: { message: "timeout" } });
+    expect((await post()).status).toBe(200);
   });
 
   it("asks to try again when the void fails on the way, and the retry finishes the job", async () => {

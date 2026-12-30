@@ -43,6 +43,7 @@ import {
   type PurchaseRenewalTerms,
 } from "@/lib/payments/server/purchase-access-email";
 import { deliverPlanTrialEmail } from "@/lib/payments/server/plan-trial-email-delivery";
+import { refundChargeOfCancelledPlan } from "@/lib/payments/server/cancelled-plan-refund";
 import { getStripeClient, isStripeConfigured } from "@/lib/payments/server/stripe";
 import {
   connectApplicationId,
@@ -2754,6 +2755,8 @@ export async function POST(request: Request) {
           event.data.object,
           eventAccountId,
         );
+        // Plan invoices live on the platform; a connected account is the teacher's money.
+        if (!eventAccountId) await refundChargeOfCancelledPlan(admin, event.data.object);
         break;
       case "account.updated":
         await handleConnectedAccountUpdated(admin, event.data.object);

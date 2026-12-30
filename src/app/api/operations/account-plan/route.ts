@@ -5,7 +5,9 @@ import type Stripe from "stripe";
 
 import { LIVE_PLAN_STATUSES, plans } from "@/data/plans";
 import { caughtFailure, databaseFailure, failure, isSameOrigin, readSmallObject, uuidPattern } from "@/lib/operations/http";
+import { notifyOps } from "@/lib/ops/alert";
 import { enforceRateLimit, PaymentError, requireAdminUserId } from "@/lib/payments/server/auth";
+import { refundChargeOfCancelledPlan } from "@/lib/payments/server/cancelled-plan-refund";
 import { getStripeClient } from "@/lib/payments/server/stripe";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -103,8 +105,7 @@ export async function POST(request: Request) {
         if (error) console.error("[operations/account-plan] mirror failed", error.message);
       }
       if (changed || invoices.length) {
-        // Before the voids, so a failure there does not lose the record. Best effort,
-        // as in the admin refund: Stripe already did it.
+        // Before the voids, so a failure there does not lose the record.
         const { error } = await admin.from("audit_log").insert({
           id: randomUUID(),
           action: "user.plan_cancelled",
@@ -114,7 +115,22 @@ export async function POST(request: Request) {
           summary: "Admin cancelled the plan of a suspended account",
           metadata: { subscriptionId: row.id, openInvoiceIds: invoices.map((invoice) => invoice.id) },
         });
-        if (error) console.error("[operations/account-plan] audit_log insert failed", error.message);
+        if (error) {
+          console.error("[operations/account-plan] audit_log insert failed", error.message);
+          // With a charge still open this record is what sends the money back if it goes
+          // through (cancelled-plan-refund.ts): without it, stop here. Trying again writes it.
+          if (invoices.length) {
+            // The plan is already off, so the window may not offer the button again.
+            notifyOps({
+              event: "plan.cancelled.record_failed",
+              severity: "critical",
+              summary: "A plan was cancelled with a charge still open, and that could not be recorded. Void the invoice in the Stripe dashboard, or refund it if it was paid.",
+              context: { subscriptionId: row.id },
+              throttleKey: `plan.cancelled.record_failed:${row.id}`,
+            });
+            throw new Error("The cancellation could not be recorded.");
+          }
+        }
       }
       for (const invoice of invoices) {
         try {
@@ -126,6 +142,9 @@ export async function POST(request: Request) {
           if ((error as { type?: unknown } | null)?.type !== "StripeInvalidRequestError") throw error;
           console.error("[operations/account-plan] void refused", invoice.id, (error as Error).message);
           unstoppable.push(toCharge(invoice));
+          // Paid between the list and the record above: the notice came and found nothing.
+          const current = await stripe.invoices.retrieve(invoice.id);
+          if (current.status === "paid") await refundChargeOfCancelledPlan(admin, current);
         }
       }
     }
