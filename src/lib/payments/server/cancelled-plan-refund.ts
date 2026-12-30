@@ -49,8 +49,10 @@ export async function refundChargeOfCancelledPlan(
         },
         { idempotencyKey: `cancelled_plan_refund_${paymentIntentId}` },
       );
-      if (refund.status === "failed" || refund.status === "canceled") failed = true;
-      else {
+      if (refund.status === "failed" || refund.status === "canceled") {
+        failed = true;
+        console.error("cancelled plan refund did not go through", { invoiceId: invoice.id, status: refund.status });
+      } else {
         returned = true;
         refundIds.push(refund.id);
       }
@@ -59,8 +61,10 @@ export async function refundChargeOfCancelledPlan(
       // Someone refunded it by hand first: nothing left to do.
       if (refusal?.code === "charge_already_refunded") returned = true;
       // Any other refusal is final (a dispute, a key without permission): a person has to act.
-      else if (refusal?.type === "StripeInvalidRequestError" || refusal?.type === "StripePermissionError") failed = true;
-      else throw caught;
+      else if (refusal?.type === "StripeInvalidRequestError" || refusal?.type === "StripePermissionError") {
+        failed = true;
+        console.error("cancelled plan refund refused by Stripe", { invoiceId: invoice.id, code: refusal.code ?? refusal.type });
+      } else throw caught;
     }
   }
 
