@@ -208,10 +208,11 @@ export function PlansPanel() {
           44px buttons, the cancel one in the danger red (brass never deletes). */}
       <section className="rounded-lg border fine-rule bg-white p-5 shadow-[var(--shadow-soft)]">
         <p className="text-sm text-[var(--color-ink-soft)]">
-          <span>
+          {/* The whole line is keyed: a translator copies the <strong> together with the text before
+              it, and the copy with "Loading..." stayed beside the plan name. */}
+          <span key={`${currentPlanId}-${planLoadFailed}`}>
             {t("accountPlans.currentPlan")}{" "}
-            {/* Keyed: a translator still working on "Loading..." wrote it beside the plan name. */}
-            <strong key={`${currentPlanId}-${planLoadFailed}`} className="text-lg font-bold text-[var(--color-primary)]">
+            <strong className="text-lg font-bold text-[var(--color-primary)]">
               {currentPlanId === null
                 ? planLoadFailed
                   ? t("accountBilling.unavailable")
