@@ -431,7 +431,7 @@
   "home": {
     "metadata": {
       "title": "Plataforma de cursos y comunidad para coaches y profesionales del desarrollo personal",
-      "description": "Convierte tu conocimiento en dinero con un negocio digital: cursos para coaches y profesionales del desarrollo personal. Prueba gratis de 7 días, con tarjeta."
+      "description": "Convierte tu conocimiento en dinero con un negocio digital: cursos para coaches y profesionales del desarrollo personal. Prueba gratis de 7 días."
     },
     "hero": {
       "trust1Title": "Verificado",
@@ -511,7 +511,7 @@
       "planPrice": "{monthly} al mes o {yearly} al año",
       "planFee": "{fee} por venta",
       "planFeeZero": "0% de comisión",
-      "plansNote": "Prueba gratis de 7 días, con tarjeta. El procesamiento de tarjetas de Stripe se sigue aplicando.",
+      "plansNote": "Prueba gratis de 7 días. El procesamiento de tarjetas de Stripe se sigue aplicando.",
       "photoAlt": "Una mujer graba una clase en el escritorio de su casa"
     },
     "realCourse": {
@@ -527,7 +527,7 @@
       "feeLock": "Meses con la comisión y la tarifa por venta fijas",
       "commitmentsCount": "6",
       "commitments": "Compromisos por escrito con cada creador",
-      "trial": "días de prueba gratis, con tarjeta"
+      "trial": "días de prueba gratis"
     },
     "faq": {
       "more": "Más sobre esto en el Centro de ayuda"
@@ -3247,7 +3247,7 @@
   "publicPages": {
     "pricing": {
       "pricing": "Precios",
-      "plans_with_a_free_trial": "Tres planes, cada uno con una prueba gratis de 7 días, con tarjeta. Basic cuesta $9 al mes con 10% + $0.30 por venta; Starter cuesta $19 al mes con 4.9% + $0.30; Pro cuesta $89 al mes con 0% de comisión. El procesamiento de tarjetas de Stripe se sigue aplicando. Se muestra por separado para que las cuentas sean claras, y los compradores pagan directamente a tu cuenta de Stripe: sin retención ni plazo de liquidación de la plataforma.",
+      "plans_with_a_free_trial": "Tres planes, cada uno con una prueba gratis de 7 días. Basic cuesta $9 al mes con 10% + $0.30 por venta; Starter cuesta $19 al mes con 4.9% + $0.30; Pro cuesta $89 al mes con 0% de comisión. El procesamiento de tarjetas de Stripe se sigue aplicando. Se muestra por separado para que las cuentas sean claras, y los compradores pagan directamente a tu cuenta de Stripe: sin retención ni plazo de liquidación de la plataforma.",
       "pricing_that_lowers_as_you_grow": "Precios que bajan a medida que creces.",
       "every_plan_can_sell_paid_plans": "Todos los planes permiten publicar y vender, y cada uno empieza con una prueba gratis de 7 días, con tarjeta. Los planes superiores bajan la comisión, hasta 0% en Pro, y aumentan tus límites.",
       "billing_cycle": "Ciclo de facturación",
@@ -3305,15 +3305,15 @@
       "professional_verification_up_front_then_automated": "Verificación profesional inicial cuando se requiere y después una publicación que nunca espera una revisión manual del curso.",
       "shareable_course_links_for_simple_launch": "Enlaces de cursos para compartir en campañas de lanzamiento sencillas.",
       "teach_on_skillsetmind": "Enseña en SkillsetMind",
-      "publish_professional_courses_to_a_global": "Publica cursos profesionales desde tu propio estudio. Empieza con una prueba gratis de 7 días, con tarjeta; los compradores pagan directamente a tu cuenta de Stripe. Comunidad del curso y certificados incluidos en todos los planes.",
+      "publish_professional_courses_to_a_global": "Publica cursos profesionales desde tu propio estudio. Empieza con una prueba gratis de 7 días; los compradores pagan directamente a tu cuenta de Stripe. Comunidad del curso y certificados incluidos en todos los planes.",
       "for_creators": "Para creadores",
       "teach_with_a_real_course_operating": "Enseña con un sistema completo para gestionar cursos.",
-      "skillsetmind_is_designed_for_experts_who": "Para coaches y profesionales del desarrollo personal que ya enseñan en vivo y quieren vender su método como un curso con comunidad de pago, empezando con una prueba gratis de 7 días, con tarjeta.",
+      "skillsetmind_is_designed_for_experts_who": "Para coaches y profesionales del desarrollo personal que ya enseñan en vivo y quieren vender su método como un curso con comunidad de pago, empezando con una prueba gratis de 7 días.",
       "commission_on_pro": "Comisión en Pro",
-      "to_start": "Días de prueba gratis, con tarjeta",
+      "to_start": "Días de prueba gratis",
       "direct": "Directo",
       "buyer_pays_you": "El comprador te paga",
-      "buyers_are_charged_on_your_own": "Los compradores pagan en tu propia cuenta de Stripe: la plataforma no retiene tu dinero. Basic cobra un 10% + $0.30 por venta y Starter un 4.9% + $0.30. 0% de comisión en Pro. El procesamiento de tarjetas de Stripe se sigue aplicando. Todos los planes empiezan con una prueba gratis de 7 días, con tarjeta.",
+      "buyers_are_charged_on_your_own": "Los compradores pagan en tu propia cuenta de Stripe: la plataforma no retiene tu dinero. Basic cobra un 10% + $0.30 por venta y Starter un 4.9% + $0.30. 0% de comisión en Pro. El procesamiento de tarjetas de Stripe se sigue aplicando. Todos los planes empiezan con una prueba gratis de 7 días.",
       "see_all_plans": "Ver todos los planes",
       "creator_path": "El camino del creador",
       "create_account": "Crear cuenta",

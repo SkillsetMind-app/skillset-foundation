@@ -431,7 +431,7 @@
   "home": {
     "metadata": {
       "title": "Course and community platform for coaches & personal-development professionals",
-      "description": "Turn your knowledge into cash through a digital business. Courses for coaches and personal-development professionals. 7-day free trial, card required."
+      "description": "Turn your knowledge into cash through a digital business. Courses for coaches and personal-development professionals. 7-day free trial."
     },
     "hero": {
       "trust1Title": "Verified",
@@ -511,7 +511,7 @@
       "planPrice": "{monthly}/month or {yearly}/year",
       "planFee": "{fee} per sale",
       "planFeeZero": "0% commission",
-      "plansNote": "7-day free trial, card required. Card processing by Stripe still applies.",
+      "plansNote": "7-day free trial. Card processing by Stripe still applies.",
       "photoAlt": "A woman recording a lesson at her desk at home"
     },
     "realCourse": {
@@ -527,7 +527,7 @@
       "feeLock": "Months your commission and per-sale fee stay locked",
       "commitmentsCount": "6",
       "commitments": "Written commitments to every creator",
-      "trial": "day free trial, card required"
+      "trial": "day free trial"
     },
     "faq": {
       "more": "More on this in the Help center"
@@ -3247,7 +3247,7 @@
   "publicPages": {
     "pricing": {
       "pricing": "Pricing",
-      "plans_with_a_free_trial": "Three plans, each starting with a 7-day free trial, card required. Basic is $9/month with 10% + $0.30 per sale; Starter is $19/month with 4.9% + $0.30; Pro is $89/month with 0% commission. Card processing by Stripe still applies. It is shown separately so the math is never hidden, and buyers pay your own Stripe account directly — no platform hold, no platform clearing period.",
+      "plans_with_a_free_trial": "Three plans, each starting with a 7-day free trial. Basic is $9/month with 10% + $0.30 per sale; Starter is $19/month with 4.9% + $0.30; Pro is $89/month with 0% commission. Card processing by Stripe still applies. It is shown separately so the math is never hidden, and buyers pay your own Stripe account directly — no platform hold, no platform clearing period.",
       "pricing_that_lowers_as_you_grow": "Pricing that lowers as you grow.",
       "every_plan_can_sell_paid_plans": "Every plan publishes and sells, and each starts with a 7-day free trial, card required. Higher plans lower the commission, down to 0% on Pro, and raise your limits.",
       "billing_cycle": "Billing cycle",
@@ -3305,15 +3305,15 @@
       "professional_verification_up_front_then_automated": "Professional verification up front where required, then publishing that never waits for a manual course review.",
       "shareable_course_links_for_simple_launch": "Shareable course links for simple launch campaigns.",
       "teach_on_skillsetmind": "Teach on SkillsetMind",
-      "publish_professional_courses_to_a_global": "Publish professional courses from your own studio. Start with a 7-day free trial, card required; buyers pay your Stripe account directly, course community and certificates included on every plan.",
+      "publish_professional_courses_to_a_global": "Publish professional courses from your own studio. Start with a 7-day free trial; buyers pay your Stripe account directly, course community and certificates included on every plan.",
       "for_creators": "For creators",
       "teach_with_a_real_course_operating": "Teach with a real course operating system.",
-      "skillsetmind_is_designed_for_experts_who": "For coaches and personal-development professionals who already teach live and want to sell their method as a course with a paid community, starting with a 7-day free trial, card required.",
+      "skillsetmind_is_designed_for_experts_who": "For coaches and personal-development professionals who already teach live and want to sell their method as a course with a paid community, starting with a 7-day free trial.",
       "commission_on_pro": "Commission on Pro",
-      "to_start": "Day free trial, card required",
+      "to_start": "Day free trial",
       "direct": "Direct",
       "buyer_pays_you": "Buyer pays you",
-      "buyers_are_charged_on_your_own": "Buyers are charged on your own Stripe account — no platform hold on your money. Basic takes 10% + $0.30 per sale and Starter 4.9% + $0.30. 0% commission on Pro. Card processing by Stripe still applies. Every plan starts with a 7-day free trial, card required.",
+      "buyers_are_charged_on_your_own": "Buyers are charged on your own Stripe account — no platform hold on your money. Basic takes 10% + $0.30 per sale and Starter 4.9% + $0.30. 0% commission on Pro. Card processing by Stripe still applies. Every plan starts with a 7-day free trial.",
       "see_all_plans": "See all plans",
       "creator_path": "Creator path",
       "create_account": "Create account",

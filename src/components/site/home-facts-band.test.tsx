@@ -33,8 +33,8 @@ async function renderBand(locale: string) {
 
 describe("home facts band", () => {
   // Exactly the four chosen facts, in this order, each with its caption. The
-  // trial caption continues the number, in lowercase ("14" + "day free
-  // trial, card required"); the one on /for-creators has a capital "D" because there the
+  // trial caption continues the number, in lowercase ("7" + "day free
+  // trial"); the one on /for-creators has a capital "D" because there the
   // caption is all uppercase.
   it.each(dictionaries)("in %s shows only the four facts, with the dictionary captions", async (locale, dict) => {
     const { container, pairs } = await renderBand(locale);
@@ -115,17 +115,16 @@ describe("home facts band", () => {
     const clauses = Object.keys(dict.home.promise).filter((key) => /^clause\d+$/.test(key));
     expect(clauses).toHaveLength(Number(commitments));
     expect(dict.home.promise.cardSub).toMatch(word.six);
-    // 14 days: always "7-day free trial", as in the rest of the site. Number and
-    // caption together give the sentence of the home's final band ("7-day free trial,
-    // card required."); the caption starts in lowercase because it continues the number.
+    // 7 days: always "7-day free trial", as in the rest of the site. Number and
+    // caption together give the sentence of the home's final band ("7-day free
+    // trial."); the caption starts in lowercase because it continues the number.
     const trial = dict.home.facts.trial;
     expect(trial[0]).toBe(trial[0].toLowerCase());
     if (locale === "en") {
       expect(dict.home.creators.plansNote.startsWith(`${days}-${trial}.`)).toBe(true);
     } else {
-      expect(dict.home.creators.plansNote).toMatch(new RegExp(`^Prueba gratis de ${days} días, con tarjeta\\.`));
+      expect(dict.home.creators.plansNote).toMatch(new RegExp(`^Prueba gratis de ${days} días\\.`));
       expect(trial).toMatch(/prueba gratis/);
-      expect(trial.endsWith(", con tarjeta")).toBe(true);
     }
   });
 

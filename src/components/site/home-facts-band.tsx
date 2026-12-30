@@ -10,8 +10,9 @@ import { supportedStripeCurrencies } from "@/lib/payments/currencies";
 // caption says exactly that, so it does not look false on the day the plans
 // change price. Where a number lives in the code (currencies, trial days) it
 // comes from there, so the band does not drift away from the product. The trial caption starts
-// in lowercase, because it continues the number: "14" + "day free trial, card
-// required" reads as "14-day free trial". The numbers are static: the motion (fade in and rise 12px,
+// in lowercase, because it continues the number: "7" + "day free trial"
+// reads as "7-day free trial". It does not mention the card: that notice lives where
+// people subscribe (/pricing, signup, checkout, Billing, help). The numbers are static: the motion (fade in and rise 12px,
 // one after the other) lives only in globals.css, behind the same guards as the
 // home choreography, and outside them the band stays still and whole.
 export async function HomeFactsBand() {

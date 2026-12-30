@@ -54,9 +54,9 @@ const dictionaries = [["en", en], ["es", es]] as const;
 
 // The only "free" the house accepts: the name of the 7-day trial, EN and ES.
 // On /for-creators the number comes in one paragraph and the label in the next
-// ("14" + "Day free trial, card required"), so the label goes in whole.
+// ("7" + "Day free trial"), so the label goes in whole.
 const freeTrialWording =
-  /(\d+|\{days\})-day free trial|Day free trial, card required|prueba gratis de (\d+|\{days\}) días|Días de prueba gratis, con tarjeta/gi;
+  /(\d+|\{days\})-day free trial|Day free trial|prueba gratis de (\d+|\{days\}) días|Días de prueba gratis/gi;
 
 describe("public pricing makes no earnings claims", () => {
   it.each(["en", "es"])("the %s /pricing page shows fees, never income bands or break-even points", async (locale) => {
@@ -448,7 +448,7 @@ describe("creator path order and conditions", () => {
   });
 
   // The home lists the three plans with their monthly and yearly price, the
-  // trial with its card, and Pro at 0% with the Stripe caveat.
+  // trial, and Pro at 0% with the Stripe caveat.
   it.each(["en", "es"] as const)("the %s home shows the three plans with prices", async (locale) => {
     state.locale = locale;
     const dict = locale === "en" ? en : es;
@@ -456,9 +456,40 @@ describe("creator path order and conditions", () => {
     for (const price of ["$9", "$90", "$19", "$190", "$89", "$890"]) expect(text).toContain(price);
     expect(text).toContain(dict.home.creators.planFeeZero);
     expect(text).toContain(dict.home.creators.plansNote);
-    expect(dict.home.creators.plansNote).toMatch(/card|tarjeta/i);
     expect(dict.home.creators.plansNote).toMatch(/Stripe/);
     expect(text).not.toMatch(/no monthly fee|sin mensualidad/i);
+  });
+
+  // The owner's rule (2026-12-29): the pages that present the platform do not
+  // say the trial asks for a card; the places where a person picks a plan, signs
+  // up or looks for help always do, because those are the terms of the renewal.
+  // Nothing may say the opposite: the trial does ask for a card.
+  describe("the card notice lives where people subscribe, not where we advertise", () => {
+    const cardNotice = /card (is )?required|con tarjeta|(requiere|se pide) tarjeta/i;
+
+    it.each(dictionaries)("the %s advertising copy leaves it out", (_locale, dict) => {
+      const { creators, pricing } = dict.publicPages;
+      expect(JSON.stringify([dict.home, dict.siteMetadata, creators])).not.toMatch(cardNotice);
+      // What Google shows for /pricing; the page itself keeps the notice.
+      expect(pricing.plans_with_a_free_trial).not.toMatch(cardNotice);
+    });
+
+    it.each(dictionaries)("the %s plans, sign-up and help copy keeps it", (_locale, dict) => {
+      for (const text of [
+        dict.publicPages.pricing.every_plan_can_sell_paid_plans,
+        dict.publicPages.fees.plan_based_every_plan_includes_the,
+        dict.publicPages.helpFaq.plans.items[0].a,
+        dict.auth.signup.introEducator,
+        dict.planTrial.disclosurePublic,
+        dict.planTrial.publicNote,
+      ]) {
+        expect(text).toMatch(cardNotice);
+      }
+    });
+
+    it.each(dictionaries)("the %s dictionary never claims the opposite", (_locale, dict) => {
+      expect(JSON.stringify(dict)).not.toMatch(/no (credit )?card (is )?(required|needed)|without a (credit )?card|sin (necesidad de )?tarjeta/i);
+    });
   });
 
   it("the help FAQ answer shared with the assistant says verification applies where required", () => {
