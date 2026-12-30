@@ -4,7 +4,7 @@
  */
 export type AccessSignal = { country: string | null; networkAsn: number | null };
 
-export type AccessWarning = "unknown" | "hosting" | "country";
+export type AccessWarning = "unknown" | "networkUnknown" | "hosting" | "country";
 
 export type CreatorAccess = AccessSignal & { stripeCountry: string | null; warnings: AccessWarning[] };
 
@@ -46,7 +46,9 @@ export function readAccessSignal(headers: Headers): AccessSignal {
 export function accessWarnings(signal: AccessSignal | null, stripeCountry: string | null): AccessWarning[] {
   if (!signal || (!signal.country && !signal.networkAsn)) return ["unknown"];
   const warnings: AccessWarning[] = [];
-  if (signal.networkAsn && HOSTING_NETWORKS.has(signal.networkAsn)) warnings.push("hosting");
+  // Without the network nobody checked for a rented server: say so instead of staying quiet.
+  if (!signal.networkAsn) warnings.push("networkUnknown");
+  else if (HOSTING_NETWORKS.has(signal.networkAsn)) warnings.push("hosting");
   if (signal.country && stripeCountry && signal.country !== stripeCountry) warnings.push("country");
   return warnings;
 }
