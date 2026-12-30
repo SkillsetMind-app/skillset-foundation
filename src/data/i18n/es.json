@@ -3563,7 +3563,7 @@
       "payout_account": "Cuenta de cobro",
       "creators_connect_stripe_before_selling_any": "Los creadores conectan Stripe antes de vender cualquier curso de pago. El pago permanece deshabilitado hasta que la cuenta pueda aceptar cobros.",
       "currency": "Moneda",
-      "marketplace_shows_usd_by_default_stripe": "Los precios se muestran en USD de forma predeterminada. Stripe Checkout presenta métodos de pago y monedas locales donde están disponibles.",
+      "marketplace_shows_usd_by_default_stripe": "Los precios se muestran en la moneda que eligió el creador. Stripe Checkout presenta métodos de pago y monedas locales donde están disponibles.",
       "taxes": "Impuestos",
       "stripe_tax_can_be_enabled_per": "Stripe Tax puede activarse por mercado cuando el volumen internacional lo justifique. Los creadores ven el desglose de cada venta en su registro de ingresos: nuestro registro del cobro, nuestra comisión y la tarifa de Stripe según nuestro cálculo, no un saldo que retenemos. Tu panel de Stripe sigue siendo la fuente definitiva de la tarifa exacta y de la liquidación.",
       "disputes_and_chargebacks": "Disputas y contracargos",
@@ -3627,7 +3627,7 @@
           },
           "1": {
             "q": "¿Cómo debo elegir las categorías del curso?",
-            "a": "Elige primero la categoría más específica que corresponda al resultado profesional; será la categoría principal del producto. Añade solo categorías secundarias realmente relevantes para que los alumnos descubran el curso sin debilitar su posicionamiento."
+            "a": "Elige primero la categoría más específica que corresponda al resultado profesional; será la categoría principal del producto. Añade solo categorías secundarias realmente relevantes."
           },
           "2": {
             "q": "¿Cómo fijo el precio de mi curso?",
@@ -4358,9 +4358,9 @@
         "ready": "El curso está listo para publicar.",
         "title": "Preparación para publicar",
         "helpTopic": "Publicación del curso",
-        "help": "SkillsetMind verifica al profesional, cuando se requiere, en lugar de aprobar manualmente cada curso. Al completar estos requisitos (y con tu verificación profesional aprobada, cuando se requiere), publicas directamente y el enlace de tu página se abre en ese momento.",
+        "help": "SkillsetMind verifica al profesional, cuando se requiere, en lugar de aprobar manualmente cada curso. Al completar estos requisitos (y con tu verificación profesional aprobada, cuando se requiere), publicas directamente y el enlace de la página de tu curso se abre en ese momento.",
         "optional": "Opcional",
-        "checksHelp": "SkillsetMind verifica al profesional. Los requisitos del producto, del precio y de los cobros se comprueban antes de abrir el enlace de tu página.",
+        "checksHelp": "SkillsetMind verifica al profesional. Los requisitos del producto, del precio y de los cobros se comprueban antes de abrir el enlace de la página de tu curso.",
         "finish": "Completa los requisitos de publicación para lanzar el curso.",
         "fixPrice": "Corrige el precio en Precios para publicar.",
         "ownerOnly": "Solo el dueño del curso puede publicarlo.",

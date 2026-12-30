@@ -46,7 +46,7 @@ export const helpFaqCategories: ReadonlyArray<HelpFaqCategory> = [
       {
         id: "course-categories",
         q: "How should I choose course categories?",
-        a: "Choose the most specific category that matches the professional outcome first; it becomes the product's primary category. Add only genuinely relevant secondary categories so learners can discover the course without weakening its positioning.",
+        a: "Choose the most specific category that matches the professional outcome first; it becomes the product's primary category. Add only genuinely relevant secondary categories.",
       },
       {
         id: "course-pricing",

@@ -3563,7 +3563,7 @@
       "payout_account": "Payout account",
       "creators_connect_stripe_before_selling_any": "Creators connect Stripe before selling any paid course. Checkout stays closed until your account can accept charges.",
       "currency": "Currency",
-      "marketplace_shows_usd_by_default_stripe": "Prices show in USD by default. Stripe Checkout presents local payment methods and currency where supported.",
+      "marketplace_shows_usd_by_default_stripe": "Prices show in the currency the creator chose. Stripe Checkout presents local payment methods and currency where supported.",
       "taxes": "Taxes",
       "stripe_tax_can_be_enabled_per": "Stripe Tax can be enabled per market when international volume justifies activation. Creators see the breakdown per sale in their earnings ledger — our record of the charge, our commission, and the Stripe fee as we compute it, not a balance we hold. Your Stripe dashboard remains the authority on the exact fee and on settlement.",
       "disputes_and_chargebacks": "Disputes and chargebacks",
@@ -3627,7 +3627,7 @@
           },
           "1": {
             "q": "How should I choose course categories?",
-            "a": "Choose the most specific category that matches the professional outcome first; it becomes the product's primary category. Add only genuinely relevant secondary categories so learners can discover the course without weakening its positioning."
+            "a": "Choose the most specific category that matches the professional outcome first; it becomes the product's primary category. Add only genuinely relevant secondary categories."
           },
           "2": {
             "q": "How do I set pricing for my course?",
@@ -4358,9 +4358,9 @@
         "ready": "Course is ready to publish.",
         "title": "Publish readiness",
         "helpTopic": "Course publishing",
-        "help": "SkillsetMind verifies the professional, where required, rather than manually approving every course. Once these product checks pass (and your professional verification is approved, where required), you publish directly and the link of your page opens right away.",
+        "help": "SkillsetMind verifies the professional, where required, rather than manually approving every course. Once these product checks pass (and your professional verification is approved, where required), you publish directly and your course page link opens right away.",
         "optional": "Optional",
-        "checksHelp": "SkillsetMind gates the professional, not each course. Product, pricing, and payout checks run before the link of your page opens.",
+        "checksHelp": "SkillsetMind gates the professional, not each course. Product, pricing, and payout checks run before your course page link opens.",
         "finish": "Finish the publication checks to go live.",
         "fixPrice": "Fix the price in Pricing to publish.",
         "ownerOnly": "Only the course owner can publish it.",
@@ -5481,7 +5481,7 @@
     "activationError": "Activate your storefront to unlock publishing: a one-time activation fee, charged once per creator account, never per course.",
     "intro": "Choose what you deliver and give it a name. Price, content and publishing continue in the builder.",
     "privateDraft": "This creates a private draft. Nothing becomes visible or sellable before you publish, and publishing needs professional verification where required.",
-    "categoryHelp": "Categories tell how SkillsetMind groups related expertise. Choose the most specific fit first; that first selection becomes the primary category.",
+    "categoryHelp": "Categories show how SkillsetMind groups related expertise. Choose the most specific fit first; that first selection becomes the primary category.",
     "products": "My products",
     "newProduct": "New product",
     "title": "Create a product.",
