@@ -11,6 +11,7 @@ const auditActionLabels: Record<string, string> = {
   "user.account_restore": "actions.accountRestored",
   "user.plan_cancelled": "actions.planCancelled",
   "user.plan_charge_refunded": "actions.planChargeRefunded",
+  "user.suspension_notified": "actions.suspensionNotified",
 };
 
 const auditTargetLabels: Record<string, string> = {

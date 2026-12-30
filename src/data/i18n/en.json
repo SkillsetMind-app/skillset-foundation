@@ -41,6 +41,23 @@
     "blockImpact": "Existing sessions lose account access. New accounts using this account's Auth email will be refused. No account data is deleted.",
     "restoreImpact": "Account access and email registration are restored. The user must sign out and sign in again; old sessions remain invalid.",
     "reason": "Reason (required)",
+    "reasonHint": "Only your team sees this.",
+    "notice": "Email to the person",
+    "noticeHint": "A short email with this reason and how to ask for a review.",
+    "noticeChoose": "Choose what the email says",
+    "noticeNone": "Do not send an email",
+    "noticeReasons": {
+      "off_topic": "Products outside what the platform hosts",
+      "terms": "Activity against the Terms of Service",
+      "payment": "Unresolved payment problem",
+      "security": "Unusual activity on the account"
+    },
+    "noticeResult": {
+      "sent": "The person was told by email.",
+      "unconfirmed": "No email was sent: this person never confirmed this email address.",
+      "failed": "The email was not sent. The suspension stands."
+    },
+    "noticeAgain": "Send the email again",
     "chooseAction": "Choose an action",
     "confirmSuspend": "Suspend access",
     "confirmBlock": "Suspend and block email",
@@ -1203,7 +1220,8 @@
           "accountBlocked": "Access suspended and email blocked",
           "accountRestored": "Access restored",
           "planCancelled": "Plan cancelled",
-          "planChargeRefunded": "Plan charge refunded"
+          "planChargeRefunded": "Plan charge refunded",
+          "suspensionNotified": "Suspension explained by email"
         },
         "targets": {
           "order": "Order",

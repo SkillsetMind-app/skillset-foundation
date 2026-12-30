@@ -4,6 +4,7 @@
     { "path": "/api/cron/advisor-knowledge", "schedule": "0 7 * * *" },
     { "path": "/api/cron/stripe-attention", "schedule": "5 * * * *" },
     { "path": "/api/cron/ops-inbox", "schedule": "10 * * * *" },
+    { "path": "/api/cron/new-products", "schedule": "*/10 * * * *" },
     { "path": "/api/cron/confirmation-reminder", "schedule": "20 * * * *" },
     { "path": "/api/cron/notification-digest", "schedule": "30 */6 * * *" },
     { "path": "/api/cron/course-cleanup", "schedule": "45 * * * *" }

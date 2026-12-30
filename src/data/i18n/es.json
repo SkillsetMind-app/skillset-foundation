@@ -41,6 +41,23 @@
     "blockImpact": "Las sesiones existentes pierden el acceso. Se rechazarán nuevas cuentas con el correo de autenticación de esta cuenta. No se eliminan datos.",
     "restoreImpact": "Se restauran el acceso y el registro con el correo. La persona debe cerrar sesión e iniciar otra; las sesiones anteriores siguen sin ser válidas.",
     "reason": "Motivo (obligatorio)",
+    "reasonHint": "Solo tu equipo ve esto.",
+    "notice": "Correo a la persona",
+    "noticeHint": "Un correo breve con este motivo y cómo pedir una revisión.",
+    "noticeChoose": "Elige qué dirá el correo",
+    "noticeNone": "No enviar correo",
+    "noticeReasons": {
+      "off_topic": "Productos fuera de lo que aloja la plataforma",
+      "terms": "Actividad contraria a los Términos de Servicio",
+      "payment": "Problema de pago sin resolver",
+      "security": "Actividad inusual en la cuenta"
+    },
+    "noticeResult": {
+      "sent": "Se avisó a la persona por correo.",
+      "unconfirmed": "No se envió correo: esta persona nunca confirmó esta dirección.",
+      "failed": "El correo no se envió. La suspensión sigue en pie."
+    },
+    "noticeAgain": "Enviar el correo de nuevo",
     "chooseAction": "Elige una acción",
     "confirmSuspend": "Suspender acceso",
     "confirmBlock": "Suspender y bloquear el correo",
@@ -1203,7 +1220,8 @@
           "accountBlocked": "Acceso suspendido y correo bloqueado",
           "accountRestored": "Acceso restaurado",
           "planCancelled": "Plan cancelado",
-          "planChargeRefunded": "Cobro del plan reembolsado"
+          "planChargeRefunded": "Cobro del plan reembolsado",
+          "suspensionNotified": "Suspensión explicada por correo"
         },
         "targets": {
           "order": "Pedido",

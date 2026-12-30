@@ -6,8 +6,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "@/components/i18n/i18n-provider";
 import { StatusChip } from "@/components/shared/status-chip";
 import { Button, Field, InlineAlert } from "@/components/ui";
+import { suspensionNoticeReasons, type SuspensionNoticeReason, type SuspensionNoticeResult } from "@/domain/suspension-notice";
 import { cn } from "@/lib/cn";
 import { getAccountControl, setAccountControl, type AccountAction, type AccountControl } from "@/lib/data/account-controls";
+import { sendSuspensionNotice } from "@/lib/data/account-notice";
 import { cancelAccountPlan, getAccountPlan, type AccountPlan, type PlanCharge } from "@/lib/data/account-plan";
 import { formatMoneyBreakdown } from "@/lib/format-money";
 
@@ -50,6 +52,9 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
   const [planUnknown, setPlanUnknown] = useState(false);
   const [withPlan, setWithPlan] = useState(true);
   const [unstoppable, setUnstoppable] = useState<PlanCharge[] | null>(null);
+  // What the person is told by email. Starts empty: telling or not is a choice, never a slip.
+  const [notice, setNotice] = useState<SuspensionNoticeReason | "none" | "">("");
+  const [noticeResult, setNoticeResult] = useState<SuspensionNoticeResult | "failed" | null>(null);
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -79,6 +84,23 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
     }
   }
 
+  async function tellPerson(reasonToTell: SuspensionNoticeReason) {
+    try {
+      setNoticeResult(await sendSuspensionNotice(uid, reasonToTell));
+    } catch {
+      setNoticeResult("failed");
+    }
+  }
+
+  async function tellAgain() {
+    if (pending.current || !notice || notice === "none") return;
+    pending.current = true;
+    setBusy(true);
+    await tellPerson(notice);
+    pending.current = false;
+    setBusy(false);
+  }
+
   async function cancelPlanOnly() {
     if (pending.current) return;
     pending.current = true;
@@ -89,9 +111,11 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
     setBusy(false);
   }
 
+  const asksNotice = (action === "suspend" || action === "block") && control?.suspended === false;
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (pending.current || !control || control.isSelf || !action || reason.trim().length < 3) return;
+    if (pending.current || !control || control.isSelf || !action || reason.trim().length < 3 || (asksNotice && !notice)) return;
     pending.current = true;
     setBusy(true);
     setError(null);
@@ -102,6 +126,8 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
       // Access first: if the plan fails, the person is already out and the button below retries.
       // Only where the box was on screen: blocking the email of someone already suspended is not it.
       if (plan && withPlan && action !== "restore" && !control.suspended) await cancelPlan();
+      // Last, so the email can say that the plan is cancelled.
+      if (asksNotice && notice && notice !== "none") await tellPerson(notice);
     } catch (caught) {
       const message = caught && typeof caught === "object" && "message" in caught ? caught.message : null;
       setError(typeof message === "string" ? errors[message] ?? "saveError" : "saveError");
@@ -153,6 +179,10 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
       </InlineAlert> : null}
       {saved ? <div className="mt-5 grid gap-4">
         <InlineAlert tone="success">{t("accountControls.saved")}</InlineAlert>
+        {noticeResult ? <InlineAlert tone={noticeResult === "sent" ? "success" : "warning"}>
+          <p>{t(`accountControls.noticeResult.${noticeResult}`)}</p>
+          {noticeResult === "failed" ? <Button variant="outline" className="mt-3" loading={busy} onClick={tellAgain}>{t("accountControls.noticeAgain")}</Button> : null}
+        </InlineAlert> : null}
         <Button className="justify-self-end" loading={busy} onClick={close}>{t("accountControls.done")}</Button>
       </div> : <form onSubmit={submit} className="mt-5 space-y-4">
         <fieldset disabled={busy || control.isSelf} className="grid gap-2">
@@ -179,7 +209,16 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
             <span className="text-[13px] leading-5 text-[var(--color-ink-soft)]">{t("accountControls.planAlsoHint")}</span>
           </span>
         </label> : null}
-        <Field id="account-control-reason" label={t("accountControls.reason")}>
+        {asksNotice ? <Field id="account-control-notice" label={t("accountControls.notice")} hint={t("accountControls.noticeHint")}>
+          {a11y => <select {...a11y} required disabled={busy} value={notice}
+            onChange={event => setNotice(event.target.value as typeof notice)}
+            className="field-input min-h-11 min-w-0 disabled:cursor-not-allowed disabled:opacity-60">
+            <option value="">{t("accountControls.noticeChoose")}</option>
+            {suspensionNoticeReasons.map(value => <option key={value} value={value}>{t(`accountControls.noticeReasons.${value}`)}</option>)}
+            <option value="none">{t("accountControls.noticeNone")}</option>
+          </select>}
+        </Field> : null}
+        <Field id="account-control-reason" label={t("accountControls.reason")} hint={t("accountControls.reasonHint")}>
           {a11y => <textarea {...a11y} required minLength={3} maxLength={500} rows={3} disabled={busy || control.isSelf}
             value={reason} onChange={event => setReason(event.target.value)}
             className="field-input resize-y disabled:cursor-not-allowed disabled:opacity-60" />}
@@ -190,7 +229,7 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
           <Button type="submit" variant={action === "restore" ? "solid" : action ? "danger" : "outline"}
             className={cn("whitespace-normal", action === "block" && "button-danger-solid")} loading={busy}
             icon={action === "restore" ? <ShieldCheck size={18} className="shrink-0" aria-hidden /> : action ? <Ban size={18} className="shrink-0" aria-hidden /> : null}
-            disabled={!action || control.isSelf || reason.trim().length < 3}>
+            disabled={!action || control.isSelf || reason.trim().length < 3 || (asksNotice && !notice)}>
             {t(action ? `accountControls.${confirmKeys[action]}` : "accountControls.chooseAction")}
           </Button>
         </div>

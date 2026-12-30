@@ -5,10 +5,11 @@ import { AccountControlDialog } from "@/components/admin/account-control-dialog"
 import { I18nProvider, useTranslation } from "@/components/i18n/i18n-provider";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), plan: vi.fn(), cancelPlan: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), plan: vi.fn(), cancelPlan: vi.fn(), tell: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/data/account-controls", () => ({ getAccountControl: mocks.get, setAccountControl: mocks.set }));
 vi.mock("@/lib/data/account-plan", () => ({ getAccountPlan: mocks.plan, cancelAccountPlan: mocks.cancelPlan }));
+vi.mock("@/lib/data/account-notice", () => ({ sendSuspensionNotice: mocks.tell }));
 const pro = { name: "Pro", openCharges: [{ amountMinor: 8900, currency: "usd" }] };
 const active = { suspended: false, blockedEmail: null, isSelf: false };
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
@@ -22,6 +23,11 @@ function mount(locale: "en" | "es" = "en") {
   const onClose = vi.fn();
   render(<I18nProvider initialLocale={locale}><Language /><AccountControlDialog uid="user-2" label="person@example.test" onClose={onClose} /></I18nProvider>);
   return onClose;
+}
+
+/** The email to the person has no default: every suspension has to answer it. */
+function tell(value = "none") {
+  fireEvent.change(screen.getByRole("combobox"), { target: { value } });
 }
 
 /** Chrome's translator: every text node leaves and a <font> with the translation takes its place. */
@@ -71,6 +77,10 @@ describe("AccountControlDialog", () => {
     expect(confirm).toBeDisabled();
     expect(confirm).toHaveClass("button-danger", "button-danger-solid");
     fireEvent.change(screen.getByRole("textbox", { name: t("reason") }), { target: { value: "Documented operational reason" } });
+    // Still waiting for a decision about the email.
+    expect(confirm).toBeDisabled();
+    fireEvent.submit(confirm.closest("form")!);
+    tell();
     expect(mocks.set).not.toHaveBeenCalled();
     fireEvent.click(confirm);
     await waitFor(() => expect(mocks.set).toHaveBeenCalledTimes(1));
@@ -89,6 +99,7 @@ describe("AccountControlDialog", () => {
     fireEvent.click(dialog.querySelector(`input[value="${action}"]`)!);
     translatePage(dialog);
     fireEvent.change(dialog.querySelector("textarea")!, { target: { value: "Fake account" } });
+    tell();
     const confirm = dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     // The button says the chosen action, not the "Choose an action" it had before.
     expect(confirm).toHaveTextContent(`[pt] ${t(confirmKey)}`);
@@ -112,6 +123,7 @@ describe("AccountControlDialog", () => {
     expect(screen.queryByRole("radio", { name: "Restore access and email registration" })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Suspend access" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Reason (required)" }), { target: { value: "Documented reason" } });
+    tell();
     const confirm = screen.getByRole("button", { name: "Suspend access" });
     expect(confirm).toHaveClass("button-danger");
     expect(confirm).not.toHaveClass("button-danger-solid");
@@ -121,10 +133,51 @@ describe("AccountControlDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  function suspendWithReason() {
+  function suspendWithReason(email?: string) {
     fireEvent.click(screen.getByRole("radio", { name: "Suspend access" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Documented reason" } });
+    tell(email);
   }
+
+  it("emails the chosen reason after the plan, never the internal one", async () => {
+    mocks.plan.mockResolvedValue(pro);
+    mocks.tell.mockResolvedValue("sent");
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason("off_topic");
+    await screen.findByRole("checkbox");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByText("The person was told by email.")).toBeVisible();
+    expect(mocks.tell).toHaveBeenCalledExactlyOnceWith("user-2", "off_topic");
+    expect(mocks.cancelPlan.mock.invocationCallOrder[0]).toBeLessThan(mocks.tell.mock.invocationCallOrder[0]);
+  });
+
+  it("says when the email did not leave and lets it be sent again", async () => {
+    mocks.tell.mockRejectedValueOnce(new Error("private provider details")).mockResolvedValueOnce("unconfirmed");
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason("terms");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByText(/The email was not sent/)).toBeVisible();
+    // The suspension itself stands.
+    expect(screen.getByText(/Account change saved/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Send the email again" }));
+    expect(await screen.findByText(/never confirmed this email address/)).toBeVisible();
+    expect(mocks.set).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells nobody when the suspension fails or the choice was not to", async () => {
+    mocks.set.mockRejectedValueOnce({ message: "private provider details" });
+    mount();
+    await screen.findByText("Access enabled");
+    suspendWithReason("terms");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    await screen.findByRole("alert");
+    tell("none");
+    fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
+    expect(await screen.findByText(/Account change saved/)).toBeVisible();
+    expect(mocks.tell).not.toHaveBeenCalled();
+  });
 
   it("cancels the plan with the suspension, after it, unless the box is unchecked", async () => {
     mocks.plan.mockResolvedValue(pro);
@@ -260,6 +313,7 @@ describe("AccountControlDialog", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Suspend access" }));
     const reason = screen.getByRole("textbox");
     fireEvent.change(reason, { target: { value: "Documented reason" } });
+    tell();
     fireEvent.submit(reason.closest("form")!);
     fireEvent.submit(reason.closest("form")!);
     expect(mocks.set).toHaveBeenCalledTimes(1);
@@ -277,8 +331,7 @@ describe("AccountControlDialog", () => {
     mocks.set.mockRejectedValue({ message: "private provider details" });
     mount();
     await screen.findByText("Access enabled");
-    fireEvent.click(screen.getByRole("radio", { name: "Suspend access" }));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Documented reason" } });
+    suspendWithReason();
     fireEvent.click(screen.getByRole("button", { name: "Suspend access" }));
     expect(await screen.findByRole("alert")).not.toHaveTextContent("private provider");
     expect(screen.getByRole("textbox")).toHaveValue("Documented reason");
