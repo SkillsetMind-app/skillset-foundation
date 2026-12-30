@@ -9,6 +9,7 @@ const auditActionLabels: Record<string, string> = {
   "user.account_suspend": "actions.accountSuspended",
   "user.account_block": "actions.accountBlocked",
   "user.account_restore": "actions.accountRestored",
+  "user.plan_cancelled": "actions.planCancelled",
 };
 
 const auditTargetLabels: Record<string, string> = {

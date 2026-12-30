@@ -56,7 +56,16 @@
     "emailConflict": "Another account uses this email. Resolve the duplicate before blocking registration.",
     "invalidInput": "Choose an action and enter a reason of 3 to 500 characters.",
     "loadError": "Could not load account status. No change was made.",
-    "saveError": "Could not confirm the change. Reload account status before retrying."
+    "saveError": "Could not confirm the change. Reload account status before retrying.",
+    "planUnknown": "Could not check whether this account has a paid plan. Check it in Stripe.",
+    "planAlso": "Also cancel the {plan} plan",
+    "planAlsoHint": "The plan ends now and does not renew. Restoring access later does not bring it back.",
+    "planActive": "The {plan} plan is still active and will keep being charged.",
+    "planOpen": "Open charge: {amount}",
+    "planCancel": "Cancel the plan",
+    "planCancelled": "Plan cancelled. It will not renew.",
+    "planUnstoppable": "This charge could not be stopped and may still go through: {amount}. If it does, refund it in Stripe.",
+    "planError": "The plan was not cancelled. Try again, or cancel it in Stripe."
   },
   "platformInvites": {
     "tab": "Invitations",
@@ -1180,7 +1189,8 @@
           "exportRequested": "Data export requested",
           "accountSuspended": "Access suspended",
           "accountBlocked": "Access suspended and email blocked",
-          "accountRestored": "Access restored"
+          "accountRestored": "Access restored",
+          "planCancelled": "Plan cancelled"
         },
         "targets": {
           "order": "Order",

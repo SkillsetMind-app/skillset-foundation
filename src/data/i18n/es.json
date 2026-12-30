@@ -56,7 +56,16 @@
     "emailConflict": "Otra cuenta usa este correo. Resuelve el duplicado antes de bloquear el registro.",
     "invalidInput": "Elige una acción e introduce un motivo de 3 a 500 caracteres.",
     "loadError": "No se pudo cargar el estado de la cuenta. No se realizó ningún cambio.",
-    "saveError": "No se pudo confirmar el cambio. Vuelve a cargar el estado antes de reintentarlo."
+    "saveError": "No se pudo confirmar el cambio. Vuelve a cargar el estado antes de reintentarlo.",
+    "planUnknown": "No se pudo comprobar si esta cuenta tiene un plan de pago. Compruébalo en Stripe.",
+    "planAlso": "Cancelar también el plan {plan}",
+    "planAlsoHint": "El plan termina ahora y no se renueva. Restaurar el acceso después no lo recupera.",
+    "planActive": "El plan {plan} sigue activo y se seguirá cobrando.",
+    "planOpen": "Cobro pendiente: {amount}",
+    "planCancel": "Cancelar el plan",
+    "planCancelled": "Plan cancelado. No se renovará.",
+    "planUnstoppable": "Este cobro no se pudo detener y aún puede completarse: {amount}. Si ocurre, reembólsalo en Stripe.",
+    "planError": "El plan no se canceló. Inténtalo de nuevo o cancélalo en Stripe."
   },
   "platformInvites": {
     "tab": "Invitaciones",
@@ -1180,7 +1189,8 @@
           "exportRequested": "Exportación de datos solicitada",
           "accountSuspended": "Acceso suspendido",
           "accountBlocked": "Acceso suspendido y correo bloqueado",
-          "accountRestored": "Acceso restaurado"
+          "accountRestored": "Acceso restaurado",
+          "planCancelled": "Plan cancelado"
         },
         "targets": {
           "order": "Pedido",

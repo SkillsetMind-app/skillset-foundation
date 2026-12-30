@@ -8,6 +8,8 @@ import { StatusChip } from "@/components/shared/status-chip";
 import { Button, Field, InlineAlert } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { getAccountControl, setAccountControl, type AccountAction, type AccountControl } from "@/lib/data/account-controls";
+import { cancelAccountPlan, getAccountPlan, type AccountPlan, type PlanCharge } from "@/lib/data/account-plan";
+import { formatMoneyBreakdown } from "@/lib/format-money";
 
 const errors: Record<string, string> = {
   ACCOUNT_CONTROL_ADMIN_MFA_REQUIRED: "mfaRequired",
@@ -31,7 +33,7 @@ function accountState(control: AccountControl) {
 }
 
 export function AccountControlDialog({ uid, label, onClose }: { uid: string; label: string; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef(false);
   const [control, setControl] = useState<AccountControl | null>(null);
@@ -42,6 +44,12 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [reload, setReload] = useState(0);
+  // Suspending does not reach Stripe: the plan is a second step, on by default because
+  // charging someone who cannot get in ends in a dispute.
+  const [plan, setPlan] = useState<AccountPlan | null>(null);
+  const [planUnknown, setPlanUnknown] = useState(false);
+  const [withPlan, setWithPlan] = useState(true);
+  const [unstoppable, setUnstoppable] = useState<PlanCharge[] | null>(null);
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -56,8 +64,30 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
       const message = caught && typeof caught === "object" && "message" in caught ? caught.message : null;
       setError(typeof message === "string" ? errors[message] ?? "loadError" : "loadError");
     });
+    void getAccountPlan(uid).then(value => {
+      if (current) { setPlan(value); setPlanUnknown(false); }
+    }).catch(() => { if (current) setPlanUnknown(true); });
     return () => { current = false; };
   }, [uid, reload]);
+
+  async function cancelPlan() {
+    try {
+      setUnstoppable(await cancelAccountPlan(uid));
+      setPlan(null);
+    } catch {
+      setError("planError");
+    }
+  }
+
+  async function cancelPlanOnly() {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError(null);
+    await cancelPlan();
+    pending.current = false;
+    setBusy(false);
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -69,6 +99,8 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
     try {
       setControl(await setAccountControl(uid, action, reason));
       setSaved(true);
+      // Access first: if the plan fails, the person is already out and the button below retries.
+      if (plan && withPlan && action !== "restore") await cancelPlan();
     } catch (caught) {
       const message = caught && typeof caught === "object" && "message" in caught ? caught.message : null;
       setError(typeof message === "string" ? errors[message] ?? "saveError" : "saveError");
@@ -84,6 +116,11 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
     ? (["suspend", "block", "restore"] as const).filter(value => control.suspended ? value !== "suspend" : value !== "restore")
     : [];
   const close = () => dialog.current?.close();
+  // The amount stays out of the browser's translator, which swaps the currency symbol.
+  const withAmount = (key: string, charges: PlanCharge[]) => {
+    const [before, after] = t(`accountControls.${key}`).split("{amount}");
+    return <><span>{before}</span><span translate="no" className="tabular-nums">{formatMoneyBreakdown(charges, locale, null)}</span><span>{after}</span></>;
+  };
 
   return <dialog ref={dialog} aria-labelledby="account-control-title" aria-describedby="account-control-person"
     onCancel={event => { if (pending.current) event.preventDefault(); }} onClose={onClose}
@@ -103,6 +140,16 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
       : <p role="status" className="mt-4 text-sm">{t("accountControls.loading")}</p> : <>
       {control.blockedEmail ? <p className="mt-2 break-all text-sm">{t("accountControls.blockedEmail")}: {control.blockedEmail}</p> : null}
       {control.isSelf ? <InlineAlert tone="warning" className="mt-4">{t("accountControls.self")}</InlineAlert> : null}
+      {planUnknown ? <InlineAlert tone="warning" className="mt-4">{t("accountControls.planUnknown")}</InlineAlert> : null}
+      {unstoppable ? <InlineAlert tone={unstoppable.length ? "warning" : "success"} className="mt-4">
+        <p>{t("accountControls.planCancelled")}</p>
+        {unstoppable.length ? <p className="mt-1">{withAmount("planUnstoppable", unstoppable)}</p> : null}
+      </InlineAlert> : null}
+      {plan && control.suspended && !busy ? <InlineAlert tone="warning" className="mt-4">
+        <p>{t("accountControls.planActive").replace("{plan}", () => plan.name)}</p>
+        {plan.openCharges.length ? <p className="mt-1">{withAmount("planOpen", plan.openCharges)}</p> : null}
+        <Button variant="danger" className="mt-3" onClick={cancelPlanOnly}>{t("accountControls.planCancel")}</Button>
+      </InlineAlert> : null}
       {saved ? <div className="mt-5 grid gap-4">
         <InlineAlert tone="success">{t("accountControls.saved")}</InlineAlert>
         <Button className="justify-self-end" onClick={close}>{t("accountControls.done")}</Button>
@@ -122,6 +169,15 @@ export function AccountControlDialog({ uid, label, onClose }: { uid: string; lab
             </p> : null}
           </div>)}
         </fieldset>
+        {plan && (action === "suspend" || action === "block") && !control.suspended ? <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+          <input type="checkbox" checked={withPlan} disabled={busy} onChange={event => setWithPlan(event.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-[var(--color-primary)]" />
+          <span className="grid gap-1">
+            <span className="font-semibold">{t("accountControls.planAlso").replace("{plan}", () => plan.name)}</span>
+            {plan.openCharges.length ? <span>{withAmount("planOpen", plan.openCharges)}</span> : null}
+            <span className="text-[13px] leading-5 text-[var(--color-ink-soft)]">{t("accountControls.planAlsoHint")}</span>
+          </span>
+        </label> : null}
         <Field id="account-control-reason" label={t("accountControls.reason")}>
           {a11y => <textarea {...a11y} required minLength={3} maxLength={500} rows={3} disabled={busy || control.isSelf}
             value={reason} onChange={event => setReason(event.target.value)}
