@@ -124,6 +124,21 @@ describe("operations account plan", () => {
     expect(mocks.cancel).toHaveBeenCalledOnce();
   });
 
+  // That record is what refunds the charge if it still goes through.
+  it("asks to try again when an open charge could not be recorded, and only then", async () => {
+    mocks.insert.mockResolvedValueOnce({ error: { message: "timeout" } });
+    expect((await post()).status).toBe(500);
+    expect(mocks.voidInvoice).not.toHaveBeenCalled();
+    expect((await post()).status).toBe(200);
+    expect(mocks.insert).toHaveBeenLastCalledWith(expect.objectContaining({
+      metadata: { subscriptionId: "sub_1", openInvoiceIds: ["in_1"] },
+    }));
+
+    mocks.list.mockResolvedValue({ data: [] });
+    mocks.insert.mockResolvedValueOnce({ error: { message: "timeout" } });
+    expect((await post()).status).toBe(200);
+  });
+
   it("asks to try again when the void fails on the way, and the retry finishes the job", async () => {
     mocks.voidInvoice.mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { type: "StripeConnectionError" }));
     expect((await post()).status).toBe(500);

@@ -13,6 +13,12 @@ const mocks = vi.hoisted(() => ({
   invoiceRetrieve: vi.fn(),
   disputesList: vi.fn(),
   notifyOps: vi.fn(),
+  refundCancelledPlan: vi.fn(),
+}));
+
+// Has its own test; here only when it runs and what its failure does.
+vi.mock("@/lib/payments/server/cancelled-plan-refund", () => ({
+  refundChargeOfCancelledPlan: mocks.refundCancelledPlan,
 }));
 
 vi.mock("@/lib/supabase/admin", () => ({
@@ -859,6 +865,7 @@ describe("Stripe webhook financial integrity", () => {
     mocks.subscriptionCancel.mockReset().mockResolvedValue({ status: "canceled" });
     mocks.disputesList.mockReset().mockResolvedValue({ data: [] });
     mocks.notifyOps.mockReset();
+    mocks.refundCancelledPlan.mockReset().mockResolvedValue(undefined);
     // Outside the access-email block no case has a Resend key: the sender
     // skips with a warning and never reaches the network.
     vi.stubEnv("RESEND_API_KEY", "");
@@ -2263,6 +2270,24 @@ describe("Stripe webhook financial integrity", () => {
       expect(response.status).toBe(500);
       expect(admin.state.enrollmentRow.status).toBe("revoked");
       expect(admin.state.doneEvents).not.toContain("evt_sub_retry");
+    });
+
+    it("checks a paid plan invoice for a cancelled plan, never one of a teacher's account", async () => {
+      const admin = createAdmin("checkout");
+      mocks.getAdmin.mockReturnValue(admin);
+      mocks.subscriptionRetrieve.mockResolvedValue({ id: "sub_1", status: "canceled", metadata: { uid: "user_1", planId: "pro" } });
+      const planInvoice = { ...paidInvoiceEvent(), account: undefined };
+
+      mocks.refundCancelledPlan.mockRejectedValueOnce(new Error("Stripe unavailable"));
+      expect((await postEvent(planInvoice)).status).toBe(500);
+      expect(admin.state.doneEvents).not.toContain("evt_invoice_paid");
+
+      expect((await postEvent(planInvoice)).status).toBe(200);
+      expect(mocks.refundCancelledPlan).toHaveBeenCalledTimes(2);
+      expect(mocks.refundCancelledPlan).toHaveBeenLastCalledWith(admin, expect.objectContaining({ id: "in_paid_1" }));
+
+      await postEvent({ ...paidInvoiceEvent(), id: "evt_teacher_invoice" });
+      expect(mocks.refundCancelledPlan).toHaveBeenCalledTimes(2);
     });
 
     it.each(["canceled", "unpaid", "paused", "incomplete_expired"])("does not grant a delayed paid invoice when the subscription is now %s", async (status) => {

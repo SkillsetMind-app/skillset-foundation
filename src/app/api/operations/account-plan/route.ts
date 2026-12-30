@@ -103,8 +103,7 @@ export async function POST(request: Request) {
         if (error) console.error("[operations/account-plan] mirror failed", error.message);
       }
       if (changed || invoices.length) {
-        // Before the voids, so a failure there does not lose the record. Best effort,
-        // as in the admin refund: Stripe already did it.
+        // Before the voids, so a failure there does not lose the record.
         const { error } = await admin.from("audit_log").insert({
           id: randomUUID(),
           action: "user.plan_cancelled",
@@ -114,7 +113,12 @@ export async function POST(request: Request) {
           summary: "Admin cancelled the plan of a suspended account",
           metadata: { subscriptionId: row.id, openInvoiceIds: invoices.map((invoice) => invoice.id) },
         });
-        if (error) console.error("[operations/account-plan] audit_log insert failed", error.message);
+        if (error) {
+          console.error("[operations/account-plan] audit_log insert failed", error.message);
+          // With a charge still open this record is what sends the money back if it goes
+          // through (cancelled-plan-refund.ts): without it, stop here. Trying again writes it.
+          if (invoices.length) throw new Error("The cancellation could not be recorded.");
+        }
       }
       for (const invoice of invoices) {
         try {

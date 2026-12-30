@@ -64,7 +64,7 @@
     "planOpen": "Cobro pendiente: {amount}",
     "planCancel": "Cancelar el plan",
     "planCancelled": "Plan cancelado. No se renovará.",
-    "planUnstoppable": "Este cobro no se pudo detener y aún puede completarse: {amount}. Si ocurre, reembólsalo en Stripe.",
+    "planUnstoppable": "Este cobro no se pudo detener y aún puede completarse: {amount}. Si ocurre, lo reembolsamos automáticamente.",
     "planError": "El plan no se canceló. Inténtalo de nuevo o cancélalo en Stripe."
   },
   "platformInvites": {
@@ -1202,7 +1202,8 @@
           "accountSuspended": "Acceso suspendido",
           "accountBlocked": "Acceso suspendido y correo bloqueado",
           "accountRestored": "Acceso restaurado",
-          "planCancelled": "Plan cancelado"
+          "planCancelled": "Plan cancelado",
+          "planChargeRefunded": "Cobro del plan reembolsado"
         },
         "targets": {
           "order": "Pedido",

@@ -64,7 +64,7 @@
     "planOpen": "Open charge: {amount}",
     "planCancel": "Cancel the plan",
     "planCancelled": "Plan cancelled. It will not renew.",
-    "planUnstoppable": "This charge could not be stopped and may still go through: {amount}. If it does, refund it in Stripe.",
+    "planUnstoppable": "This charge could not be stopped and may still go through: {amount}. If it does, we refund it automatically.",
     "planError": "The plan was not cancelled. Try again, or cancel it in Stripe."
   },
   "platformInvites": {
@@ -1202,7 +1202,8 @@
           "accountSuspended": "Access suspended",
           "accountBlocked": "Access suspended and email blocked",
           "accountRestored": "Access restored",
-          "planCancelled": "Plan cancelled"
+          "planCancelled": "Plan cancelled",
+          "planChargeRefunded": "Plan charge refunded"
         },
         "targets": {
           "order": "Order",
