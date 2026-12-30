@@ -23,24 +23,25 @@ function controlledQueueClient() {
   let notify = () => {};
   const readQueue = vi.fn().mockResolvedValue({ data: [pendingRow], error: null });
   const readApplicants = vi.fn().mockResolvedValue({ data: [], error: null });
+  const readSignals = vi.fn().mockResolvedValue({ data: [], error: null });
   const removeChannel = vi.fn();
   const channel = {
     on(_event: string, _filter: unknown, callback: () => void) { notify = callback; return channel; },
     subscribe() { return channel; },
   };
   mocks.client = {
-    from() {
+    from(table: string) {
       return {
         select() { return this; },
         eq() { return this; },
         order: readQueue,
-        in: readApplicants,
+        in: table === "creator_access_signals" ? readSignals : readApplicants,
       };
     },
     channel: () => channel,
     removeChannel,
   };
-  return { readQueue, readApplicants, removeChannel, notify: () => notify() };
+  return { readQueue, readApplicants, readSignals, removeChannel, notify: () => notify() };
 }
 
 describe("creator verification queue refresh", () => {
@@ -67,7 +68,7 @@ describe("creator verification queue refresh", () => {
           select() { return this; },
           eq(column: string, value: string) { expect([column, value]).toEqual(["status", "pending"]); return this; },
           order() { return Promise.resolve({ data: queueRows(), error: null }); },
-          in() { expect(table).toBe("users"); return Promise.resolve({ data: [{ uid: "creator-test", display_name: "Creator", email: "creator@example.test" }], error: null }); },
+          in() { expect(["users", "creator_access_signals"]).toContain(table); return Promise.resolve({ data: [{ uid: "creator-test", display_name: "Creator", email: "creator@example.test" }], error: null }); },
         };
       },
       channel: () => channel,
@@ -86,6 +87,31 @@ describe("creator verification queue refresh", () => {
     expect(onError).not.toHaveBeenCalled();
     stop();
     expect(removeChannel).toHaveBeenCalledWith(channel);
+  });
+
+  it("tells the reviewer what to check about the origin of each request", async () => {
+    const client = controlledQueueClient();
+    client.readApplicants.mockResolvedValue({ data: [{ uid: "creator-test", stripe_connect_country: "GB" }], error: null });
+    client.readSignals.mockResolvedValue({ data: [{ creator_id: "creator-test", country: "FR", network_asn: 27176 }], error: null });
+    const next = vi.fn();
+    const stop = subscribeToVerificationQueue(next, vi.fn());
+    await vi.waitFor(() => expect(next).toHaveBeenLastCalledWith([expect.objectContaining({
+      access: { country: "FR", networkAsn: 27176, stripeCountry: "GB", warnings: ["hosting", "country"] },
+    })]));
+    stop();
+  });
+
+  it("still opens the queue when the origin cannot be read, and says so", async () => {
+    const client = controlledQueueClient();
+    client.readSignals.mockResolvedValue({ data: null, error: new Error("no access") });
+    const next = vi.fn();
+    const onError = vi.fn();
+    const stop = subscribeToVerificationQueue(next, onError);
+    await vi.waitFor(() => expect(next).toHaveBeenLastCalledWith([expect.objectContaining({
+      id: "case-test", access: expect.objectContaining({ warnings: ["unknown"] }),
+    })]));
+    expect(onError).not.toHaveBeenCalled();
+    stop();
   });
 
   it.each(["success", "error"])("ignores a stale applicant lookup %s after a newer approval removed the case", async (outcome) => {

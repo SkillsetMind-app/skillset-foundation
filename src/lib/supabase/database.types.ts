@@ -1251,6 +1251,35 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_access_signals: {
+        Row: {
+          captured_at: string
+          country: string | null
+          creator_id: string
+          network_asn: number | null
+        }
+        Insert: {
+          captured_at?: string
+          country?: string | null
+          creator_id: string
+          network_asn?: number | null
+        }
+        Update: {
+          captured_at?: string
+          country?: string | null
+          creator_id?: string
+          network_asn?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_access_signals_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["uid"]
+          },
+        ]
+      }
       creator_verification_cases: {
         Row: {
           verification_kind: string

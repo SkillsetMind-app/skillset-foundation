@@ -54,6 +54,33 @@ describe("verification queue search, states and language", () => {
     expect(screen.queryByText("private provider detail")).toBeNull();
     expect(mocks.review).not.toHaveBeenCalled();
   });
+  it("shows where the request came from and warns only with something to check", () => {
+    render(queue());
+    const access = { country: "GB", networkAsn: 7922, stripeCountry: "GB", warnings: [] };
+    deliver([
+      { ...cases[0], access },
+      { ...cases[1], access: { ...access, country: "FR", networkAsn: 27176, warnings: ["hosting", "country"] } },
+    ]);
+    const [clean, flagged] = screen.getAllByRole("article").map((article) => within(article));
+    expect(clean.getByText("Sent from United Kingdom")).toBeInTheDocument();
+    expect(clean.queryByText("Check where this request came from")).toBeNull();
+    expect(flagged.getByText("Check where this request came from")).toBeInTheDocument();
+    expect(flagged.getByText(/hosting or VPN company/)).toBeInTheDocument();
+    expect(flagged.getByText("It was sent from France, but the Stripe account is in United Kingdom.")).toBeInTheDocument();
+    expect(flagged.getByRole("link", { name: "See who owns network AS27176" })).toHaveAttribute("href", "https://stat.ripe.net/AS27176");
+    // A signal, not a decision: approving stays possible.
+    expect(flagged.getByRole("button", { name: "Approve" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Change language" }));
+    expect(flagged.getByText("Se envió desde Francia, pero la cuenta de Stripe está en Reino Unido.")).toBeInTheDocument();
+  });
+
+  it("says when the origin is unknown", () => {
+    render(queue());
+    deliver([{ ...cases[0], access: { country: null, networkAsn: null, stripeCountry: null, warnings: ["unknown"] } }]);
+    expect(screen.getByText("We could not see where it was sent from.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /network/ })).toBeNull();
+  });
+
   it("writes the submitted date as text and the registration without empty parts (I-17)", () => {
     render(queue());
     deliver([cases[0], { ...cases[1], registrationRegion: "" }]);
