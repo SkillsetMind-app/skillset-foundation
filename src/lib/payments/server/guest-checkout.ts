@@ -126,6 +126,12 @@ export async function findOrCreateGuestBuyer(
     await prepareExistingBuyer(admin, raced);
     return { userId: raced, created: false };
   }
+  // A throwaway address: the access link and any refund notice would be lost. Worth
+  // saying, unlike the refusal below.
+  const { data: disposable } = await admin.rpc("is_disposable_email", { p_email: input.email });
+  if (disposable === true) {
+    throw new PaymentError("Use a permanent email address to buy.", 400, "disposable_email");
+  }
   // The address cannot take an account here. Same answer as a course that
   // cannot be bought.
   console.error("[guest-checkout] account not created", { code: error?.code ?? null });

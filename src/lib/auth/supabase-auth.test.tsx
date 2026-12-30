@@ -11,15 +11,38 @@ import { currentPrivacyVersion, currentTermsVersion } from "@/lib/legal/versions
 const mocks = vi.hoisted(() => ({
   signUp: vi.fn(),
   getUser: vi.fn(),
+  rpc: vi.fn(),
   firstTouch: null as Record<string, string> | null,
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
-  getSupabaseBrowserClient: () => ({ auth: { signUp: mocks.signUp, getUser: mocks.getUser } }),
+  getSupabaseBrowserClient: () => ({ auth: { signUp: mocks.signUp, getUser: mocks.getUser }, rpc: mocks.rpc }),
 }));
 vi.mock("@/lib/auth/pwned-password", () => ({ assertPasswordNotBreached: vi.fn() }));
 vi.mock("@/lib/data/user-profiles", () => ({ getUserProfile: vi.fn().mockResolvedValue(null) }));
 vi.mock("@/lib/attribution/first-touch", () => ({ getFirstTouch: () => mocks.firstTouch }));
+
+describe("throwaway addresses", () => {
+  const input = { displayName: "Ana", email: "ana@mailinator.com", password: "irrelevant-here" };
+
+  it("stops the signup with a message that says what to do", async () => {
+    mocks.signUp.mockClear();
+    mocks.rpc.mockResolvedValueOnce({ data: true, error: null });
+    const error = await signUpWithEmail(input).catch((caught: unknown) => caught);
+    expect(mocks.rpc).toHaveBeenCalledWith("is_disposable_email", { p_email: "ana@mailinator.com" });
+    expect(getAuthErrorMessage(error)).toBe("Use a permanent email address. Temporary ones cannot be used here.");
+    expect(mocks.signUp).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["fails", () => mocks.rpc.mockResolvedValueOnce({ data: null, error: { message: "timeout" } })],
+    ["cannot be reached", () => mocks.rpc.mockRejectedValueOnce(new TypeError("Failed to fetch"))],
+  ])("lets the signup go on when the check %s", async (_name, arrange) => {
+    arrange();
+    mocks.signUp.mockResolvedValueOnce({ data: { user: null }, error: { code: "stop_here", message: "stop here" } });
+    await expect(signUpWithEmail(input)).rejects.toMatchObject({ code: "stop_here" });
+  });
+});
 
 // Nobody knew where a signup came from or which language the person used the
 // site in. Both go along, in the account metadata (jsonb, no migration).

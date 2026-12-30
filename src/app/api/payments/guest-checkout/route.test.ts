@@ -54,6 +54,7 @@ type AdminInput = {
   existingUserId?: string | null;
   enrollment?: { status: string } | null;
   createUserFails?: boolean;
+  disposableEmail?: boolean;
   racedUserId?: string;
   lockReply?: { action: string; checkout_url: string | null };
   rateLimited?: string;
@@ -157,6 +158,7 @@ function createAdmin(input: AdminInput = {}) {
         if (input.createUserFails && lookups > 1) return { data: input.racedUserId ?? null, error: null };
         return { data: input.existingUserId ?? null, error: null };
       }
+      if (name === "is_disposable_email") return { data: input.disposableEmail === true, error: null };
       if (name === "course_owner_can_sell") return { data: true, error: null };
       if (name === "guest_buyer_account_blocked") return { data: input.blocked === true, error: null };
       if (name === "claim_checkout_lock" && input.lockReplies) {
@@ -443,6 +445,14 @@ describe("guest checkout", () => {
 
     expect(refused.status).toBe(400);
     expect(await refused.json()).toEqual(await unsellable.json());
+    expect(mocks.createSession).not.toHaveBeenCalled();
+  });
+
+  it("asks a buyer with a throwaway address for a permanent one", async () => {
+    admin = createAdmin({ createUserFails: true, disposableEmail: true });
+    const response = await POST(guestRequest(validBody));
+    expect(response.status).toBe(400);
+    expect((await response.json()).code).toBe("disposable_email");
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 

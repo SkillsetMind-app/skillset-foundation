@@ -3126,8 +3126,13 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_disposable_email: { Args: { p_email: string }; Returns: boolean }
       is_moderator: { Args: never; Returns: boolean }
       is_ops: { Args: never; Returns: boolean }
+      replace_disposable_email_domains: {
+        Args: { p_domains: string[] }
+        Returns: number
+      }
       is_service_role: { Args: never; Returns: boolean }
       is_support: { Args: never; Returns: boolean }
       is_target_author: {
