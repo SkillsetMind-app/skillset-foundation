@@ -25,7 +25,7 @@ function Switch() {
 it.each([
   [HelpPage, helpMetadata, "Centro de ayuda.", "Centro de ayuda"],
   [HowPage, howMetadata, "Aprendizaje centrado en cursos, con comunidad integrada.", "Cómo funciona"],
-  [TrustPage, trustMetadata, "Un catálogo necesita reglas antes de crecer.", "Confianza y seguridad"],
+  [TrustPage, trustMetadata, "Una plataforma necesita reglas antes de crecer.", "Confianza y seguridad"],
   [FeesPage, feesMetadata, "Tus compradores te pagan. Directamente.", "Comisiones y transferencias"],
 ] as const)("renders the public page and its metadata in Spanish", async (Page, metadata, heading, title) => {
   const { container } = render(<I18nProvider initialLocale="es">{await Page()}</I18nProvider>);

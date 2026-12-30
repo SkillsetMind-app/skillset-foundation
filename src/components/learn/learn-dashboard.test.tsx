@@ -7,6 +7,7 @@ import { formatEventDateTime, type CourseEvent } from "@/domain/course-event";
 import type { Enrollment } from "@/domain/enrollment";
 import type { Course } from "@/domain/learning";
 import type { AppNotification } from "@/domain/notification";
+import { RealCoursesProvider } from "@/components/site/real-courses";
 
 /**
  * What the person went through when entering /learn: two welcomes (the shell
@@ -292,7 +293,7 @@ describe("LearnDashboard", () => {
 
   it("if the enrollments do not load: an announced error and 'Try again' as the main action, which reads again", async () => {
     fixtures.enrollmentsFail = true;
-    render(<LearnDashboard />);
+    render(<RealCoursesProvider value><LearnDashboard /></RealCoursesProvider>);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("We could not load your enrolled courses.");
     const retry = screen.getByRole("button", { name: "Try again" });

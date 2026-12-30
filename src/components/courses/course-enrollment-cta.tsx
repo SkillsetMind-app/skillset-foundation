@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import type { Course } from "@/domain/learning";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 type CourseEnrollmentCtaProps = {
   course: Course;
@@ -64,10 +65,9 @@ export function CourseEnrollmentCta({ course }: CourseEnrollmentCtaProps) {
 
   return (
     <>
-      <Link
-        href="/courses"
-        className="button-solid mt-6 w-full px-5 py-2.5 text-sm"
-      >{t("publicCourses.browseLive")}</Link>
+      <MarketplaceLink className="button-solid mt-6 w-full px-5 py-2.5 text-sm">
+        {t("publicCourses.browseLive")}
+      </MarketplaceLink>
       <p className="mt-3 text-xs leading-6 text-[var(--color-ink-soft)]">
         {t("publicCourses.sampleMember").replace("{title}", () => course.title)}
       </p>

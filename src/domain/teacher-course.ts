@@ -413,7 +413,7 @@ export function isCoursePubliclySellable(status: string | null | undefined): boo
 // them: live-checkout smoke tests use a `smoke-` id, and access-matrix QA
 // courses carry a "[QA]" title prefix. Plain module (no "use client") so the
 // server-side sitemap and the client store share this one predicate; the SQL
-// version (hasRealPublishedCourse) reads the same two prefixes.
+// version (isMarketplaceOpen) reads the same two prefixes.
 export const INTERNAL_COURSE_ID_PREFIX = "smoke-";
 export const INTERNAL_COURSE_TITLE_PREFIX = "[QA]";
 

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PlatformNav } from "@/components/platform/platform-nav";
+import { RealCoursesProvider } from "@/components/site/real-courses";
 
 // The menus by role. The learner saw 10 links in two groups that opened and
 // closed (someone in "Learn" did not see "Messages"); the teacher saw 18
@@ -124,8 +125,15 @@ describe("teacher sidebar", () => {
     expect(inbox).toHaveTextContent("3");
   });
 
-  it("Marketplace segue no pe da barra", () => {
+  it("no Marketplace in the bar while the store is closed", () => {
     render(<PlatformNav />);
+
+    expect(screen.queryByRole("link", { name: "Marketplace" })).toBeNull();
+    expect(document.querySelector(".platform-nav-footer")).toBeNull();
+  });
+
+  it("Marketplace at the foot of the bar once the store opens", () => {
+    render(<RealCoursesProvider value><PlatformNav /></RealCoursesProvider>);
 
     const footer = screen.getByRole("link", { name: "Marketplace" }).closest(".platform-nav-footer");
     expect(footer).not.toBeNull();

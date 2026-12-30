@@ -265,7 +265,7 @@ describe("what is missing to publish: a single number on every screen", () => {
     ["pricing", "Define el precio."],
     ["content", "Organiza el contenido."],
     ["members", "Personaliza el área de miembros."],
-    ["review", "Publica en el marketplace."],
+    ["review", "Publica tu producto."],
   ])("keeps the %s step, course and publication gates while switching the builder language", async (tab, heading) => {
     renderBuilder(tab);
     await screen.findByRole("heading", { name: mocks.course.title });
@@ -1376,8 +1376,8 @@ describe("what is missing to publish: a single number on every screen", () => {
     for (const [id, label, hint, optional, done, href] of [
       ["title", "Título del curso", "Dale al curso un título de al menos 3 caracteres.", false, true, "/teach/builder?courseId=course-1&tab=details"],
       ["summary", "Descripción", "Escribe una descripción de al menos 20 caracteres.", false, true, "/teach/builder?courseId=course-1&tab=details"],
-      ["category", "Categoría del marketplace", "Elige al menos una categoría del marketplace.", false, true, "/teach/builder?courseId=course-1&tab=details"],
-      ["cover", "Imagen de portada", "Sube una portada. Aparece en la página del producto y en las tarjetas del marketplace.", true, false, "/teach/builder?courseId=course-1&tab=details"],
+      ["category", "Categoría", "Elige al menos una categoría.", false, true, "/teach/builder?courseId=course-1&tab=details"],
+      ["cover", "Imagen de portada", "Sube una portada. Aparece en la página del producto.", true, false, "/teach/builder?courseId=course-1&tab=details"],
       ["module", "Módulo", "Añade al menos un módulo.", false, true, "/teach/builder?courseId=course-1&tab=content"],
       ["lesson", "Lección", "Añade al menos una lección.", false, false, "/teach/builder?courseId=course-1&tab=content"],
       ["pricing", "Precios", "Define un precio mayor que $0 o elige Gratis.", false, true, "/teach/builder?courseId=course-1&tab=pricing"],

@@ -17,6 +17,7 @@ import { AdvisorHeaderSlot } from "@/components/teacher/advisor-sidebar";
 import { isPlatformNavItemHidden, platformNav } from "@/data/site";
 import { getWorkspaceHomeHref, getWorkspaceSide } from "@/lib/auth/routing";
 import { hasPermission, type PermissionSubject } from "@/lib/permissions";
+import { useHasRealCourses } from "@/components/site/real-courses";
 
 // The hamburger here is gone: below 640px it opened EXACTLY the same
 // drawer as the "More" on the bottom bar, which is always visible and within reach
@@ -40,7 +41,10 @@ export function PlatformHeader({ currentNavigationHref, searchHref }: {
   };
   const surface = getSurface(pathname);
   const pageLabel = getPageLabel(pathname, t, currentNavigationHref, { roles: user?.roles });
-  const showSearch = searchHref !== null && (!pathname.startsWith("/ops") || Boolean(searchHref));
+  // Outside the studio and the queues with their own search, the field searches the store.
+  const storeOpen = useHasRealCourses();
+  const showSearch = searchHref !== null
+    && (Boolean(searchHref) || pathname.startsWith("/teach") || (storeOpen && !pathname.startsWith("/ops")));
   const signedIn = status === "authenticated" && Boolean(user);
   const side = getWorkspaceSide(pathname, user);
   // Switching sides used to be "Switch view", hidden in the avatar menu, and the shortcut

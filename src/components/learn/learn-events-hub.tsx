@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
@@ -29,6 +28,7 @@ import {
   subscribeToCourseEvents,
 } from "@/lib/data/course-events";
 import { subscribeToUserEnrollments } from "@/lib/data/enrollments";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 type EventBuckets = Record<string, CourseEvent[]>;
 
@@ -213,9 +213,9 @@ export function LearnEventsHub() {
         title={t("learnWave2.eventsHub.emptyTitle")}
         description={t("learnWave2.eventsHub.emptyDetail")}
         action={
-          <Link href="/courses" className="button-solid px-4 py-2.5 text-sm">
+          <MarketplaceLink className="button-solid px-4 py-2.5 text-sm">
             {t("learnWave2.eventsHub.explore")}
-          </Link>
+          </MarketplaceLink>
         }
       />
     );

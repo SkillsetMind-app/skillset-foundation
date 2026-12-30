@@ -140,7 +140,9 @@ describe("LearnDashboard with enrollments sent by the server", () => {
     const html = renderToString(page(seed({ rows: [] })));
 
     expect(html).not.toContain('aria-busy="true"');
-    expect(html).toContain("Explore programs");
+    expect(html).toContain("Your learning dashboard is ready.");
+    // Closed store: no button that leads to it.
+    expect(html).not.toContain("Explore programs");
   });
 
   it("never draws rows that were read for another account", () => {

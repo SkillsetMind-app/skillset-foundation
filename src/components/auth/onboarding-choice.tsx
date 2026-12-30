@@ -59,7 +59,7 @@ const paths = [
     titleKey: "onboarding.pathBothTitle",
     descriptionKey: "onboarding.pathBothDesc",
     roles: ["student", "teacher"],
-    href: "/platform",
+    href: "/teach",
   },
 ] as const satisfies Array<{
   titleKey: string;

@@ -1049,7 +1049,7 @@ describe("checkout errors in the current locale", () => {
     [409, "A subscription checkout for this course is already starting. Please try again in a moment.", "Ya se está iniciando el pago de este curso. Vuelve a intentarlo en un momento."],
     [409, "This course is already attached to your learning workspace.", "Ya tienes acceso a este curso. Ábrelo desde tu espacio de aprendizaje."],
     [409, "You already have a subscription for this course.", "Ya tienes una suscripción a este curso. Revisa tus suscripciones antes de volver a intentarlo."],
-    [400, "A valid courseId is required.", "Abre este curso desde el catálogo y vuelve a intentarlo."],
+    [400, "A valid courseId is required.", "Abre la página de este curso y vuelve a intentarlo."],
     [400, "The selected offer is invalid.", "La oferta seleccionada ya no está disponible."],
     [400, "The selected offer code is invalid.", "La oferta seleccionada ya no está disponible."],
     [400, "This course is not available for purchase right now.", "Este curso no está disponible para comprar en este momento."],

@@ -50,7 +50,7 @@ describe("sitemap", () => {
     expect(await urls()).toContain(`${SITE}/instructors`);
   });
 
-  it("lists the store and each real course once one is published", async () => {
+  it("lists the store and each real course while the store is open, and no course while it is closed", async () => {
     state.hasCourses = true;
     state.courses = [
       {
@@ -68,5 +68,9 @@ describe("sitemap", () => {
     const list = await urls();
     expect(list).toContain(`${SITE}/courses`);
     expect(list).toContain(`${SITE}/courses/deep-focus-systems`);
+
+    // One URL per course would be a public count of the platform.
+    state.hasCourses = false;
+    expect((await urls()).filter((url) => url.includes("/courses"))).toEqual([]);
   });
 });

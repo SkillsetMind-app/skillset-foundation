@@ -215,6 +215,8 @@ describe("publishing checklist in three blocks and a draft banner", () => {
   it("product panel: the same list in three blocks, with the verification link in the sale block", async () => {
     render(<CourseManageHub courseId="course-1" />);
     await screen.findByText("Publish checklist");
+    // Closed store: no control to highlight a course in it.
+    expect(screen.queryByText("Marketplace highlight")).toBeNull();
 
     const list = screen.getByText("Publish checklist").closest("section") ?? document.body;
     for (const title of copy.en.groups) {

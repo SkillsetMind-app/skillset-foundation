@@ -5,6 +5,7 @@ import postcss from "postcss";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PlatformHeader } from "@/components/platform/platform-header";
+import { RealCoursesProvider } from "@/components/site/real-courses";
 
 // Search lived inside the sidebar and only existed with it expanded: whoever
 // collapsed the rail lost search, and on the phone — where the bar becomes a drawer — it
@@ -144,11 +145,18 @@ describe("search in the top bar", () => {
     ["/learn", "/courses?q=course%20name"],
   ])("preserves the existing search destination outside Ops: %s", (pathname, expected) => {
     mocks.pathname = pathname;
-    render(<PlatformHeader />);
+    render(<RealCoursesProvider value><PlatformHeader /></RealCoursesProvider>);
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: " course name " } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(mocks.push).toHaveBeenLastCalledWith(expected);
+  });
+
+  // Outside the studio the field searched the store: with the store closed there is nothing to search.
+  it.each(["/learn", "/account/plans"])("no field on %s while the store is closed", (pathname) => {
+    mocks.pathname = pathname;
+    render(<PlatformHeader />);
+    expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
   it("renders the search field in the top bar, not in the sidebar", () => {
@@ -223,7 +231,7 @@ describe("search in the top bar", () => {
 
   it("the field text follows the area the person is in", () => {
     mocks.pathname = "/courses";
-    render(<PlatformHeader />);
+    render(<RealCoursesProvider value><PlatformHeader /></RealCoursesProvider>);
 
     expect(
       screen.getByRole("searchbox", { name: "platform.searchDefaultPlaceholder" }),

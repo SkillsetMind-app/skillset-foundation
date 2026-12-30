@@ -261,7 +261,7 @@ describe("CreateCourseStart — screen 2 saves the type", () => {
     expect(screen.getByText(/Before you continue:/i)).toBeInTheDocument();
     expect(screen.getByText(/Give it a name \(3\+ characters\)/)).toBeInTheDocument();
     expect(screen.getByText(/at least 20 characters/i)).toBeInTheDocument();
-    expect(screen.getByText(/Choose a marketplace category/i)).toBeInTheDocument();
+    expect(screen.getByText(/Choose a category/i)).toBeInTheDocument();
 
     fillBasics();
 

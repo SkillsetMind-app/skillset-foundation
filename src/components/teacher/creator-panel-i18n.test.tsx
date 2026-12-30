@@ -16,6 +16,9 @@ import type {
 import type { subscribeToUserProfile } from "@/lib/data/user-profiles";
 import { LOCALE_COOKIE } from "@/lib/i18n/config";
 
+// The highlight card only exists while the store is open.
+vi.mock("@/components/site/real-courses", () => ({ useHasRealCourses: () => true, MarketplaceLink: () => null }));
+
 // What the person suffered: with the language in Spanish, the product panel, the
 // product list and the creator Home stayed in English. These tests
 // render the three screens inside the I18nProvider in "es" and check a few

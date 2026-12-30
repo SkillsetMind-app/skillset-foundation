@@ -53,6 +53,7 @@ import {
   type PlatformNavCounts,
 } from "@/data/site";
 import { hasPermission, type PermissionSubject } from "@/lib/permissions";
+import { useHasRealCourses } from "@/components/site/real-courses";
 
 const iconMap: Record<string, LucideIcon> = {
   Award,
@@ -180,10 +181,13 @@ export function PlatformNav({
   const subject: PermissionSubject = { roles: user?.roles ?? ["guest"] };
   const context = resolveContext(pathname, subject);
 
+  const storeOpen = useHasRealCourses();
+
   const visibleItems = platformNav
     .filter(
       (item) =>
         item.contexts.includes(context) &&
+        (storeOpen || item.href !== "/courses") &&
         canAccessPlatformNavItem(subject, item)
     )
     .sort((a, b) => {

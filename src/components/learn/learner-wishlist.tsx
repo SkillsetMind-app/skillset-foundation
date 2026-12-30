@@ -22,6 +22,7 @@ import {
   toggleWishlistCourse,
 } from "@/lib/data/wishlist";
 import { getSupabaseClientConfig } from "@/lib/supabase/config";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 export function LearnerWishlist() {
   const { t } = useTranslation();
@@ -182,9 +183,9 @@ export function LearnerWishlist() {
         title={t("learnWave2.wishlistHub.emptyTitle")}
         description={t("learnWave2.wishlistHub.emptyDetail")}
         action={
-          <Link href="/courses" className="button-solid inline-flex px-4 py-2.5 text-sm">
+          <MarketplaceLink className="button-solid inline-flex px-4 py-2.5 text-sm">
             {t("learnWave2.wishlistHub.explore")}
-          </Link>
+          </MarketplaceLink>
         }
       />
     );

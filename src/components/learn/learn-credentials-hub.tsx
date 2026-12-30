@@ -22,6 +22,7 @@ import {
   subscribeToUserCertificates,
 } from "@/lib/data/certificates";
 import { subscribeToUserEnrollments } from "@/lib/data/enrollments";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 const credentialFilters = ["all", "issued", "eligible", "in_progress"] as const;
 type CredentialFilter = (typeof credentialFilters)[number];
@@ -171,9 +172,9 @@ export function LearnCredentialsHub() {
         title={t("learnWave2.credentials.emptyTitle")}
         description={t("learnWave2.credentials.emptyDetail")}
         action={
-          <Link href="/courses" className="button-solid px-4 py-2.5 text-sm">
+          <MarketplaceLink className="button-solid px-4 py-2.5 text-sm">
             {t("learnWave2.credentials.explore")}
-          </Link>
+          </MarketplaceLink>
         }
       />
     );

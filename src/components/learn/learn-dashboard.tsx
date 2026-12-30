@@ -44,6 +44,7 @@ import {
   automaticRefundProgressCap,
   automaticRefundWindowDays,
 } from "@/lib/payments/rules";
+import { MarketplaceLink } from "@/components/site/real-courses";
 
 const dayMillis = 24 * 60 * 60 * 1000;
 const weekMillis = 7 * dayMillis;
@@ -339,9 +340,9 @@ export function LearnDashboard({ seed = null }: { seed?: EnrollmentSeed | null }
             <button type="button" onClick={retryLoad} className="button-solid px-4 py-2.5 text-sm">
               {t("appErrors.retry")}
             </button>
-            <Link href="/courses" className="button-outline px-4 py-2.5 text-sm">
+            <MarketplaceLink className="button-outline px-4 py-2.5 text-sm">
               {t("learn.dashboard.exploreCourses")}
-            </Link>
+            </MarketplaceLink>
             <Link href="/support" className="button-outline px-4 py-2.5 text-sm">
               {t("learn.dashboard.contactSupport")}
             </Link>
@@ -367,11 +368,9 @@ export function LearnDashboard({ seed = null }: { seed?: EnrollmentSeed | null }
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-ink-soft)]">
               {t("learn.dashboard.emptyBody")}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/courses" className="button-solid px-4 py-2.5 text-sm">
-                {t("learn.dashboard.explorePrograms")}
-              </Link>
-            </div>
+            <MarketplaceLink className="button-solid mt-6 px-4 py-2.5 text-sm">
+              {t("learn.dashboard.explorePrograms")}
+            </MarketplaceLink>
           </div>
           <LearningPathsRows enrollments={enrollments} enrolledCourses={realCourses} />
         </div>
@@ -492,9 +491,9 @@ export function LearnDashboard({ seed = null }: { seed?: EnrollmentSeed | null }
           <Link href="/learn/events" className="button-outline px-4 text-sm">
             {t("learn.dashboard.allEvents")}
           </Link>
-          <Link href="/courses" className="button-outline px-4 text-sm">
+          <MarketplaceLink className="button-outline px-4 text-sm">
             {t("learn.dashboard.exploreCourses")}
-          </Link>
+          </MarketplaceLink>
         </div>
       </header>
 

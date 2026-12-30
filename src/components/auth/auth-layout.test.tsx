@@ -75,7 +75,8 @@ describe("the auth frame stays consistent during recovery and loading", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Opening SkillsetMind...");
     expect(screen.queryByRole("heading", { name: "Opening SkillsetMind..." })).not.toBeInTheDocument();
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: translate(getDictionary("en"), "auth.onboardingShell.footerLink") })).toHaveAttribute("href", "/courses");
+    // Closed store: the shell does not invite anyone to a catalog.
+    expect(screen.queryByRole("link", { name: translate(getDictionary("en"), "auth.onboardingShell.footerLink") })).toBeNull();
   });
 
   it("keeps the full-page welcome fallback as a titled page", async () => {

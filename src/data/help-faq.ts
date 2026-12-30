@@ -46,7 +46,7 @@ export const helpFaqCategories: ReadonlyArray<HelpFaqCategory> = [
       {
         id: "course-categories",
         q: "How should I choose course categories?",
-        a: "Choose the most specific category that matches the professional outcome first; it becomes the product's primary marketplace category. Add only genuinely relevant secondary categories so learners can discover the course without weakening its positioning.",
+        a: "Choose the most specific category that matches the professional outcome first; it becomes the product's primary category. Add only genuinely relevant secondary categories.",
       },
       {
         id: "course-pricing",
@@ -61,7 +61,7 @@ export const helpFaqCategories: ReadonlyArray<HelpFaqCategory> = [
       {
         id: "course-publishing",
         q: "How does publishing work?",
-        a: "SkillsetMind verifies the professional, where required, rather than manually approving every course. Creators publish directly after the builder checks the course structure, price, payout setup, and public preview reference. After publication, SkillsetMind can pause or remove a course that breaks marketplace standards.",
+        a: "SkillsetMind verifies the professional, where required, rather than manually approving every course. Creators publish directly after the builder checks the course structure, price, payout setup, and public preview reference. After publication, SkillsetMind can pause or remove a course that breaks platform standards.",
       },
     ],
   },

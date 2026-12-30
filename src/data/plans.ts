@@ -189,7 +189,7 @@ export const plans: ReadonlyArray<Plan> = [
       "4.9% + $0.30 per sale",
       // Enforced in SQL (claim_custom_domain, set_own_course_featured). Student
       // and product counts are not enforced, so no public line sells them.
-      "1 custom domain and 1 marketplace highlight",
+      "1 custom domain",
       "Annual billing saves ~17%",
     ],
   },
@@ -207,7 +207,7 @@ export const plans: ReadonlyArray<Plan> = [
     audience: "Creators with an established catalog.",
     highlights: [
       "0% commission (card processing by Stripe still applies)",
-      "5 custom domains and 5 marketplace highlights",
+      "5 custom domains",
       "Remove the SkillsetMind mark",
     ],
   },
