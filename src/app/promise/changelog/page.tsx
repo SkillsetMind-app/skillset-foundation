@@ -1,6 +1,7 @@
 import { PublicPage } from "@/components/site/public-page";
 import { getServerTranslation } from "@/lib/i18n/server";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
+import { Amounts } from "@/components/shared/amounts";
 
 const copy = "promiseChangelog";
 // Newest first. `{date}` in a line becomes the entry's own date.
@@ -52,7 +53,7 @@ export default async function PromiseChangelogPage() {
               </p>
               <div className="mt-4 grid gap-2 text-sm leading-7 text-[var(--color-ink-soft)]">
                 {entry.lines.map((line) => (
-                  <p key={line}>{t(`${copy}.${line}`).replace("{date}", () => effectiveAt)}</p>
+                  <p key={line}><Amounts>{t(`${copy}.${line}`).replace("{date}", () => effectiveAt)}</Amounts></p>
                 ))}
               </div>
             </div>

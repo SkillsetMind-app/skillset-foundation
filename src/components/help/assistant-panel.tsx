@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { toPlainProse } from "@/domain/plain-prose";
 import { isAssistantEnabled } from "@/lib/assistant/config";
+import { Amounts } from "@/components/shared/amounts";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -143,7 +144,7 @@ export function AssistantPanel() {
                   : "border border-[var(--color-line)] bg-white text-[var(--color-ink)]",
               ].join(" ")}
             >
-              {message.content}
+              <Amounts>{message.content}</Amounts>
             </p>
           </div>
         ))}

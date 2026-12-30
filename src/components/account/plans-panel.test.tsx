@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlansPanel } from "@/components/account/plans-panel";
 import { CONFIRM_GUARD_MS } from "@/components/ui/confirm-dialog";
 import { subscribeToUserProfile } from "@/lib/data/user-profiles";
+import { wholeText } from "@/components/shared/amounts-test-helpers";
 
 // On the Plans page the current plan was stated three times ("CURRENT PLAN / Free"
 // floating as a third headline, the "Current" chip on the card and the "Your
@@ -83,7 +84,7 @@ describe("PlansPanel", () => {
       nextPayment: { amountMinor: amount, currency: "usd" },
     } };
     render(<PlansPanel />);
-    expect(await screen.findByText(`Next payment: $${(amount / 100).toFixed(2)}`)).toBeInTheDocument();
+    expect(await screen.findByText(wholeText(`Next payment: $${(amount / 100).toFixed(2)}`))).toBeInTheDocument();
     expect(screen.getAllByRole("article")[0]).toHaveTextContent("$9");
   });
   it("does not describe an account without a subscription as a free plan", () => {
@@ -150,7 +151,7 @@ describe("PlansPanel with the 2 plans and the free trial", () => {
       contractedPrice: { amountMinor: amount, currency: "usd", cycle }, nextPayment: null,
     } };
     render(<PlansPanel />);
-    expect(await screen.findByText(`Subscription price before discounts and tax: $${(Number(amount) / 100).toFixed(2)}/${cycle === "yearly" ? "year" : "month"}`)).toBeInTheDocument();
+    expect(await screen.findByText(wholeText(`Subscription price before discounts and tax: $${(Number(amount) / 100).toFixed(2)}/${cycle === "yearly" ? "year" : "month"}`))).toBeInTheDocument();
     const card = screen.getAllByRole("article")[0];
     expect(card).toHaveTextContent("Current offer for new subscriptions.");
     expect(within(card).queryByText("Current")).not.toBeInTheDocument();

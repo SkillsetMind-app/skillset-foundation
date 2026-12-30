@@ -14,7 +14,7 @@ import { getLiveEventSession } from "@/lib/data/course-events";
 import { subscribeToEnrollment } from "@/lib/data/enrollments";
 import { getDictionary, translate } from "@/lib/i18n/dictionaries";
 import type { TeacherCourse } from "@/domain/teacher-course";
-import { amountAlone } from "@/components/shared/amounts-test-helpers";
+import { amountAlone, wholeText } from "@/components/shared/amounts-test-helpers";
 
 const fixtures = vi.hoisted(() => ({
   auth: { status: "unauthenticated", user: null as { uid: string } | null },
@@ -332,7 +332,7 @@ describe("CreatorCourseDetail: while loading", () => {
   ])("%s: the card says \"%s\" and the block receives %s", async (_caso, arrange, cardPrice, blockPrice) => {
     arrange();
     render(<CreatorCourseDetail courseIdOverride="course-1" hideHeader />);
-    await screen.findAllByText(cardPrice);
+    await screen.findAllByText(wholeText(cardPrice));
     if (blockPrice === null) {
       expect(screen.getByTestId("landing-blocks")).not.toHaveAttribute("data-price");
     } else {

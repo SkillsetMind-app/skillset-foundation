@@ -627,12 +627,14 @@ export function CourseBuilderStudio() {
   // whatever does not come from Publish or the media library goes to the top.
   const [errorSlot, setErrorSlot] = useState<"hero" | "publish" | "media">("hero");
   const [success, setSuccess] = useState<"lessonAdded" | "draftSaved" | "published" | null>(null);
-  const errorMessage = error
-    ? t(`creatorEditor.builder.errors.${error.code}`)
-      .replace("{module}", () => String(error.moduleIndex ?? ""))
-      .replace("{lesson}", () => String(error.lessonIndex ?? ""))
-      .replace("{zero}", () => formatZeroPrice(currency))
-    : null;
+  const errorMessage = error ? (
+    <Amounts>
+      {t(`creatorEditor.builder.errors.${error.code}`)
+        .replace("{module}", () => String(error.moduleIndex ?? ""))
+        .replace("{lesson}", () => String(error.lessonIndex ?? ""))
+        .replace("{zero}", () => formatZeroPrice(currency))}
+    </Amounts>
+  ) : null;
   const [isLoading, setIsLoading] = useState(true);
   // ?created=1 comes from the create screen (motion catalog, item 7): the strip
   // "Draft saved. Next: ..." appears once, when the course finishes
@@ -3464,7 +3466,7 @@ export function CourseBuilderStudio() {
               {totalDurationMinutes > 0 ? (
                 <span>{t("creatorEditor.builder.summary.duration").replace("{duration}", () => formattedDuration)}</span>
               ) : null}
-              <span><Amounts>{formattedPrice}</Amounts></span>
+              <Amounts>{formattedPrice}</Amounts>
             </div>
           </div>
           )}

@@ -35,6 +35,7 @@ import {
   updateOnboardingAnswers,
   updateUserIdentity,
 } from "@/lib/data/user-profiles";
+import { Amounts } from "@/components/shared/amounts";
 
 type QuestionId =
   | "profile"
@@ -988,7 +989,7 @@ export function OnboardingWizard() {
                     choiceTone(answers.monthlyRevenue === option),
                   ].join(" ")}
                 >
-                  {optionLabel(option)}
+                  <Amounts>{optionLabel(option)}</Amounts>
                   <SelectionDot selected={answers.monthlyRevenue === option} />
                 </button>
               ))}

@@ -18,6 +18,19 @@ function show(text: string) {
   return result;
 }
 
+/** What Chrome does: swaps every text node it may translate for a <font> of its own. */
+function translatePage(root: Element) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  for (const node of nodes) {
+    if (node.parentElement?.closest('[translate="no"]')) continue;
+    const font = document.createElement("font");
+    font.textContent = `[${node.data}]`;
+    node.replaceWith(font);
+  }
+}
+
 const intl = (locale: string, currency: string, value: number, options: Intl.NumberFormatOptions = {}) =>
   new Intl.NumberFormat(locale, { style: "currency", currency, ...options }).format(value);
 
@@ -47,9 +60,25 @@ describe("Amounts", () => {
     expect(show("10% + $0.30")).toMatchObject({ kept: ["10% + $0.30"], elements: 1 });
   });
 
-  it("does not touch text without money", () => {
+  it("leaves text without money to the translator", () => {
     for (const text of ["Free", "Unavailable", "12 lessons", "10% off", "PDF 3", "Dec 30, 2026", ""]) {
-      expect(show(text)).toEqual({ text, kept: [], elements: 0 });
+      expect(show(text)).toMatchObject({ text, kept: [] });
+    }
+    expect(show("iPhone 15 $999").kept).toEqual(["$999"]);
+  });
+
+  it.each([
+    ["$19 / month", "$190 / year"],
+    ["Enroll", "Enroll — $149.00"],
+    ["Enroll — $149.00", "Opening secure checkout..."],
+    ["Billed monthly", "$190 billed yearly"],
+    ["Free", "$19.00"],
+  ])("on a translated page, %s becomes %s with nothing left behind", (before, after) => {
+    const view = render(<button type="button"><Amounts>{before}</Amounts></button>);
+    for (const text of [after, before, after]) {
+      translatePage(view.container);
+      view.rerender(<button type="button"><Amounts>{text}</Amounts></button>);
+      expect(view.container.textContent).toBe(text);
     }
   });
 });
