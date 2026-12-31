@@ -8,7 +8,7 @@ export const span = (value: number, from: number, to: number) => clamp((value - 
 
 /** The same query that pins the scenes in home.css. */
 export const SCENES =
-  "(prefers-reduced-motion: no-preference) and (min-height: 641px), (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 561px)";
+  "(prefers-reduced-motion: no-preference) and (max-width: 760px) and (min-height: 600px) and (min-device-height: 760px), (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 641px), (prefers-reduced-motion: no-preference) and (min-width: 1000px) and (min-height: 561px)";
 
 /**
  * The scroll of the home. The server sends the whole page finished (screens filled in, windows
@@ -127,6 +127,7 @@ export function HomeScenes() {
       seen = null;
       delete root.dataset.live;
       lit = built = -1;
+      held = false;
       for (const el of [...windows, ...halos, ...lights]) el.classList.add("is-lit");
       for (const step of hits) step.classList.add("is-hit");
       for (const [el, name] of [[school, "--draw"], [views, "--typed"], [path, "--go"], [final, "--shut"]] as const) el.style.removeProperty(name);

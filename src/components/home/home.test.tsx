@@ -173,11 +173,13 @@ describe("home motion", () => {
 
   it("goes live where a scene fits, never rewrites text, and gives the finished page back when the window shrinks", async () => {
     const media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
-    vi.stubGlobal("matchMedia", () => media);
+    const matchMedia = vi.fn(() => media);
+    vi.stubGlobal("matchMedia", matchMedia);
     vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
     const { container } = await renderPage("en");
     const root = container.querySelector(".sh")!;
 
+    expect(matchMedia).toHaveBeenCalledWith(SCENES);
     expect(root).toHaveAttribute("data-live");
     expect(within(container.querySelector<HTMLElement>(".sh-form")!).getByText("Your Next Chapter")).toBeInTheDocument();
 

@@ -424,8 +424,9 @@
 /* --- The pinned scenes ----------------------------------------------------------------------------
    Only in a window tall enough to hold a whole scene: a pinned part that does not fit hides its
    own end (a phone on its side, a laptop zoomed to 200%). home-scenes.tsx reads the same query.
-   On phones the limit stays under 640px because the browser bar moves the height by ~80px. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 641px), (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 561px) {
+   A phone is judged by its screen, not by the window: the browser bar changes the window by ~80px
+   in the middle of a scroll, and a scene that pins or lets go then would throw the reader off. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) and (min-height: 600px) and (min-device-height: 760px), (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 641px), (prefers-reduced-motion: no-preference) and (min-width: 1000px) and (min-height: 561px) {
   html.js .sh-views { height: 260svh; }
   html.js .sh-school { height: 330svh; }
   html.js .sh-final { height: 210svh; }
@@ -459,6 +460,8 @@
   html.js .sh-school,
   html.js .sh-final { height: auto; }
   html.js .sh-pin { position: static; min-height: 0; }
+  /* Its photo is absolute: without this it would cover the whole document. */
+  html.js .sh-final .sh-pin { position: relative; min-height: 560px; }
   .sh[data-live] .sh-bit,
   .sh[data-live] .sh-final .sh-wrap { opacity: 1; transform: none; }
   .sh[data-live] .sh-scene:not(.is-on),
@@ -518,7 +521,7 @@
   .sh-compare > p + p { justify-self: start; text-align: left; }
   .sh-compare > p b { font-size: 18px; }
   /* What is left of the screen under the title and the two captions. */
-  .sh-glass { width: min(100%, max(240px, calc((100lvh - 320px) * 0.8))); min-width: 0; }
+  .sh-glass { width: min(100%, max(240px, calc((100lvh - 350px) * 0.8))); min-width: 0; }
   .sh-glass .sh-ui { --unit: 3.1cqw; aspect-ratio: 4 / 5; }
   .sh-glass .sh-ui--see { aspect-ratio: auto; }
   .sh-glass .sh-ui__steps,
@@ -548,7 +551,7 @@
 
   .sh-lights li { padding: 5px 0 5px 28px; font-size: 1.12rem; }
   .sh-lights li::before { top: 0.42em; width: 12px; height: 16px; }
-  .sh-facade { width: min(100%, max(200px, calc((100lvh - 500px) * 1.16))); min-width: 0; }
+  .sh-facade { width: min(100%, max(200px, calc((100lvh - 530px) * 1.16))); min-width: 0; }
   .sh-school__copy > p { line-height: 1.45; }
 
   .sh-scene > * { font-size: 2.9cqw; }
@@ -572,7 +575,7 @@
   .sh-final img { object-position: 74% top; }
   .sh-final .sh-wrap::before { inset: -120px 0 -80px; background: linear-gradient(var(--wall-0), var(--wall) 45%); }
 }
-@media (max-width: 760px) and (min-height: 641px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 760px) and (min-height: 600px) and (min-device-height: 760px) and (prefers-reduced-motion: no-preference) {
   html.js .sh-views .sh-pin,
   html.js .sh-school .sh-pin { padding-block: 16px; }
 }
