@@ -484,12 +484,12 @@
       "worksheet": "Worksheet",
       "worksheetName": "My next three months",
       "onePayment": "One payment",
-      "threePayments": "3 payments",
       "buy": "Buy now",
       "certificate": "Certificate of completion",
       "awardedTo": "Awarded to",
       "learner": "Your learner's name",
       "completed": "for completing {course}",
+      "signature": "Your name · Instructor",
       "verify": "Verify at skillsetmind.com/verify"
     },
     "views": {
@@ -512,7 +512,7 @@
       "communities": "Communities",
       "communitiesBody": "A private space for posts and replies that goes on after the last lesson.",
       "ebooks": "E-books",
-      "ebooksBody": "A book your readers open right in the browser."
+      "ebooksBody": "A PDF book your readers open right in the browser."
     },
     "school": {
       "title": "It's like you create your own school.",
@@ -537,16 +537,16 @@
       "lesson3": "Learners pick up where they stopped",
       "priceTitle": "Set your price.",
       "priceBody": "You choose how people pay. Share one link and they can buy.",
-      "price1": "One payment, split payments, a monthly membership, or free",
+      "price1": "One payment, a monthly membership, or free",
       "price2": "Coupons when you want to run an offer",
-      "price3": "Buyers can pay in {count} currencies",
+      "price3": "Sell in any of {count} currencies",
       "certificateTitle": "Send them off with a certificate.",
       "certificateBody": "Your learner finishes with something to keep, and to show.",
-      "certificate1": "Your school's name and theirs",
+      "certificate1": "Your name and theirs",
       "certificate2": "A public link that anyone can check in seconds",
       "methodAlt": "Four week covers of a course: Pause, Choose, Begin, Keep going",
       "lessonAlt": "A video lesson with the free preview on and a worksheet attached",
-      "priceAlt": "Sales page of a course with two ways to pay"
+      "priceAlt": "Sales page of a course, with its cover, its price and a place for a coupon"
     },
     "money": {
       "title": "Buyers pay you directly.",

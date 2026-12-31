@@ -6,11 +6,16 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** How far `value` went between `from` and `to`, from 0 to 1. */
 export const span = (value: number, from: number, to: number) => clamp((value - from) / (to - from));
 
+/** The same query that pins the scenes in home.css. */
+export const SCENES =
+  "(prefers-reduced-motion: no-preference) and (min-height: 641px), (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 561px)";
+
 /**
  * The scroll of the home. The server sends the whole page finished (screens filled in, windows
  * lit, doors open) and the CSS gives the pinned scenes their height; this island only sets
  * custom properties and classes on that markup, never text, so React and the browser
- * translator do not fight over it. With reduced motion only the slider works, by hand.
+ * translator do not fight over it. With reduced motion, or in a window too short to hold a
+ * scene, only the slider works, by hand.
  */
 export function HomeScenes() {
   useEffect(() => {
@@ -38,10 +43,6 @@ export function HomeScenes() {
       setSplit(Number(split.value));
     };
     split.addEventListener("input", onInput);
-
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      return () => split.removeEventListener("input", onInput);
-    }
 
     const bits = all(".sh-bit");
     const windows = all(".sh-window");
@@ -98,30 +99,53 @@ export function HomeScenes() {
       if (!queued) queued = requestAnimationFrame(frame);
     };
 
-    const scenes = all(".sh-scene");
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-on");
-          seen.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.3 },
-    );
-    scenes.forEach((scene) => seen.observe(scene));
-
-    frame();
-    root.dataset.live = "";
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      split.removeEventListener("input", onInput);
+    let seen: IntersectionObserver | null = null;
+    const start = () => {
+      seen = new IntersectionObserver(
+        (entries, observer) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-on");
+            observer.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.3 },
+      );
+      for (const scene of all(".sh-scene")) seen.observe(scene);
+      frame();
+      root.dataset.live = "";
+      window.addEventListener("scroll", ask, { passive: true });
+      window.addEventListener("resize", ask);
+    };
+    /** Back to the finished page the server sent. */
+    const stop = () => {
       window.removeEventListener("scroll", ask);
       window.removeEventListener("resize", ask);
       cancelAnimationFrame(queued);
-      seen.disconnect();
+      queued = 0;
+      seen?.disconnect();
+      seen = null;
       delete root.dataset.live;
+      lit = built = -1;
+      for (const el of [...windows, ...halos, ...lights]) el.classList.add("is-lit");
+      for (const step of hits) step.classList.add("is-hit");
+      for (const [el, name] of [[school, "--draw"], [views, "--typed"], [path, "--go"], [final, "--shut"]] as const) el.style.removeProperty(name);
+      split.value = "50";
+      setSplit(50);
+    };
+
+    // A phone that turns on its side, or a window that shrinks, changes the answer.
+    const scenes = window.matchMedia?.(SCENES);
+    const follow = () => {
+      if (root.dataset.live !== undefined) stop();
+      if (scenes?.matches) start();
+    };
+    follow();
+    scenes?.addEventListener("change", follow);
+    return () => {
+      split.removeEventListener("input", onInput);
+      scenes?.removeEventListener("change", follow);
+      if (root.dataset.live !== undefined) stop();
     };
   }, []);
 

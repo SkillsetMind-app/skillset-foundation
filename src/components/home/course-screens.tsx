@@ -218,12 +218,8 @@ export function SalesScreen({ t }: { t: T }) {
         {t("home.sample.onePayment")}
         <em translate="no">$129</em>
       </p>
-      <p>
-        <i />
-        {t("home.sample.threePayments")}
-        <em translate="no">$43</em>
-      </p>
       <span className="sh-ui__button">{t("home.sample.buy")}</span>
+      <u>{t("publicCourses.haveCoupon")}</u>
     </div>
   );
 }

@@ -257,7 +257,7 @@
   font-weight: 700;
 }
 .sh-glass input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.sh-glass:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px; }
+.sh-glass:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 /* --- Doors --------------------------------------------------------------------------- */
 .sh-doors { padding-block: clamp(80px, 11vw, 130px); }
@@ -267,7 +267,7 @@
 .sh-door.is-open { flex: 2.5; }
 .sh-door button { position: relative; display: block; width: 100%; height: 100%; border-radius: 400px 400px 0 0; overflow: hidden; background: var(--navy); color: #fff; text-align: left; cursor: pointer; transition: border-radius 0.7s var(--ease), min-height 0.5s var(--ease); }
 .sh-door.is-open button { border-radius: 230px 230px 0 0; }
-.sh-door button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.sh-door button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .sh-door img { object-fit: cover; object-position: center 20%; }
 .sh-door button::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(rgba(7, 21, 35, 0), rgba(7, 21, 35, 0.94) 78%); }
 .sh-door span { position: absolute; z-index: 1; inset: auto 18px 24px; display: grid; }
@@ -347,13 +347,15 @@
 .sh-sale .is-on { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
 .sh-sale .is-on i { border: 0.3em solid var(--navy); }
 .sh-sale .sh-ui__button { width: 100%; margin-top: 0.3em; }
+.sh-sale u { display: block; margin-top: 0.8em; text-align: center; text-underline-offset: 0.25em; color: var(--muted); }
 .sh-scene--paper { display: grid; place-items: center; }
 .sh-cert { position: relative; display: grid; place-items: center; width: 88%; aspect-ratio: 8 / 5; background: #fbfaf6; box-shadow: 0 24px 60px rgba(70, 45, 15, 0.22); text-align: center; }
 .sh-cert::before,
 .sh-cert::after { content: ""; position: absolute; inset-block: 0; right: 0; width: 26%; background: url("/brand/home/engraving.webp") right center / cover no-repeat; mask-image: linear-gradient(270deg, #000 35%, transparent); }
 .sh-cert::before { right: auto; left: 0; transform: scaleX(-1); }
 .sh-cert > div { position: relative; z-index: 1; display: grid; gap: 0.4em; max-width: 57%; }
-.sh-cert em { font: 600 1.5em/1.2 var(--serif); color: var(--gold-ink); }
+.sh-cert em { display: flex; align-items: center; justify-content: center; gap: 0.35em; font: 600 1.35em/1.2 var(--font-manrope), sans-serif; }
+.sh-cert em img { width: 1.25em; height: 1.25em; }
 .sh-cert strong { font: 600 2.35em/1.05 var(--serif); }
 .sh-cert b { justify-self: center; padding: 0 0.6em 0.15em; border-bottom: 1.5px solid var(--gold); font: 500 2em/1.15 var(--serif); }
 .sh-cert small { font-size: 0.95em; }
@@ -374,7 +376,8 @@
 .sh-keep { padding: clamp(22px, 4vw, 46px); border: 1px solid var(--rule); border-radius: 12px; background: #fff; }
 .sh-keep__tabs { display: inline-flex; border: 1.5px solid var(--navy); border-radius: 8px; overflow: hidden; }
 .sh-keep__tabs button { min-height: 48px; padding: 8px clamp(16px, 3vw, 28px); font-size: 17px; font-weight: 700; cursor: pointer; }
-.sh-keep__tabs button:focus-visible { outline: 3px solid var(--gold); outline-offset: -4px; }
+.sh-keep__tabs button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -5px; }
+.sh-keep__tabs [aria-pressed="true"]:focus-visible { outline-color: var(--gold); }
 .sh-keep__tabs [aria-pressed="true"] { background: var(--navy); color: #fff; }
 .sh-keep__figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-top: 24px; font-size: 21px; }
 .sh-keep__figure strong { font: 600 clamp(3.2rem, 7vw, 5.4rem) / 1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
@@ -393,20 +396,22 @@
 .sh-promise { --focus-ring: #fff; padding-block: clamp(72px, 9vw, 110px); background: var(--navy); color: #fff; scroll-margin-top: var(--bar); }
 .sh-promise > .sh-wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px 70px; }
 .sh-promise p { margin-block: 16px 26px; color: #d5e0ea; }
-.sh-promise li { padding: 15px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.24); font: 500 clamp(1.4rem, 2vw, 1.8rem) / 1.2 var(--serif); }
+.sh-promise li { padding: 15px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.24); font: 500 clamp(1.4rem, 2vw, 1.8rem) / 1.2 var(--serif); font-variant-numeric: lining-nums; }
 .sh-plans { padding-block: clamp(80px, 11vw, 130px); scroll-margin-top: var(--bar); }
 .sh-plans h2 { max-width: 24ch; }
-.sh-plans ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-block: 40px 22px; }
+.sh-plans ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-block: 40px 22px; }
 .sh-plans li { display: flex; flex-direction: column; gap: 10px; padding: 32px; border: 1px solid var(--rule); border-radius: 12px; }
 .sh-plans .is-best { border: 2px solid var(--navy); background: var(--soft); }
 .sh-plans h3 { font-size: 2rem; }
 .sh-plans h3 i { margin-left: 8px; padding: 4px 10px; border-radius: 6px; background: var(--gold); color: var(--deep); font: 700 14px var(--font-manrope), sans-serif; letter-spacing: 0; vertical-align: middle; }
 .sh-plans__price { font: 600 3.6rem/1 var(--serif); font-variant-numeric: lining-nums; }
 .sh-plans__price small { font: 500 18px var(--font-manrope), sans-serif; color: var(--muted); }
-.sh-plans .sh-button { margin-top: auto; }
+.sh-plans li > p:last-of-type { margin-bottom: 8px; }
+.sh-plans .sh-button { margin-top: auto; padding-inline: 12px; font-size: 16px; text-wrap: balance; }
 .sh-plans__note { max-width: 78ch; font-size: 16px; color: var(--muted); }
 .sh-plans__note a { color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .sh-faq { background: var(--soft); scroll-margin-top: var(--bar); }
+.sh-faq > section { max-width: 1240px; padding-inline: clamp(18px, 4vw, 40px); }
 
 /* --- The door opens ------------------------------------------------------------------------- */
 .sh-final { --wall: #f0e0cc; --wall-0: rgba(240, 224, 204, 0); background: var(--deep); }
@@ -416,8 +421,11 @@
 .sh-final .sh-wrap::before { content: ""; position: absolute; z-index: -1; inset: -60vh 40% -60vh -50vw; background: linear-gradient(90deg, var(--wall) 45%, var(--wall-0)); }
 .sh-final h2 { max-width: 11ch; font-size: clamp(2.7rem, 6vw, 5.2rem); }
 
-/* --- The pinned scenes ------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
+/* --- The pinned scenes ----------------------------------------------------------------------------
+   Only in a window tall enough to hold a whole scene: a pinned part that does not fit hides its
+   own end (a phone on its side, a laptop zoomed to 200%). home-scenes.tsx reads the same query.
+   On phones the limit stays under 640px because the browser bar moves the height by ~80px. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 641px), (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 561px) {
   html.js .sh-views { height: 260svh; }
   html.js .sh-school { height: 330svh; }
   html.js .sh-final { height: 210svh; }
@@ -455,6 +463,11 @@
   .sh[data-live] .sh-final .sh-wrap { opacity: 1; transform: none; }
   .sh[data-live] .sh-scene:not(.is-on),
   .sh[data-live] .sh-bit--arch { clip-path: none; }
+  .sh-views { --typed: 1 !important; --you: 1 !important; --them: 1 !important; }
+  .sh-school { --draw: 1 !important; }
+  .sh-path { --go: 1 !important; }
+  .sh-final { --shut: 0 !important; }
+  .sh-window image { opacity: 1; }
 }
 
 /* --- Short windows: a scene shrinks before it can be cut ------------------------------------------ */
@@ -474,6 +487,7 @@
 
 /* --- Tablet and phone ----------------------------------------------------------------------------- */
 @media (max-width: 999px) {
+  .sh-views { padding-top: 150px; }
   .sh-school__grid { grid-template-columns: 1fr; gap: 10px; }
   .sh-school__copy { display: contents; }
   .sh-school h2 { order: 1; }
@@ -485,6 +499,7 @@
   .sh-block:nth-child(even) { grid-template-columns: 1fr; }
   .sh-block:nth-child(even) > :first-child { order: 0; }
   .sh-doors__row { height: 460px; }
+  .sh-plans li { padding: 26px 18px; }
   .sh-final .sh-pin,
   html.js .sh-final .sh-pin { align-items: end; padding-bottom: 70px; }
   .sh-final .sh-wrap::before { inset: -140px 0 -90px; background: linear-gradient(var(--wall-0), var(--wall) 42%); }
@@ -502,7 +517,8 @@
   .sh-compare > p { font-size: 16px; line-height: 1.45; }
   .sh-compare > p + p { justify-self: start; text-align: left; }
   .sh-compare > p b { font-size: 18px; }
-  .sh-glass { width: 100%; }
+  /* What is left of the screen under the title and the two captions. */
+  .sh-glass { width: min(100%, max(240px, calc((100lvh - 320px) * 0.8))); min-width: 0; }
   .sh-glass .sh-ui { --unit: 3.1cqw; aspect-ratio: 4 / 5; }
   .sh-glass .sh-ui--see { aspect-ratio: auto; }
   .sh-glass .sh-ui__steps,
@@ -530,15 +546,18 @@
   .sh-door:not(.is-open) img { object-position: center 4%; }
   .sh-door:nth-child(3):not(.is-open) img { object-position: center 24%; }
 
-  .sh-lights li { padding-left: 28px; font-size: 1.15rem; }
-  .sh-lights li::before { top: 0.55em; width: 12px; height: 16px; }
-  .sh-facade { width: min(100%, 38svh); }
+  .sh-lights li { padding: 5px 0 5px 28px; font-size: 1.12rem; }
+  .sh-lights li::before { top: 0.42em; width: 12px; height: 16px; }
+  .sh-facade { width: min(100%, max(200px, calc((100lvh - 500px) * 1.16))); min-width: 0; }
+  .sh-school__copy > p { line-height: 1.45; }
 
   .sh-scene > * { font-size: 2.9cqw; }
   .sh-scene--fan li { width: 9.2em; margin-inline: -0.75em; }
   .sh-scene--fan .sh-covers b { font-size: 1.6em; }
   .sh-scene--shop { aspect-ratio: 1; }
-  .sh-scene--paper .sh-cert { width: 94%; aspect-ratio: 1.2; font-size: 3.6cqw; }
+  .sh-scene--paper .sh-cert { width: 94%; aspect-ratio: 1.2; font-size: 3.4cqw; }
+  .sh-cert::before,
+  .sh-cert::after { width: 19%; }
   .sh-cert > div { max-width: 68%; }
 
   .sh-money__head,
@@ -552,4 +571,8 @@
 
   .sh-final img { object-position: 74% top; }
   .sh-final .sh-wrap::before { inset: -120px 0 -80px; background: linear-gradient(var(--wall-0), var(--wall) 45%); }
+}
+@media (max-width: 760px) and (min-height: 641px) and (prefers-reduced-motion: no-preference) {
+  html.js .sh-views .sh-pin,
+  html.js .sh-school .sh-pin { padding-block: 16px; }
 }

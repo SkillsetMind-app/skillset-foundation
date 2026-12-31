@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HomeDoors } from "@/components/home/home-doors";
-import { HomeScenes, span } from "@/components/home/home-scenes";
+import { HomeScenes, SCENES, span } from "@/components/home/home-scenes";
 import {
   HomeBlocks,
   HomeDoorsSection,
@@ -83,6 +83,13 @@ describe("home content", () => {
     expect(container.querySelector(".sh-ui--see")!.textContent).toContain(dict.creatorEditor.preview.tabs.lives);
   });
 
+  // Card installments only exist for a Mexican Stripe account selling in pesos: the home
+  // may not offer split payments to everyone.
+  it.each(locales)("in %s promises no split payments", async (locale) => {
+    const { container } = await renderPage(locale);
+    expect(container.textContent).not.toMatch(/split payment|instal?lment|\d payments|pagos divididos|a plazos|\d pagos/i);
+  });
+
   // Each drawing is one picture with a description: nothing in it can take focus.
   it("the drawn screens are described and hold no control", async () => {
     const { container } = await renderPage("en");
@@ -154,8 +161,8 @@ describe("home motion", () => {
     expect(span(99, 10, 20)).toBe(1);
   });
 
-  it("with reduced motion the page stays whole and the slider still works by hand", async () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  it("with reduced motion or a short window the page stays whole and the slider still works by hand", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const { container } = await renderPage("en");
 
     expect(container.querySelector(".sh")).not.toHaveAttribute("data-live");
@@ -164,13 +171,27 @@ describe("home motion", () => {
     expect(container.querySelector<HTMLElement>(".sh-glass")!.style.getPropertyValue("--x")).toBe("20%");
   });
 
-  it("the script only marks the page as live where motion is welcome, and never rewrites text", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  it("goes live where a scene fits, never rewrites text, and gives the finished page back when the window shrinks", async () => {
+    const media = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    vi.stubGlobal("matchMedia", () => media);
     vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
     const { container } = await renderPage("en");
+    const root = container.querySelector(".sh")!;
 
-    expect(container.querySelector(".sh")).toHaveAttribute("data-live");
+    expect(root).toHaveAttribute("data-live");
     expect(within(container.querySelector<HTMLElement>(".sh-form")!).getByText("Your Next Chapter")).toBeInTheDocument();
+
+    media.matches = false;
+    const [, follow] = media.addEventListener.mock.calls.find(([event]) => event === "change")!;
+    follow();
+    expect(root).not.toHaveAttribute("data-live");
+    expect(container.querySelectorAll(".sh-window.is-lit")).toHaveLength(4);
+    expect(container.querySelector<HTMLElement>(".sh-school")!.style.getPropertyValue("--draw")).toBe("");
+    expect(container.querySelector<HTMLElement>(".sh-glass")!.style.getPropertyValue("--x")).toBe("50%");
+  });
+
+  it("the script and the styles pin the scenes in the same windows", () => {
+    expect(css).toContain(`@media ${SCENES} {`);
   });
 
   // If the script never runs, nothing may stay hidden: a starting state (invisible,
@@ -181,7 +202,6 @@ describe("home motion", () => {
     const rest = css.replace(guarded, "");
     expect(rest).not.toMatch(/\.sh-bit[^{]*\{/);
     expect(rest).not.toMatch(/position: sticky/);
-    expect(guarded).toContain("@media (prefers-reduced-motion: no-preference)");
     for (const rule of guarded.matchAll(/^\s*([^@{}\n][^{}]*)\{[^{}]*(?:opacity: 0[;.]|position: sticky|clip-path: inset)[^{}]*\}/gm)) {
       expect(rule[1]).toMatch(/\.sh\[data-live\]|html\.js/);
     }

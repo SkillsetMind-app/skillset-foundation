@@ -257,11 +257,15 @@ export async function HomeBlocks() {
         <div className="sh-scene sh-scene--paper">
           <div className="sh-cert">
             <div>
-              <em>{t("home.sample.school")}</em>
+              <em>
+                <Image src="/brand/logo-mark-navy.svg" alt="" width={34} height={34} unoptimized />
+                SkillsetMind
+              </em>
               <strong>{t("home.sample.certificate")}</strong>
               <span>{t("home.sample.awardedTo")}</span>
               <b>{t("home.sample.learner")}</b>
               <span>{t("home.sample.completed").replace("{course}", () => t("home.sample.course"))}</span>
+              <span>{t("home.sample.signature")}</span>
               <small>{t("home.sample.verify")}</small>
             </div>
           </div>

@@ -11,7 +11,7 @@ import { getServerTranslation } from "@/lib/i18n/server";
 // anything, and each answer ends with the link to its category on /help.
 // Left out: "do I need to know technology?": the help center does not answer it.
 const QUESTIONS = [
-  ["plans", 0], // Which plan: price, commission and the 14-day free trial.
+  ["plans", 0], // Which plan: price, commission and the 7-day free trial.
   ["payouts", 0], // The buyer pays the teacher directly, and when the money arrives.
   ["plans", 2], // Cancel, including during the trial, with no charge.
   ["refunds", 0], // Refund.

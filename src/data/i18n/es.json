@@ -484,12 +484,12 @@
       "worksheet": "Hoja de trabajo",
       "worksheetName": "Mis próximos tres meses",
       "onePayment": "Un solo pago",
-      "threePayments": "3 pagos",
       "buy": "Comprar",
       "certificate": "Certificado de finalización",
       "awardedTo": "Otorgado a",
       "learner": "El nombre de tu alumno",
       "completed": "por completar {course}",
+      "signature": "Tu nombre · Instructor",
       "verify": "Verifícalo en skillsetmind.com/verify"
     },
     "views": {
@@ -512,7 +512,7 @@
       "communities": "Comunidades",
       "communitiesBody": "Un espacio privado de publicaciones y respuestas que sigue después de la última lección.",
       "ebooks": "E-books",
-      "ebooksBody": "Un libro que tus lectores abren directo en el navegador."
+      "ebooksBody": "Un libro en PDF que tus lectores abren directo en el navegador."
     },
     "school": {
       "title": "Es como crear tu propia escuela.",
@@ -521,7 +521,7 @@
       "point2": "Tus videos y hojas de trabajo",
       "point3": "Tu precio, pagado directo a ti",
       "point4": "Tu nombre en cada certificado",
-      "drawingAlt": "Una escuela dibujada en línea. En sus ventanas se encienden personas y la puerta se abre."
+      "drawingAlt": "Una escuela dibujada en línea. Sus ventanas se iluminan con personas y la puerta se abre."
     },
     "blocks": {
       "label": "Cómo funciona",
@@ -537,16 +537,16 @@
       "lesson3": "Tus alumnos siguen donde se quedaron",
       "priceTitle": "Pon tu precio.",
       "priceBody": "Tú eliges cómo te pagan. Comparte un enlace y ya pueden comprar.",
-      "price1": "Un solo pago, pagos divididos, membresía mensual o gratis",
+      "price1": "Un solo pago, membresía mensual o gratis",
       "price2": "Cupones para cuando quieras hacer una oferta",
-      "price3": "Tus compradores pueden pagar en {count} monedas",
-      "certificateTitle": "Despídelos con un certificado.",
+      "price3": "Vende en cualquiera de {count} monedas",
+      "certificateTitle": "Cierra el curso con un certificado.",
       "certificateBody": "Tu alumno termina con algo para guardar y para mostrar.",
-      "certificate1": "El nombre de tu escuela y el suyo",
+      "certificate1": "Tu nombre y el suyo",
       "certificate2": "Un enlace público que cualquiera verifica en segundos",
       "methodAlt": "Portadas de las cuatro semanas de un curso: Pausa, Elige, Empieza, Sigue",
       "lessonAlt": "Una lección en video con la vista previa gratuita activada y una hoja de trabajo adjunta",
-      "priceAlt": "Página de venta de un curso con dos formas de pago"
+      "priceAlt": "Página de venta de un curso, con su portada, su precio y un lugar para el cupón"
     },
     "money": {
       "title": "Tus compradores te pagan directo.",
