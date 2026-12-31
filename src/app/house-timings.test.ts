@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // The motion contract has three timings (120, 180 and 280ms) and one curve. What
 // was left outside it (150, 160, 200, 220ms) in the platform controls
 // made neighbors move at different rhythms. Left out on purpose: the
-// home motion approved in #576 (hero entrance, card and storefront photo),
+// motion approved in #576 (storefront photo) and the home's own (home.css),
 // the timings another test already fixes (site header in
 // site-frame, sections in reveal-without-js) and the press scale
 // (onda-d-motion). jsdom animates nothing: what is proven here is the CSS RULE.
@@ -27,10 +27,9 @@ describe("house timings", () => {
     expect(theme).not.toContain("--default-transition-timing-function");
   });
 
-  // The home motion was approved as it is (#576). A token swap
+  // The storefront photo motion was approved as it is (#576). A token swap
   // must not shorten it without anyone seeing.
-  it("the hero entrance and the storefront photo keep the approved timing and curve", () => {
-    expect(block(".hero-copy-rise")).toContain("animation: hero-copy-rise 620ms cubic-bezier(0.2, 0.6, 0.2, 1) both;");
+  it("the storefront photo keeps the approved timing and curve", () => {
     expect(block(".marketplace-card__media img")).toContain("transform 500ms cubic-bezier(0.2, 0.6, 0.2, 1)");
   });
 

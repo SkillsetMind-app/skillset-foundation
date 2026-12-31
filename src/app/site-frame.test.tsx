@@ -4,11 +4,6 @@ import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CapabilitiesGrid } from "@/components/site/capabilities-grid";
-import { ForCreatorsBand } from "@/components/site/for-creators-band";
-import { HowItWorksStrip } from "@/components/site/how-it-works-strip";
-import { MarketingHero } from "@/components/site/marketing-hero";
-import { PromisePreviewBand } from "@/components/site/promise-preview-band";
 import RefundPolicyPage from "@/app/refund-policy/page";
 
 // These sections became server components: they resolve the language from the
@@ -106,44 +101,6 @@ describe("page background", () => {
   });
 });
 
-describe("hero", () => {
-  it("no longer fits through a negative margin, and the height is a clamp", async () => {
-    const { container } = render(await MarketingHero());
-    const section = container.querySelector("section");
-
-    expect(section?.className).not.toMatch(/-mt-/);
-    expect(section?.className).toContain("min-h-[clamp(560px,92svh,900px)]");
-    expect(section?.className).not.toContain("min-h-[100svh]");
-  });
-
-  it("on the phone the main button comes before the long paragraph", async () => {
-    // Measured at 375x812 on the 1st visit: the 8-line paragraph pushed the button
-    // to y=602, under the cookie banner (top at 572). Teachable, Podia,
-    // Stan and Thinkific show the button on the phone's 1st screen. From `sm`
-    // up the order goes back to title → paragraph → buttons.
-    const { container } = render(await MarketingHero());
-    const title = container.querySelector("h1");
-    const copy = title?.parentElement;
-    // The support (audience line + "Education, not therapy") is the 1st block after the title.
-    const lead = copy?.querySelector(":scope > div");
-
-    expect(copy?.className).toContain("flex-col");
-    // `space-y-*` is margin by position in the DOM: with `order` it would come out wrong.
-    expect(copy?.className).not.toMatch(/space-y-/);
-    expect(lead?.className).toContain("order-last");
-    expect(lead?.className).toContain("sm:order-none");
-  });
-
-  it("swaps portraits again: only the hero turns on the BrandPortrait rotation", () => {
-    // Wave 2 (#174) replaced the rotation with one fixed portrait per visit; the
-    // owner asked for the images to swap back on the home page. The login stays fixed
-    // (without the prop), so the contract lives here, in the hero.
-    expect(readSource("src/components/site/marketing-hero.tsx")).toMatch(
-      /<BrandPortrait[^>]*\brotate\b/,
-    );
-  });
-});
-
 describe("footer", () => {
   it("is a strip with a rule on top, not a card with a shadow", () => {
     const source = readSource("src/components/site/site-footer.tsx");
@@ -177,97 +134,14 @@ describe("long documents use the same frame as the other public pages", () => {
   });
 });
 
-describe("marketing sections became server components", () => {
-  it.each([
-    "src/components/site/marketing-hero.tsx",
-    "src/components/site/capabilities-grid.tsx",
-    "src/components/site/how-it-works-strip.tsx",
-    "src/components/site/promise-preview-band.tsx",
-    "src/components/site/for-creators-band.tsx",
-    "src/components/site/home-facts-band.tsx",
-    "src/components/site/home-faq.tsx",
-    "src/components/site/home-who-for.tsx",
-  ])("%s is no longer a client component", (path) => {
-    const source = readSource(path);
+describe("the home is made of server components", () => {
+  it.each(["src/components/home/sections.tsx", "src/components/home/course-screens.tsx", "src/components/site/home-faq.tsx"])(
+    "%s is not a client component",
+    (path) => {
+      const source = readSource(path);
 
-    expect(source).not.toContain('"use client"');
-    expect(source).not.toContain("useTranslation");
-    expect(source).toContain("getServerTranslation");
-  });
-
-  it.each([
-    ["hero", MarketingHero, "Turn your knowledge into cash through a digital business."],
-    ["how it works", HowItWorksStrip, "Three steps from your method to a published program."],
-    ["capabilities", CapabilitiesGrid, "Everything your program needs is already built in."],
-    ["promise", PromisePreviewBand, "Six commitments. Written down. Public."],
-    ["for creators", ForCreatorsBand, "Teach beyond the limits of your live sessions."],
-  ])(
-    "%s still renders the translated text",
-    async (_name, Section, text) => {
-      render(await Section());
-
-      expect(screen.getByText(text, { exact: false })).toBeInTheDocument();
+      expect(source).not.toContain('"use client"');
+      expect(source).not.toContain("useTranslation");
     },
   );
-
-  // Hierarchy: a section title is always smaller than the top title, at any
-  // width, but never below 36px on the phone (the audience is 55+). Reads the
-  // clamp() of each file and compares from 320 to 1920px (1rem = 16px).
-  it("section titles stay below the top title at any width", () => {
-    const clampOf = (path: string, tag: string) => {
-      const match = readSource(path).match(
-        new RegExp(`<${tag} className="[^"]*text-\\[clamp\\(([\\d.]+)rem,([\\d.]+)vw,([\\d.]+)rem\\)\\]`),
-      );
-      expect(match, `${path}: clamp of <${tag}> not found`).not.toBeNull();
-      const [min, vw, max] = match!.slice(1).map(Number);
-      return (width: number) => Math.min(Math.max(min * 16, (vw * width) / 100), max * 16);
-    };
-    const hero = clampOf("src/components/site/marketing-hero.tsx", "h1");
-    for (const file of ["how-it-works-strip", "capabilities-grid", "promise-preview-band", "home-faq", "home-who-for", "for-creators-band"]) {
-      const section = clampOf(`src/components/site/${file}.tsx`, "h2");
-      for (let width = 320; width <= 1920; width += 8) {
-        expect(section(width), `${file} at ${width}px`).toBeLessThan(hero(width));
-        if (width < 640) expect(section(width), `${file} at ${width}px`).toBeGreaterThanOrEqual(36);
-      }
-    }
-    // The numbers in the facts band are big, but never larger than the top title,
-    // at any width.
-    const figure = clampOf("src/components/site/home-facts-band.tsx", "dt");
-    for (let width = 320; width <= 1920; width += 8) {
-      expect(figure(width), `facts band number at ${width}px`).toBeLessThan(hero(width));
-    }
-  });
-
-  // S-17: a card that opens nothing does not react to the mouse (moving up and changing the color
-  // of the icon made it look like a button). The home-card class stays: it is what the
-  // scroll choreography needs.
-  it("the capability cards are not links and stay still on mouse hover", async () => {
-    const { container } = render(await CapabilitiesGrid());
-
-    const cards = container.querySelectorAll(".home-card > article");
-    expect(cards).toHaveLength(6);
-    for (const card of cards) {
-      expect(card.querySelector("a")).toBeNull();
-      expect(card.outerHTML).not.toMatch(/hover:/);
-    }
-  });
-
-  // Inherited from marketing.test.tsx, which can no longer mount the section through the
-  // home (async server component). The letter is still just one.
-  it("the promise is still a single letter, on any screen", async () => {
-    render(await PromisePreviewBand());
-
-    expect(screen.getByText("Fee-lock for 24 months")).toBeInTheDocument();
-    expect(
-      screen.queryByText(/Export every course, student, sale, and post/),
-    ).not.toBeInTheDocument();
-
-    const card = screen
-      .getByText("Public record · v1.0")
-      .closest("div.relative.overflow-hidden");
-    expect(card).not.toHaveClass("hidden");
-    expect(
-      screen.getByRole("link", { name: "Read the full Promise" }),
-    ).toHaveAttribute("href", "/promise");
-  });
 });
