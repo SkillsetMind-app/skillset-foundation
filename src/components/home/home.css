@@ -507,6 +507,12 @@
   html.js .sh-final .sh-pin { align-items: end; padding-bottom: 70px; }
   .sh-final .sh-wrap::before { inset: -140px 0 -90px; background: linear-gradient(var(--wall-0), var(--wall) 42%); }
 }
+/* Four doors side by side on a tablet: the closed ones need room for "Communities". */
+@media (min-width: 761px) and (max-width: 999px) {
+  .sh-door.is-open { flex: 1.8; }
+  .sh-door:not(.is-open) span { inset-inline: 10px; }
+  .sh-door:not(.is-open) b { font-size: 1.25rem; }
+}
 @media (max-width: 760px) {
   .sh { font-size: 17px; }
   .sh-button { width: 100%; }
@@ -540,13 +546,14 @@
   .sh-doors__row { flex-direction: column; height: auto; }
   .sh-door,
   .sh-door.is-open { flex: none; }
-  .sh-door button { height: auto; min-height: 190px; border-radius: 12px; }
+  .sh-door button { height: auto; min-height: max(190px, 42vw); border-radius: 12px; }
   .sh-door.is-open button { min-height: 420px; border-radius: 400px 400px 0 0; }
   .sh-door span { inset: auto 20px 14px; }
   .sh-door.is-open span { bottom: 20px; }
   .sh-door:not(.is-open) button::after { inset: 62% 0 0; }
   /* A closed door is a wide strip here: it shows the eyes, not the hair. */
   .sh-door:not(.is-open) img { object-position: center 4%; }
+  .sh-door:nth-child(2):not(.is-open) img { object-position: center 26%; }
   .sh-door:nth-child(3):not(.is-open) img { object-position: center 24%; }
 
   .sh-lights li { padding: 5px 0 5px 28px; font-size: 1.12rem; }
