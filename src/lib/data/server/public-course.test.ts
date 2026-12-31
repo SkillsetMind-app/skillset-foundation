@@ -30,7 +30,7 @@ vi.mock("@/lib/supabase/config", () => ({
   assertSupabaseClientConfig: () => ({ url: "https://example.supabase.co", anonKey: "anon" }),
 }));
 
-const { getCourseRefAccess, getShowcaseCourseCover, isMarketplaceOpen, listPublishedCourses, marketplaceIsOpen } =
+const { getCourseRefAccess, isMarketplaceOpen, listPublishedCourses, marketplaceIsOpen } =
   await import("@/lib/data/server/public-course");
 
 type Row = { id: string; title_key: string | null; status: string; owner_id: string };
@@ -314,77 +314,6 @@ describe("isMarketplaceOpen", () => {
     } finally {
       log.mockRestore();
     }
-  });
-});
-
-// The "See a real course" card on the home: a course's title and cover, through the same
-// anonymous, cached read of isMarketplaceOpen.
-describe("getShowcaseCourseCover", () => {
-  function anonClient(result: { data: unknown; error: unknown }) {
-    const calls: unknown[][] = [];
-    const query = {
-      select: (...args: unknown[]) => (calls.push(["select", ...args]), query),
-      eq: (...args: unknown[]) => (calls.push(["eq", ...args]), query),
-      maybeSingle: async () => (calls.push(["maybeSingle"]), result),
-    };
-    anon.client = { from: (table: string) => (calls.push(["from", table]), query) };
-    return calls;
-  }
-
-  it("reads only the title and cover of the published course with that id", async () => {
-    const calls = anonClient({ data: { title: "Emotional Intelligence Mastery", cover_image_url: "https://x/cover.jpg" }, error: null });
-
-    expect(await getShowcaseCourseCover("c-1")).toEqual({
-      title: "Emotional Intelligence Mastery",
-      coverImageUrl: "https://x/cover.jpg",
-    });
-    expect(calls).toEqual([
-      ["from", "courses"],
-      ["select", "title, cover_image_url"],
-      ["eq", "id", "c-1"],
-      ["eq", "status", "published"],
-      ["maybeSingle"],
-    ]);
-  });
-
-  it("a course that is not published (or does not exist) answers null", async () => {
-    anonClient({ data: null, error: null });
-    expect(await getShowcaseCourseCover("c-1")).toBeNull();
-  });
-
-  it("a read failure answers null and goes to the log", async () => {
-    anonClient({ data: null, error: { message: "database down" } });
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      expect(await getShowcaseCourseCover("c-1")).toBeNull();
-      expect(log).toHaveBeenCalledWith(expect.stringContaining("getShowcaseCourseCover"), expect.anything());
-    } finally {
-      log.mockRestore();
-    }
-  });
-
-  // Silent database: a single attempt, aborted by the deadline, cached for 5 min. The home
-  // comes out with the text card instead of waiting and retrying.
-  it("gives up the first time the deadline blows, without retrying, and answers null", async () => {
-    anon.client = null;
-    const timedOut = vi.fn<typeof fetch>(async () => {
-      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
-    });
-    vi.stubGlobal("fetch", timedOut);
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      expect(await getShowcaseCourseCover("c-1")).toBeNull();
-      expect(timedOut).toHaveBeenCalledTimes(1);
-      const init = timedOut.mock.calls[0]?.[1] as RequestInit & { next?: { revalidate?: number } };
-      expect(init.signal).toBeInstanceOf(AbortSignal);
-      expect(init.next?.revalidate).toBe(300);
-    } finally {
-      log.mockRestore();
-      vi.unstubAllGlobals();
-    }
-    const options = anon.options as { auth: { persistSession: boolean }; db: { retry?: boolean } };
-    expect(options.auth.persistSession).toBe(false);
-    expect(options.db.retry).toBe(false);
   });
 });
 

@@ -13,14 +13,19 @@ import FeesPage, { generateMetadata as feesMetadata } from "@/app/fees-and-payou
 import HelpPage, { generateMetadata as helpMetadata } from "@/app/help/page";
 import { generateMetadata as homeMetadata } from "@/app/page";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
-import { CapabilitiesGrid } from "@/components/site/capabilities-grid";
-import { ForCreatorsBand } from "@/components/site/for-creators-band";
-import { HomeFactsBand } from "@/components/site/home-facts-band";
+import {
+  HomeBlocks,
+  HomeDoorsSection,
+  HomeFinal,
+  HomeHero,
+  HomeMoney,
+  HomeNews,
+  HomePlans,
+  HomePromise,
+  HomeSchool,
+  HomeViews,
+} from "@/components/home/sections";
 import { HomeFaq } from "@/components/site/home-faq";
-import { HomeWhoFor } from "@/components/site/home-who-for";
-import { HowItWorksStrip } from "@/components/site/how-it-works-strip";
-import { MarketingHero } from "@/components/site/marketing-hero";
-import { PromisePreviewBand } from "@/components/site/promise-preview-band";
 import { helpFaqCategories } from "@/data/help-faq";
 import en from "@/data/i18n/en.json";
 import es from "@/data/i18n/es.json";
@@ -40,6 +45,9 @@ afterEach(() => {
   cleanup();
   state.locale = "en";
 });
+
+// The hero buttons are a client island: they need the dictionary of the page's language.
+const wrapHome = (locale: string, node: ReactNode) => <I18nProvider initialLocale={locale as "en" | "es"}>{node}</I18nProvider>;
 
 const incomeClaims =
   /\$3,500|\$11,000|\$400|\$380|Worth it from|Conviene a partir de|earning around|creators earning|ingresan|break-even|punto(s)? de equilibrio/i;
@@ -104,7 +112,7 @@ describe("www positioning", () => {
     ["es", "Convierte tu conocimiento en dinero a través de un negocio digital."],
   ] as const)("the %s home opens with the brand phrase as its headline", async (locale, brand) => {
     state.locale = locale;
-    const { container } = render(await MarketingHero());
+    const { container } = render(wrapHome(locale, await HomeHero()));
     expect(container.querySelector("h1")?.textContent).toBe(brand);
     expect(container.textContent).not.toMatch(incomeClaims);
   });
@@ -119,7 +127,7 @@ describe("plan copy states only rules the product applies", () => {
   const sameFeatures = /same features|same toolset|no locked features|every feature|only changes the commission|mismas funciones|mismo conjunto|sin funciones bloqueadas|todas las funciones|solo cambia la comisión/i;
 
   it.each(dictionaries)("the %s Promise, changelog and plan lines claim no unenforced limit and no feature parity", (_locale, dict) => {
-    const copy = JSON.stringify([dict.home.promise, dict.home.capabilities, dict.publicPages.promise, dict.promiseChangelog, dict.publicPages.pricing, dict.publicPages.fees, dict.accountPlansPage]);
+    const copy = JSON.stringify([dict.home.promise, dict.home.blocks, dict.home.plans, dict.publicPages.promise, dict.promiseChangelog, dict.publicPages.pricing, dict.publicPages.fees, dict.accountPlansPage]);
     expect(copy).not.toMatch(unenforcedLimits);
     expect(copy).not.toMatch(sameFeatures);
   });
@@ -253,14 +261,17 @@ describe("public copy guard: home, /pricing, /fees-and-payouts, /for-creators, /
   async function home() {
     return (
       <>
-        {await MarketingHero()}
-        {await HomeFactsBand()}
-        {await HowItWorksStrip()}
-        {await CapabilitiesGrid()}
-        {await HomeWhoFor()}
-        {await PromisePreviewBand()}
+        {await HomeNews()}
+        {await HomeHero()}
+        {await HomeViews()}
+        {await HomeDoorsSection()}
+        {await HomeSchool()}
+        {await HomeBlocks()}
+        {await HomeMoney()}
+        {await HomePromise()}
+        {await HomePlans()}
         {await HomeFaq()}
-        {await ForCreatorsBand()}
+        {await HomeFinal()}
       </>
     );
   }
@@ -349,8 +360,6 @@ describe("creator path order and conditions", () => {
   // create-course start and the course builder.
   it.each(dictionaries)("the %s lines that describe verification say it applies where required", (_locale, dict) => {
     for (const path of [
-      "home.hero.trust1Desc",
-      "home.how.step3Desc",
       "home.marketplace.sub",
       "footer.tagline",
       "teach.page.description",
@@ -452,11 +461,11 @@ describe("creator path order and conditions", () => {
   it.each(["en", "es"] as const)("the %s home shows the three plans with prices", async (locale) => {
     state.locale = locale;
     const dict = locale === "en" ? en : es;
-    const text = render(await ForCreatorsBand()).container.textContent ?? "";
+    const text = render(await HomePlans()).container.textContent ?? "";
     for (const price of ["$9", "$90", "$19", "$190", "$89", "$890"]) expect(text).toContain(price);
-    expect(text).toContain(dict.home.creators.planFeeZero);
-    expect(text).toContain(dict.home.creators.plansNote);
-    expect(dict.home.creators.plansNote).toMatch(/Stripe/);
+    expect(text).toContain(dict.home.plans.feeZero);
+    expect(text).toContain(dict.home.plans.note);
+    expect(dict.home.plans.note).toMatch(/Stripe/);
     expect(text).not.toMatch(/no monthly fee|sin mensualidad/i);
   });
 
@@ -507,10 +516,8 @@ describe("creator path order and conditions", () => {
   it.each([
     ["en", en],
     ["es", es],
-  ] as const)("%s home step 1 and /for-creators describe the path with no fee", async (locale, dict) => {
+  ] as const)("%s /for-creators describes the path with no fee", async (locale, dict) => {
     state.locale = locale;
-    expect(render(await HowItWorksStrip()).container.textContent).toContain(dict.home.how.step1Desc);
-    cleanup();
     const creators = render(await CreatorsPage()).container.textContent;
     expect(creators).toContain(dict.publicPages.creators.draft_then_publish);
     expect(creators).toContain(dict.publicPages.creators.creators_can_draft_after_verification);

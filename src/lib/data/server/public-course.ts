@@ -283,34 +283,6 @@ export const isMarketplaceOpen = cache(async (): Promise<boolean> => {
 });
 
 /**
- * Title and cover of ONE published course, for the "See a real course" card on the
- * home while the storefront is closed. Same read as isMarketplaceOpen:
- * anonymous client, a single attempt, really gives up at 1.5 s (the fetch is
- * aborted) and the response stays 5 min in Next's data cache. That way the home
- * does not pay a trip to the database per visit, and a slow database does not hold each
- * visit nor leave abandoned reads retrying behind the scenes. Only the two
- * columns the card uses. A failure or a blown deadline counts as null: the home shows
- * the text card.
- */
-export const getShowcaseCourseCover = cache(async (
-  id: string,
-): Promise<{ title: string; coverImageUrl: string | null } | null> => {
-  try {
-    const { data, error } = await anonymousReadClient({ timeoutMs: 1_500, revalidate: 300 })
-      .from("courses")
-      .select("title, cover_image_url")
-      .eq("id", id)
-      .eq("status", "published")
-      .maybeSingle();
-    if (error) throw error;
-    return data ? { title: data.title, coverImageUrl: data.cover_image_url } : null;
-  } catch (error) {
-    console.error("[public-course] getShowcaseCourseCover failed", error);
-    return null;
-  }
-});
-
-/**
  * Real published courses, one per sitemap URL. Internal test courses are filtered out
  * by the SAME predicate the store uses; their page stays up.
  */

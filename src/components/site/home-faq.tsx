@@ -11,7 +11,7 @@ import { getServerTranslation } from "@/lib/i18n/server";
 // anything, and each answer ends with the link to its category on /help.
 // Left out: "do I need to know technology?": the help center does not answer it.
 const QUESTIONS = [
-  ["plans", 0], // Which plan: price, commission and the 14-day free trial.
+  ["plans", 0], // Which plan: price, commission and the 7-day free trial.
   ["payouts", 0], // The buyer pays the teacher directly, and when the money arrives.
   ["plans", 2], // Cancel, including during the trial, with no charge.
   ["refunds", 0], // Refund.
@@ -26,7 +26,7 @@ export async function HomeFaq() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
-      <RevealSection className="home-heading max-w-4xl">
+      <RevealSection className="max-w-4xl">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-accent-fg)]">
           {t("footer.helpCenter")}
         </p>
